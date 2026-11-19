@@ -1,0 +1,25 @@
+# Gentle Day — project instructions
+
+Managed with Blueprint (Lite track). Start from `docs/STATE.md`. The plan, requirements, decisions and
+tasks are in `docs/blueprint.md`, which wins over `docs/idea-brief.md`.
+
+## Commands (confirmed in T-1)
+
+- `npm run check`: format check, lint, type check, unit and component tests. Run it before saying a task is done.
+- `npm run e2e`: builds, serves with `vite preview` on port 4173 and runs Playwright (desktop Chrome and Pixel 7).
+  Filter with `npm run e2e -- <name>`. Needs `npx playwright install chromium` once per machine.
+- `npm test -- <name>`: Vitest on matching files. `npm run format` fixes formatting.
+- `npm run dev` (port 5173), `npm run build`, `npm run preview`.
+
+## Rules for this project
+
+- TypeScript 6.0 strict, with typescript-eslint `strictTypeChecked`: no `any`, no non-null assertions.
+  Stay on TypeScript 6.0 until typescript-eslint supports 7 (A-5).
+- Unit and component tests live next to the code as `*.test.ts(x)` under `src/`; end-to-end tests live in `e2e/`.
+  Name each test after the acceptance criterion it checks, such as `FR-3.a`.
+- No network requests at run time and no third-party scripts, fonts or assets (NFR-2).
+- Calm wording only: nothing that counts what was missed or pressures (NFR-6).
+- npm scripts stay cross-platform (Windows PowerShell and CI): no bash-only commands.
+- Commits: Conventional Commits with the task ID (D-10), one short-lived branch per task, and ask the owner
+  before each commit. Never push without asking.
+- `docs/` is excluded from Prettier: edit planning documents by hand.

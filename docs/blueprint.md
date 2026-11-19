@@ -175,7 +175,7 @@ Later, each with what brings it in: AI "inspire me" with a hard monthly cap (a b
 
 One static front-end application with no backend. It is written in TypeScript (strict) with React, built with Vite, and made installable and offline-capable with vite-plugin-pwa (Workbox). All data is kept in the browser's IndexedDB through Dexie, with a versioned schema and tested migrations. The app asks for persistent storage, and the owner's backup file is the safety net. The idea library is a typed data module bundled with the app and validated by a test. Library updates are merged with the owner's edits, which are stored separately. Suggestions come from a pure, deterministic engine, a set of plain functions with no I/O: it takes the date, the interview, the history, today's energy and the library, and returns the surprise and the suggestions. It is seeded by the date, so a day's surprise is stable and easy to test. The constellation is an SVG drawn from the list of tried ideas, so it can never fade and restores exactly from a backup. GitHub Actions runs the checks and publishes the built files to GitHub Pages.
 
-Versions checked 2026-11-19 on the npm registry ("latest" tag), and Node.js on nodejs.org: Vite 8.3.8, React 19.3.1, TypeScript 7.0.2, vite-plugin-pwa 2.0.0 (Workbox 7.4), Dexie 4.4.7, Vitest 5.1.1, Playwright 1.65.1, ESLint 10.15.0, Prettier 3.10.1. Node.js 24 LTS is installed on the owner's machine (v24.14.1), and 26 is also an LTS line. Support status of each package was not checked beyond the release tag (unverified), and TypeScript 7 compatibility with the lint tooling is unverified (A-5). The scaffold task confirms the set before anything else is built.
+Versions checked 2026-11-19 on the npm registry ("latest" tag), and Node.js on nodejs.org: Vite 8.3.8, React 19.3.1, TypeScript 7.0.2, vite-plugin-pwa 2.0.0 (Workbox 7.4), Dexie 4.4.7, Vitest 5.1.1, Playwright 1.65.1, ESLint 10.15.0, Prettier 3.10.1. Node.js 24 LTS is installed on the owner's machine (v24.14.1), and 26 is also an LTS line. Support status of each package was not checked beyond the release tag (unverified), and TypeScript 7 compatibility with the lint tooling is unverified (A-5). The scaffold task confirms the set before anything else is built. T-1 result (2026-11-19): TypeScript falls back to 6.0.3, because typescript-eslint does not support 7 yet, and jsdom is held at 29.1.1 for Node 24.14 (A-5). The rest of the set works as listed. ESLint uses typescript-eslint 8.73.0 with its strict type-checked rules.
 
 How it is built: Prettier formats and ESLint (with the TypeScript and React rules) lints. `tsc` type-checks in strict mode. Vitest with Testing Library runs unit and component tests, and Playwright runs end-to-end tests for the main journeys, offline use, no network calls and accessibility checks. Every checkable acceptance item gets a test whose name includes its ID, such as `FR-3.a`. Scripts are cross-platform npm scripts, with no bash-only commands.
 
@@ -205,7 +205,7 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
 - **A-2** Claude writes the starting library of at least 150 ideas during the build, and its quality is good enough. Validate in the library task: the owner reads 20 random ideas and keeps, edits or drops each. If more than 5 are dropped, the library gets another pass. State: open
 - **A-3** The owner's phone runs a current Chrome on Android and installs the app to the home screen. Validate in the install task on the device. State: open
 - **A-4** Data in the installed app persists on Android when persistent storage is granted. Validate in the install task by checking that settings shows storage as persistent, and again after a week of use. State: open
-- **A-5** TypeScript 7 works with the ESLint TypeScript rules, Vite 8 and vite-plugin-pwa 2. Validate in the scaffold task. If not, use the newest TypeScript the tooling supports and record it. State: open
+- **A-5** TypeScript 7 works with the ESLint TypeScript rules, Vite 8 and vite-plugin-pwa 2. Validate in the scaffold task. If not, use the newest TypeScript the tooling supports and record it. State: corrected 2026-11-19. TypeScript 7 is not supported by typescript-eslint (8.73.0 latest and 8.73.1-alpha.7 canary both declare the peer range `typescript >=4.8.4 <6.1.0`; npm registry, checked 2026-11-19), so the project uses TypeScript 6.0.3, the newest release in that range. Vite 8.3.8, vite-plugin-pwa 2.0.0 (peer `vite ^8`), Vitest 5.1.1, ESLint 10.15.0 and React 19.3.1 install together with no peer conflicts. jsdom is held at 29.1.1, because jsdom 30 and 31 need Node 24.15 or newer and this machine runs 24.14.1. Move to TypeScript 7 when typescript-eslint supports it.
 - **A-6** The goal measures can be read from the local history, through the backup file or a quiet "your journey" view, without showing counts in daily screens. Validate at the 1-week and 2-week checks. State: open
 - **A-7** The problem statement is right: starting things is hard, and to-do apps feel like pressure. Validate at this checkpoint. State: confirmed 2026-11-19
 - **Q-1** GitHub Pages on a free GitHub plan may need a public repository (unverified). Is a public repository acceptable? It holds only code and the idea library, never personal data. Owner decides. Blocks T-16. Default if unanswered: public. State: answered 2026-11-19, see D-13
@@ -216,13 +216,18 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
 ## Tasks
 
 ### T-1 — Scaffold the project and toolchain
-- Status: todo
+- Status: done
 - Why: enabler — the project needs a working build, checks and repository before any feature; settles A-5
 - Do: `git init` with `.gitignore` and `.gitattributes` (`* text=auto eol=lf`); scaffold with the official Vite React TypeScript template; strict TypeScript; ESLint and Prettier; Vitest with Testing Library and one passing test; Playwright with one passing smoke test; cross-platform npm scripts `dev`, `build`, `preview`, `lint`, `format`, `typecheck`, `test`, `e2e`, `check` (all checks); README (what, run, test); a short project `CLAUDE.md` with the confirmed commands. Confirm the versions in the Approach section work together, or fall back and record it in A-5.
-- Done when: `npm run check` passes on a clean checkout; `npm run dev` serves a page; A-5 is confirmed or the fallback is recorded
+- Done when: [x] `npm run check` passes on a clean checkout; [x] `npm run dev` serves a page; [x] A-5 is confirmed or the fallback is recorded
 - Verify: `npm run check`; open the dev server
 - Size: M · Model: standard
-- Evidence: —
+- Evidence (2026-11-19):
+  - clean checkout verified: copied the files `git ls-files --others --cached --exclude-standard` lists into an empty folder, ran `npm ci` (0 vulnerabilities) and `npm run check`: Prettier check, ESLint and `tsc -b` clean, Vitest 1 file and 1 test passed. Also `npm run e2e` in the project: 2 passed (desktop-chrome, android-phone)
+  - dev server verified: `npm run dev -- --port 5173 --strictPort`, opened http://localhost:5173/ in the browser pane: title and heading "Gentle Day", no console errors
+  - A-5 fallback recorded: typescript-eslint 8.73.0 (latest and canary) supports TypeScript `>=4.8.4 <6.1.0`, so TypeScript is pinned to `~6.0.3`. A throwaway file showed that strict `tsc` catches an implicit `any` and type-aware lint catches `any`, unsafe returns and floating promises. See A-5
+  - test-first: the App heading test failed against an empty `<main />` ("Unable to find … heading … Gentle Day"), then passed
+  - independent check: not required (Lite)
 
 ### T-2 — Installable offline shell with a calm theme
 - Status: todo
