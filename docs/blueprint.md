@@ -1,0 +1,389 @@
+# Gentle day planner — blueprint
+
+Status: approved 2026-11-19 · Updated: 2026-11-19 · Track: Lite
+
+## In short
+
+A private, installable web app for one person. Each day it offers a surprise idea and a few small, well-sized things to try, helps them start with a tiny first step, and lets them reflect in one line. A quiet constellation grows from what they try. There are no streaks, no scores, no overdue lists and no nagging. Everything lives on the Android phone, works offline, costs $0 and is served from GitHub Pages. The owner's journeys and the full reasoning behind scope are in `docs/idea-brief.md`. This document is the plan, and it wins where they differ.
+
+## Goals
+
+- **G-1** The owner wants to open it, and it never feels like pressure. How we will know: the app is opened on at least 5 of the first 7 days after installing it. At the 2-week check the owner rates how calm it feels at 4 out of 5 or higher. No screen ever shows a count of missed days or overdue items.
+- **G-2** The owner tries new things and keeps some. How we will know: within 4 weeks, at least 8 different ideas from at least 3 areas are marked as tried. Within 6 weeks, at least one hobby, habit or opportunity has been tried on 2 or more separate weeks.
+- **G-3** It is quick to use every day. How we will know: from opening it to having today's choice takes under 2 minutes (timed on the first day), and today is visible in under 2 seconds on the owner's phone.
+
+The measures for G-1 and G-2 are read from the app's local history, through the backup file or a quiet "your journey" view. The app never presents them as targets (A-6).
+
+## Requirements
+
+### FR-1 — Optional short interview
+- Statement: The owner can answer about five short questions (interests, usual energy, time usually free, areas to explore, things to avoid) so that suggestions fit them, or skip it entirely.
+- Goal: G-1 · Priority: Must
+- Acceptance:
+  - FR-1.a On first open the interview is offered, and one tap skips it and lands on today.
+  - FR-1.b Answers given before closing the app halfway are kept, and the interview resumes from the next question.
+  - FR-1.c The interview can be retaken or edited later from settings, and the new answers change the next suggestions.
+  - FR-1.d Areas or kinds of ideas marked "avoid" are never suggested.
+- Edge and failure cases: every question skipped; all areas chosen; nothing chosen.
+
+### FR-2 — Idea library
+- Statement: The app ships with a library of small ideas the owner can browse, filter, save, hide, edit and add to.
+- Goal: G-2 · Priority: Must
+- Acceptance:
+  - FR-2.a The built-in library holds at least 150 ideas across at least 9 areas (body, mind, creativity, learning, skills, nature, home, gentle social steps, career and opportunities), and each has a title, an area, a rough time, an energy level (low, medium, high), a tiny first step and an optional "door" (what it could lead to).
+  - FR-2.b The owner can filter the library by area, energy and time, and save an idea for later.
+  - FR-2.c The owner can hide an idea for good, and a hidden idea never appears in suggestions again until unhidden.
+  - FR-2.d The owner can add their own idea, and a half-filled one is kept as a draft that is not suggested.
+  - FR-2.e The owner can edit any idea, built-in ones included. Edits survive an app update that ships a new library version.
+- Edge and failure cases: a duplicate title; a very long text; every idea in an area hidden.
+
+### FR-3 — Daily surprise card
+- Statement: Each day one idea, hobby taster or door is offered as a surprise, to try, save or skip without guilt.
+- Goal: G-1, G-2 · Priority: Must
+- Acceptance:
+  - FR-3.a The same surprise is shown all day, and a new one appears on the next calendar day in the phone's time zone.
+  - FR-3.b The surprise respects the interview (FR-1.d), hidden ideas and drafts, and is not repeated within 30 days while unseen ideas remain.
+  - FR-3.c Over any 7 days, the surprises come from at least 3 different areas.
+  - FR-3.d Try, save and skip are each one tap, and skipping shows no warning or count.
+- Edge and failure cases: the device clock changes or crosses midnight while open; fewer eligible ideas than days.
+
+### FR-4 — Today page
+- Statement: Today shows the surprise card and a few suggestions, and holds up to three small things the owner picked from suggestions or their own, with no overdue pile.
+- Goal: G-1, G-3 · Priority: Must
+- Acceptance:
+  - FR-4.a The owner can pick up to three things for today. A fourth is refused, with a kind note, until one is removed.
+  - FR-4.b The owner can ask for other suggestions. After five refreshes in a day, the app adds a warm note that a rest day is fine too.
+  - FR-4.c Each picked thing can be marked done, and an unfinished one can be carried to tomorrow, shrunk to its tiny first step, or let go, each in one or two taps.
+  - FR-4.d An item carried over three times gets a gentle offer to shrink, park or let it go. No screen ever shows overdue items, day counts or red warning colours.
+  - FR-4.e Today opens directly when the app starts, and seeing it and choosing something takes under 2 minutes for the owner.
+- Edge and failure cases: nothing picked; the day ends with items open; the app is not opened for a week.
+
+### FR-5 — Own tasks and small routines
+- Statement: The owner can add their own one-off tasks and small routines that repeat on chosen weekdays, alongside the suggestions.
+- Goal: G-1 · Priority: Should
+- Acceptance:
+  - FR-5.a A one-off task can be added for today or a later date, and appears on that day's today page.
+  - FR-5.b A routine repeats on chosen weekdays, and a missed day does not pile up: only today's occurrence is shown.
+  - FR-5.c Tasks and routines can be edited, paused and deleted.
+- Edge and failure cases: a routine with no weekdays; a date in the past.
+
+### FR-6 — Help when stuck
+- Statement: When the owner is putting something off, the app helps them start with the smallest step, and offers lighter options on low-energy days.
+- Goal: G-1, G-2 · Priority: Must
+- Acceptance:
+  - FR-6.a "I'm stuck" on any item shows its tiny first step. For an own task without one, it asks the owner for "the smallest thing you could do in two minutes" and saves it.
+  - FR-6.b A "just five minutes" start runs a visible timer, and when it ends the owner can stop with a kind note or keep going. Stopping counts as having tried.
+  - FR-6.c Setting today's energy to low replaces suggestions with low-energy ideas of a similar area where they exist.
+- Edge and failure cases: the timer runs while the phone sleeps or the app is closed; no low-energy idea in that area.
+
+### FR-7 — Quiet growth picture
+- Statement: A night-sky constellation grows a little each time something is tried: each tried idea becomes a star. It never fades or resets.
+- Goal: G-1, G-2 · Priority: Should
+- Acceptance:
+  - FR-7.a Each tried idea adds a star whose colour and shape depend on the idea's area, and stars of an area gather into their own constellation, so variety shows as variety.
+  - FR-7.b Missed days change nothing in the sky, and no star is ever removed or dimmed.
+  - FR-7.c The picture is the same after a backup is restored on another device.
+  - FR-7.d It respects "reduce motion", and has a text description for screen readers ("12 stars in 5 constellations").
+- Edge and failure cases: zero tried items; several hundred tried items.
+
+### FR-8 — Gentle in-app greeting
+- Statement: The app greets the owner warmly when opened, according to the time of day, and welcomes them back after a gap without mentioning it as a gap.
+- Goal: G-1 · Priority: Must
+- Acceptance:
+  - FR-8.a The greeting varies with morning, afternoon and evening, and is not the same on two days in a row.
+  - FR-8.b After a gap of any length, the greeting is a plain welcome with no number of days and no catching-up list.
+  - FR-8.c The app sends no notifications in the first version (D-6).
+- Edge and failure cases: first ever open; opened just after midnight.
+
+### FR-9 — Tiny reflection and calm history
+- Statement: In the evening the owner can answer a one-line question, and can look back calmly at what they tried, saved and enjoyed.
+- Goal: G-2 · Priority: Must
+- Acceptance:
+  - FR-9.a From the late afternoon on, today offers one optional reflection question that varies from day to day. Leaving it empty is fine and shows nothing.
+  - FR-9.b The history lists past days with what was tried and the reflection, newest first, without counts of what was not done.
+  - FR-9.c A reflection can be edited or deleted.
+- Edge and failure cases: a very long reflection; a day with no activity is not shown as empty.
+
+### FR-10 — Backup export and import
+- Statement: The owner can export all their data to a file and import it on the same or another device.
+- Goal: G-1 · Priority: Must
+- Acceptance:
+  - FR-10.a Export saves one readable JSON file with a format version and every piece of the owner's data.
+  - FR-10.b Importing that file on an empty device restores the same state (today, history, library edits, picture, interview).
+  - FR-10.c A damaged file, a file from a newer version, or a file that is not a backup is refused with a clear message and changes nothing.
+  - FR-10.d A file from an older version is upgraded on import.
+  - FR-10.e If no backup was made in the last 30 days, a gentle hint appears at most once a week and can be dismissed.
+- Edge and failure cases: importing onto a device that already has data (asks to replace, after an automatic backup of the current data); a huge file.
+
+### NFR-1 — Installable and offline
+- Statement: The app installs to the home screen on Android Chrome and is fully usable offline after the first load, on the phone and in a desktop browser.
+- Goal: G-3 · Priority: Must
+- Acceptance:
+  - NFR-1.a Chrome on Android offers to install it, and it opens standalone from the home screen.
+  - NFR-1.b With the network off, every feature works after the first load.
+  - NFR-1.c A new version is picked up on a later open without losing data. The owner is told calmly that it was updated.
+
+### NFR-2 — Private by design
+- Statement: Nothing the owner enters leaves the device, except a backup file the owner exports.
+- Goal: G-1 · Priority: Must
+- Acceptance:
+  - NFR-2.a After the app files load, using every feature makes no network request (checked in an end-to-end test).
+  - NFR-2.b There is no analytics, tracking or third-party script, and no fonts or assets are loaded from other hosts.
+
+### NFR-3 — Accessible and comfortable
+- Statement: Everyone, including the owner on a tired day, can read and use it comfortably.
+- Goal: G-1 · Priority: Must
+- Acceptance:
+  - NFR-3.a Automated accessibility checks of each main screen report no serious or critical issues, and text contrast meets WCAG 2.2 AA in light and dark appearance.
+  - NFR-3.b Text follows the phone's font size, and every control has a label and is reachable by keyboard on the computer.
+  - NFR-3.c With "reduce motion" on, nothing animates beyond a simple fade.
+
+### NFR-4 — Fast on the phone
+- Statement: Today is visible quickly on an ordinary phone.
+- Goal: G-3 · Priority: Must
+- Acceptance:
+  - NFR-4.a From tapping the home-screen icon, today is visible in under 2 seconds on the owner's phone, measured on the device.
+
+### NFR-5 — Data is never lost by the app
+- Statement: Updates and storage policies do not lose the owner's data.
+- Goal: G-1 · Priority: Must
+- Acceptance:
+  - NFR-5.a The app asks the browser for persistent storage, and settings shows whether it was granted.
+  - NFR-5.b Every database schema change has a migration with a test that upgrades data from the previous version without loss.
+
+### NFR-6 — Calm language and no pressure
+- Statement: Wording and visuals never pressure, shame or count failures, and make no health or therapy claims.
+- Goal: G-1 · Priority: Must
+- Acceptance:
+  - NFR-6.a An automated check fails if on-screen text contains words from a banned list (for example "overdue", "missed", "streak", "failed", "behind", "you should").
+  - NFR-6.b Unfinished items never use red or warning colours or icons.
+  - NFR-6.c No on-screen text promises health, mental-health or therapeutic benefits.
+
+## Not doing
+
+- Streaks, points, levels, leaderboards and "you missed X days": they create the pressure this app exists to avoid.
+- Hour-by-hour scheduling and time blocking: it is a light daily plan, not a calendar.
+- Notifications and outside reminders in the first version: an installed web app cannot schedule them without a server (D-6). Kept for later.
+- Accounts, sign-in, sync, sharing and social features: one person, phone first.
+- AI-generated suggestions in the first version: $0 budget (D-5). Kept for later.
+- An app-store app, analytics, ads and tracking.
+- Therapy, coaching or medical advice.
+
+Later, each with what brings it in: AI "inspire me" with a hard monthly cap (a budget above $0). A daily push or calendar reminder (the in-app greeting proves too weak, Q-4). Sync between phone and computer (the owner misses it, accepting an online service). Gentle multi-week hobby paths (single ideas feel too scattered). A weekly look back (a few weeks of history exist). A calendar link. More interface languages.
+
+## Approach
+
+One static front-end application with no backend. It is written in TypeScript (strict) with React, built with Vite, and made installable and offline-capable with vite-plugin-pwa (Workbox). All data is kept in the browser's IndexedDB through Dexie, with a versioned schema and tested migrations. The app asks for persistent storage, and the owner's backup file is the safety net. The idea library is a typed data module bundled with the app and validated by a test. Library updates are merged with the owner's edits, which are stored separately. Suggestions come from a pure, deterministic engine, a set of plain functions with no I/O: it takes the date, the interview, the history, today's energy and the library, and returns the surprise and the suggestions. It is seeded by the date, so a day's surprise is stable and easy to test. The constellation is an SVG drawn from the list of tried ideas, so it can never fade and restores exactly from a backup. GitHub Actions runs the checks and publishes the built files to GitHub Pages.
+
+Versions checked 2026-11-19 on the npm registry ("latest" tag), and Node.js on nodejs.org: Vite 8.3.8, React 19.3.1, TypeScript 7.0.2, vite-plugin-pwa 2.0.0 (Workbox 7.4), Dexie 4.4.7, Vitest 5.1.1, Playwright 1.65.1, ESLint 10.15.0, Prettier 3.10.1. Node.js 24 LTS is installed on the owner's machine (v24.14.1), and 26 is also an LTS line. Support status of each package was not checked beyond the release tag (unverified), and TypeScript 7 compatibility with the lint tooling is unverified (A-5). The scaffold task confirms the set before anything else is built.
+
+How it is built: Prettier formats and ESLint (with the TypeScript and React rules) lints. `tsc` type-checks in strict mode. Vitest with Testing Library runs unit and component tests, and Playwright runs end-to-end tests for the main journeys, offline use, no network calls and accessibility checks. Every checkable acceptance item gets a test whose name includes its ID, such as `FR-3.a`. Scripts are cross-platform npm scripts, with no bash-only commands.
+
+## Risks
+
+- Data loss: the phone is lost or the browser clears storage. Reduced by persistent storage (NFR-5.a), the backup hint (FR-10.e) and import that changes nothing on error (FR-10.c).
+- Suggestions feel repetitive or dull, so the daily pull fades. Reduced by at least 150 varied ideas, the variety rules (FR-3.b, FR-3.c), the owner's own ideas, and a review of the library by the owner (A-2).
+- Without a reminder, the habit of opening it does not form (G-1). Reduced by the warm greeting and by placing the app on the home screen. The first-week trial measures it, and Q-4 brings back an outside reminder if needed.
+- A very new toolchain (TypeScript 7, Vite 8, ESLint 10) has rough edges. Reduced by checking the set in the scaffold task and falling back to the newest compatible versions (A-5).
+
+## Decisions, assumptions, questions
+
+- **D-1** Lite track (Recommended): one person, no accounts or money, nothing sensitive, nothing leaves the device. Raise to Standard if others use it, data syncs online, or AI receives personal answers. State: accepted 2026-11-19.
+- **D-2** An installable web app for Android Chrome and a desktop browser, with no app store (Owner decides): the owner chose "Phone and computer" and Android. State: accepted 2026-11-19.
+- **D-3** React with TypeScript strict and Vite, made installable with vite-plugin-pwa (Owner decides on React, the rest Recommended). Why: the owner picked React, the most widely used and supported option. Vite is the standard build tool for it, and vite-plugin-pwa supports Vite 8. Alternatives: Svelte (smaller, smaller ecosystem). Sources: npm registry, checked 2026-11-19. State: accepted 2026-11-19.
+- **D-4** All data in IndexedDB through Dexie, on the device only, with persistent storage requested and versioned migrations (Recommended). Why: single user, small data, works offline, nothing to run. Alternatives: localStorage (too small and synchronous), a server database (against the privacy and budget constraints). Consequences: no sync, so backups are files. Revisit when sync is wanted. State: accepted 2026-11-19.
+- **D-5** Suggestions from a bundled library and a deterministic engine, with no AI in the first version (Owner decides): the owner set $0 for AI on 2026-11-19. State: accepted 2026-11-19.
+- **D-6** Reminders only inside the app, as a gentle greeting, with no notifications (Owner decides). Why: an installed web app cannot show a notification at a fixed time while closed without a server. Chrome discontinued Notification Triggers, and Periodic Background Sync fires when the browser decides (https://developer.chrome.com/docs/web-platform/notification-triggers, https://developer.mozilla.org/en-US/docs/Web/API/Web_Periodic_Background_Synchronization_API, checked 2026-11-19). The owner chose this over a calendar event or a free scheduled push. State: accepted 2026-11-19.
+- **D-7** Hosting on GitHub Pages through a GitHub Actions workflow, $0 a month (Owner decides): the owner chose GitHub Pages and $0 in total. The limits are 1 GB per site and a soft 100 GB a month of bandwidth (https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits, checked 2026-11-19). State: accepted 2026-11-19.
+- **D-8** Vitest with Testing Library for logic and components, and Playwright for end-to-end, offline, network and accessibility checks (Recommended). Why: Vitest shares Vite's configuration, and Playwright can emulate offline use and a phone viewport. State: accepted 2026-11-19.
+- **D-9** Phone first with no sync, and a JSON backup file for moving and safety (Owner decides): the owner chose "Phone first, sync later". State: accepted 2026-11-19.
+- **D-10** Commits follow Conventional Commits with the task ID in the summary, for example `feat: T-4 add idea library`, and blueprint changes use `docs: blueprint …`. The owner is asked before each commit, and a short-lived branch is used for each task (Recommended). Why: it keeps the owner's convention and Blueprint's traceability by task ID. State: accepted 2026-11-19.
+- **D-11** The growth picture is a night-sky constellation: each tried idea becomes a star, and each area forms its own constellation (Owner decides). State: accepted 2026-11-19.
+- **D-12** The app is called "Gentle Day" on the home screen and in the manifest (Owner decides). State: accepted 2026-11-19.
+- **D-13** The GitHub repository is public, holding only code and the idea library and never personal data, so free GitHub Pages works (Owner decides). State: accepted 2026-11-19.
+- **A-1** Documents, code, commits and on-screen text are in English. Validate at this checkpoint. State: confirmed 2026-11-19
+- **A-2** Claude writes the starting library of at least 150 ideas during the build, and its quality is good enough. Validate in the library task: the owner reads 20 random ideas and keeps, edits or drops each. If more than 5 are dropped, the library gets another pass. State: open
+- **A-3** The owner's phone runs a current Chrome on Android and installs the app to the home screen. Validate in the install task on the device. State: open
+- **A-4** Data in the installed app persists on Android when persistent storage is granted. Validate in the install task by checking that settings shows storage as persistent, and again after a week of use. State: open
+- **A-5** TypeScript 7 works with the ESLint TypeScript rules, Vite 8 and vite-plugin-pwa 2. Validate in the scaffold task. If not, use the newest TypeScript the tooling supports and record it. State: open
+- **A-6** The goal measures can be read from the local history, through the backup file or a quiet "your journey" view, without showing counts in daily screens. Validate at the 1-week and 2-week checks. State: open
+- **A-7** The problem statement is right: starting things is hard, and to-do apps feel like pressure. Validate at this checkpoint. State: confirmed 2026-11-19
+- **Q-1** GitHub Pages on a free GitHub plan may need a public repository (unverified). Is a public repository acceptable? It holds only code and the idea library, never personal data. Owner decides. Blocks T-16. Default if unanswered: public. State: answered 2026-11-19, see D-13
+- **Q-2** Should the growth picture be a garden, a map or a constellation? Owner decides (taste). Blocks T-12. Default if unanswered: a garden. State: answered 2026-11-19, see D-11
+- **Q-3** What should the app be called on the home screen? Owner decides. Blocks T-2 (the manifest name). Default if unanswered: "Gentle Day". State: answered 2026-11-19, see D-12
+- **Q-4** After the first-week trial, is the in-app greeting enough, or should an outside reminder (a calendar event or a free scheduled push) be added? Owner decides. Blocks nothing in the first version. Default: decide after T-17. State: open
+
+## Tasks
+
+### T-1 — Scaffold the project and toolchain
+- Status: todo
+- Why: enabler — the project needs a working build, checks and repository before any feature; settles A-5
+- Do: `git init` with `.gitignore` and `.gitattributes` (`* text=auto eol=lf`); scaffold with the official Vite React TypeScript template; strict TypeScript; ESLint and Prettier; Vitest with Testing Library and one passing test; Playwright with one passing smoke test; cross-platform npm scripts `dev`, `build`, `preview`, `lint`, `format`, `typecheck`, `test`, `e2e`, `check` (all checks); README (what, run, test); a short project `CLAUDE.md` with the confirmed commands. Confirm the versions in the Approach section work together, or fall back and record it in A-5.
+- Done when: `npm run check` passes on a clean checkout; `npm run dev` serves a page; A-5 is confirmed or the fallback is recorded
+- Verify: `npm run check`; open the dev server
+- Size: M · Model: standard
+- Evidence: —
+
+### T-2 — Installable offline shell with a calm theme
+- Status: todo
+- Why: NFR-1, NFR-3, D-12
+- Do: vite-plugin-pwa with manifest, icons and an offline cache of all app files; an app layout with four places (Today, Ideas, Journey, Settings); calm design tokens for light and dark appearance, font scaling, and reduced motion; a calm "updated" note on a new version.
+- Done when: NFR-1.a holds in the build (manifest and service worker valid); NFR-1.b holds for the shell in an offline end-to-end test; NFR-1.c shows the update note; NFR-3.c holds for the shell's transitions
+- Verify: `npm run e2e -- shell`; Lighthouse installability check on `npm run preview`
+- Size: M · Model: standard
+- Evidence: —
+
+### T-3 — Local data layer with migrations
+- Status: todo
+- Why: NFR-5, D-4
+- Do: a Dexie database with a version 1 schema for settings, interview answers, today's picks, own tasks and routines, idea states (saved, hidden, tried, skipped), owner idea edits and own ideas, reflections and opened days; small typed repository functions; a persistent-storage request and status; a migration test harness that seeds an old version and upgrades it.
+- Done when: NFR-5.a holds (requested, status readable); NFR-5.b has a passing harness test with a sample migration; repository functions are covered by unit tests
+- Verify: `npm test -- data`
+- Size: M · Model: standard
+- Evidence: —
+
+### T-4 — The idea library
+- Status: todo
+- Why: FR-2, A-2
+- Do: a typed library module with at least 150 small ideas across the nine areas, each with all the fields from FR-2.a, and warm, pressure-free wording; a test that validates every entry (fields, areas, unique IDs, no banned words from NFR-6.a); the owner reviews 20 random ideas.
+- Done when: FR-2.a holds, checked by the validation test; the owner's review of 20 ideas is recorded under A-2
+- Verify: `npm test -- library`; the owner's review
+- Size: M · Model: standard
+- Evidence: —
+
+### T-5 — Suggestion engine
+- Status: todo
+- Why: FR-3, FR-6, FR-1
+- Depends on: T-4
+- Do: pure functions seeded by the date that pick the daily surprise and a refreshable set of suggestions from the library, honouring the interview, avoid list, hidden ideas and drafts, a 30-day no-repeat rule, area variety, and low-energy swaps.
+- Done when: FR-3.a, FR-3.b, FR-3.c, FR-1.d and FR-6.c hold in unit tests named after them, including the clock-change and few-ideas edge cases
+- Verify: `npm test -- engine`
+- Size: M · Model: deep
+- Evidence: —
+
+### T-6 — Optional interview
+- Status: todo
+- Why: FR-1
+- Depends on: T-3, T-5
+- Do: a short, skippable interview of about five questions, saved after each answer, resumable, and editable from settings; feeds the engine.
+- Done when: FR-1.a, FR-1.b and FR-1.c hold in component or end-to-end tests
+- Verify: `npm test -- interview`; `npm run e2e -- interview`
+- Size: M · Model: standard
+- Evidence: —
+
+### T-7 — Today page
+- Status: todo
+- Why: FR-4, FR-3
+- Depends on: T-5, T-6
+- Do: today with the greeting area, the surprise card (try, save, skip), suggestions with refresh and the rest-day note, up to three picks, done, carry over, shrink and let go, and the gentle offer after three carry-overs.
+- Done when: FR-3.d, FR-4.a, FR-4.b, FR-4.c and FR-4.d hold in tests; FR-4.e: the owner times opening to choosing on the device in under 2 minutes (recorded in T-17)
+- Verify: `npm test -- today`; `npm run e2e -- today`
+- Size: M · Model: standard
+- Evidence: —
+
+### T-8 — Own tasks and routines
+- Status: todo
+- Why: FR-5
+- Depends on: T-7
+- Do: add, edit, pause and delete one-off tasks and weekday routines; show them on the matching today page without piling up missed days.
+- Done when: FR-5.a, FR-5.b and FR-5.c hold in tests
+- Verify: `npm test -- tasks`
+- Size: S · Model: standard
+- Evidence: —
+
+### T-9 — Help when stuck
+- Status: todo
+- Why: FR-6
+- Depends on: T-7
+- Do: "I'm stuck" with the tiny first step or a prompt to write one; a five-minute timer that survives the phone sleeping (based on the start time, not a running counter); the low-energy switch.
+- Done when: FR-6.a, FR-6.b and FR-6.c hold in tests, including the timer after the app was closed
+- Verify: `npm test -- stuck`
+- Size: S · Model: standard
+- Evidence: —
+
+### T-10 — Browse and edit the library
+- Status: todo
+- Why: FR-2
+- Depends on: T-4, T-3
+- Do: the Ideas place with filters by area, energy and time, save and hide, add own ideas with drafts, and edit any idea, with edits stored apart from the bundled library so updates keep them.
+- Done when: FR-2.b, FR-2.c, FR-2.d and FR-2.e hold in tests, including a library update that keeps an owner edit
+- Verify: `npm test -- ideas`; `npm run e2e -- ideas`
+- Size: M · Model: standard
+- Evidence: —
+
+### T-11 — Reflection and calm history
+- Status: todo
+- Why: FR-9, A-6
+- Depends on: T-7
+- Do: the optional evening reflection with varied questions; the Journey place with a newest-first history of tried things and reflections; edit and delete a reflection; a quiet "your journey" summary that covers the goal measures without daily counts.
+- Done when: FR-9.a, FR-9.b and FR-9.c hold in tests
+- Verify: `npm test -- journey`
+- Size: M · Model: standard
+- Evidence: —
+
+### T-12 — Growth picture
+- Status: todo
+- Why: FR-7, D-11
+- Depends on: T-11
+- Do: an SVG night sky drawn deterministically from tried ideas, one star style and constellation per area, placed so it grows calmly; a text description; reduced motion (only a gentle twinkle when motion is allowed).
+- Done when: FR-7.a, FR-7.b, FR-7.c and FR-7.d hold in tests (same input gives the same picture; no removal path exists)
+- Verify: `npm test -- sky`; look at it with 0, 10 and 300 tried items
+- Size: M · Model: standard
+- Evidence: —
+
+### T-13 — Gentle greeting
+- Status: todo
+- Why: FR-8, D-6
+- Depends on: T-7
+- Do: varied greetings by time of day that do not repeat on consecutive days, and a plain welcome back after any gap; record the opened day quietly for A-6.
+- Done when: FR-8.a, FR-8.b and FR-8.c hold in tests (no Notification API use in the code)
+- Verify: `npm test -- greeting`
+- Size: S · Model: standard
+- Evidence: —
+
+### T-14 — Backup export and import
+- Status: todo
+- Why: FR-10, NFR-5
+- Depends on: T-3, T-11
+- Do: export to one versioned JSON file; import with validation, upgrade of older versions, an automatic safety backup before replacing existing data, and all-or-nothing writing; the weekly backup hint.
+- Done when: FR-10.a, FR-10.b, FR-10.c, FR-10.d and FR-10.e hold in tests, including a round trip on an empty database
+- Verify: `npm test -- backup`; `npm run e2e -- backup`
+- Size: M · Model: deep
+- Evidence: —
+
+### T-15 — Calm-language, privacy and accessibility checks
+- Status: todo
+- Why: NFR-6, NFR-3, NFR-2
+- Depends on: T-7, T-10, T-11, T-14
+- Do: the banned-words check over all on-screen text; a colour rule check for unfinished items; automated accessibility checks of every main screen in light and dark appearance; an end-to-end test that fails on any network request after load; a keyboard pass on the computer.
+- Done when: NFR-6.a, NFR-6.b, NFR-3.a, NFR-3.b, NFR-2.a and NFR-2.b hold in automated checks; NFR-6.c checked by reading all text once
+- Verify: `npm run check`; `npm run e2e`
+- Size: M · Model: standard
+- Evidence: —
+
+### T-16 — Deploy to GitHub Pages
+- Status: todo
+- Why: D-7, D-13
+- Depends on: T-2
+- Do: Owner: create the GitHub repository (public, per D-13) and add it as the remote. Then a GitHub Actions workflow that runs the checks and publishes the build to GitHub Pages, with the right base path. The first push and the Pages setting are the owner's go-ahead.
+- Done when: the workflow passes; the site opens over HTTPS at its Pages address and is installable
+- Verify: the workflow run; open the address on the computer
+- Size: S · Model: standard
+- Evidence: —
+
+### T-17 — Install on the phone and first-week trial
+- Status: todo
+- Why: NFR-1, NFR-4, G-1, G-3, A-3, A-4, Q-4
+- Depends on: T-15, T-16
+- Do: Owner: install the app from the Pages address on the Android phone, use it for a week, and report. Record the install, the offline check, the persistent-storage status, the time from tap to today, the time to choose on the first day, and the days opened.
+- Done when: NFR-1.a and NFR-1.b hold on the device; NFR-4.a and FR-4.e are measured; A-3 and A-4 are confirmed or corrected; the G-1 first-week measure is recorded; Q-4 is answered
+- Verify: the owner's report, recorded as evidence
+- Size: S · Model: standard
+- Evidence: —
+
+## Checks
+
+- Every task: `npm run check` (format check, lint, type check, unit and component tests), and `npm run e2e` where the task names it.
+- Before deploying: `npm run build` and `npm run e2e` against `npm run preview`, including the offline, no-network and accessibility checks.
+- By hand, on the phone (T-17): install, airplane mode, a full day (morning picks, "I'm stuck", evening reflection), export a backup and import it in a desktop browser.
+- After 1, 2, 4 and 6 weeks: read the goal measures of G-1 and G-2 from the journey view or the backup file.
