@@ -17,7 +17,7 @@ TypeScript 7 yet (A-5).
 
 ## Run
 
-Needs Node.js 24 LTS.
+Needs Node.js 24 LTS, version 24.15 or newer (jsdom 31 requires it).
 
 ```sh
 npm install

@@ -29,10 +29,10 @@ Other documents: decisions, assumptions and questions in `docs/blueprint.md` · 
 
 - Nothing blocks T-2. Before T-16: create the public GitHub repository (D-13). After T-17: Q-4, whether an outside reminder is needed.
 - Merge `task/t-1-scaffold` into `main` (the planning documents are the first commit on `main`; T-1 is committed on the task branch).
-- Optional: update Node.js from 24.14.1 to the current 24 LTS patch (24.22.3 on 2026-11-19). jsdom can then move from 29 to 31 (A-5).
 
 ## Recent
 
+- 2026-11-19 — Node.js updated to 24.22.3 on the owner's machine; jsdom moved from 29 to 31, checks and e2e pass
 - 2026-11-19 — T-1 done: Vite React TypeScript scaffold with ESLint, Prettier, Vitest and Playwright; `npm run check` and `npm run e2e` pass. TypeScript stays on 6.0.3, because typescript-eslint does not support 7 (A-5 corrected)
 - 2026-11-19 — Profile and Lite plan approved (D-11 constellation, D-12 "Gentle Day", D-13 public repository)
 - 2026-11-19 — Idea brief written with the Brief skill
