@@ -201,6 +201,8 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
 - **D-11** The growth picture is a night-sky constellation: each tried idea becomes a star, and each area forms its own constellation (Owner decides). State: accepted 2026-11-19.
 - **D-12** The app is called "Gentle Day" on the home screen and in the manifest (Owner decides). State: accepted 2026-11-19.
 - **D-13** The GitHub repository is public, holding only code and the idea library and never personal data, so free GitHub Pages works (Owner decides). State: accepted 2026-11-19.
+- **D-14** A new version waits and takes over only while the app is in the background, and the first open of a new build shows a calm note (Recommended). How: vite-plugin-pwa in prompt mode with no prompt; the page reloads into the new version on the next `visibilitychange` to hidden, or the new version starts on the next cold open. The last build seen is a marker in localStorage, because it describes the app, not the owner's data, and is read before the first render. Why: an automatic reload could interrupt the owner mid-use (NFR-1.c, G-1). Alternatives: autoUpdate (reloads soon after opening), an "update now" prompt (asks for a decision the owner does not need to make). State: accepted 2026-11-19 (T-2).
+- **D-15** The four places (Today, Ideas, Journey, Settings) live in the address hash (`#/ideas`), with no router library (Recommended). Why: the phone's back button moves between places, a reload stays put, and hash addresses need no server rewrite on GitHub Pages. Revisit if places need nested routes. State: accepted 2026-11-19 (T-2).
 - **A-1** Documents, code, commits and on-screen text are in English. Validate at this checkpoint. State: confirmed 2026-11-19
 - **A-2** Claude writes the starting library of at least 150 ideas during the build, and its quality is good enough. Validate in the library task: the owner reads 20 random ideas and keeps, edits or drops each. If more than 5 are dropped, the library gets another pass. State: open
 - **A-3** The owner's phone runs a current Chrome on Android and installs the app to the home screen. Validate in the install task on the device. State: open
@@ -230,13 +232,20 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
   - independent check: not required (Lite)
 
 ### T-2 — Installable offline shell with a calm theme
-- Status: todo
+- Status: done
 - Why: NFR-1, NFR-3, D-12
 - Do: vite-plugin-pwa with manifest, icons and an offline cache of all app files; an app layout with four places (Today, Ideas, Journey, Settings); calm design tokens for light and dark appearance, font scaling, and reduced motion; a calm "updated" note on a new version.
-- Done when: NFR-1.a holds in the build (manifest and service worker valid); NFR-1.b holds for the shell in an offline end-to-end test; NFR-1.c shows the update note; NFR-3.c holds for the shell's transitions
-- Verify: `npm run e2e -- shell`; Lighthouse installability check on `npm run preview`
+- Done when: [x] NFR-1.a holds in the build (manifest and service worker valid); [x] NFR-1.b holds for the shell in an offline end-to-end test; [x] NFR-1.c shows the update note; [x] NFR-3.c holds for the shell's transitions
+- Verify: `npm run e2e -- shell`, which includes Chrome's own installability check (`Page.getInstallabilityErrors` over the DevTools protocol) on the preview build. Changed 2026-11-19: Lighthouse 12 removed its PWA category (https://github.com/GoogleChrome/lighthouse/releases/tag/v12.0.0, checked 2026-11-19)
 - Size: M · Model: standard
-- Evidence: —
+- Evidence (2026-11-19):
+  - NFR-1.a verified in the build: `npm run e2e` test "NFR-1.a …" passes on desktop-chrome and android-phone. The manifest has name and short name "Gentle Day", `display: standalone`, PNG icons 192 and 512 plus a maskable 512, and every icon loads as `image/png`; the service worker activates; Chrome's `Page.getInstallabilityErrors` returns no errors. Installing on the phone itself stays with T-17
+  - NFR-1.b verified for the shell: e2e "NFR-1.b …" loads once, waits for the service worker, goes offline and reloads. A never-cached file fails to load (so the network is really off), the heading shows, all four places open, and the deep link `#/journey` loads. Both projects; `npx playwright test shell --repeat-each=3`: 30 passed
+  - NFR-1.c verified: unit tests for the build marker and for applying a waiting version only when hidden; component tests for the note (shown, closable, absent with no update); e2e "NFR-1.c …" (no note on the first open, a note after an older build marker, gone after closing). By hand with two real builds in Playwright Chromium (a one-off script): the new build waited while the page was visible (0 reloads), took over after the page went to the background (1 reload), showed the note and kept the place `#/ideas`. Headless Chromium stays visible, so going to the background was simulated by the visibility event; on the phone it is checked in T-17
+  - NFR-3.c verified for the shell: e2e "NFR-3.c …" with reduced motion lists every animated or transitioning CSS property on the page after the note shows and a place changes, and finds only `opacity`; the control test without reduced motion finds `transform`, so the check can fail
+  - Also checked: light and dark contrast computed for every token pair (text 6.1:1 or more, borders and focus 3.4:1 or more; recorded in `src/styles/tokens.css`); a phone and a computer layout looked at in the browser pane; keyboard focus ring and focus order fixed on the computer; the dev server runs with no console errors
+  - test-first: the component tests failed on the missing places navigation and note, the unit tests on the missing modules; the e2e tests were written before the configuration and first failed on the note text and the service worker state, then passed
+  - independent check: not required (Lite)
 
 ### T-3 — Local data layer with migrations
 - Status: todo

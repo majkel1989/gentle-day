@@ -9,9 +9,9 @@
 - **Lifecycle phase:** 6 Build and verify (phases 1 to 4 done in one Lite plan; phase 5 setup is optional)
 - **Stage:** build
 - **Phase:** n/a (Lite)
-- **Current task:** T-2 — Installable offline shell with a calm theme (todo) · 1 of 17 tasks done
+- **Current task:** T-3 — Local data layer with migrations (todo) · 2 of 17 tasks done
 - **Last release:** none yet
-- **Next action:** Owner: merge branch `task/t-1-scaffold` into `main`; then build T-2 in a fresh session: /blueprint build
+- **Next action:** Owner: merge branch `task/t-2-shell` into `main`; then build T-3 in a fresh session: /blueprint build
 
 ## Blueprint
 
@@ -27,11 +27,12 @@ Other documents: decisions, assumptions and questions in `docs/blueprint.md` · 
 
 ## Waiting on the owner
 
-- Nothing blocks T-2. Before T-16: create the public GitHub repository (D-13). After T-17: Q-4, whether an outside reminder is needed.
-- Merge `task/t-1-scaffold` into `main` (the planning documents are the first commit on `main`; T-1 is committed on the task branch).
+- Nothing blocks T-3. Before T-16: create the public GitHub repository (D-13). After T-17: Q-4, whether an outside reminder is needed.
+- Merge `task/t-2-shell` into `main` (T-2 is committed on its task branch; T-1 is already on `main`).
 
 ## Recent
 
+- 2026-11-19 — T-2 done: installable offline shell with four places (Today, Ideas, Journey, Settings), calm light and dark tokens, reduced motion and a calm update note (D-14, D-15). `npm run check` and `npm run e2e` pass (12 e2e tests on desktop Chrome and Pixel 7). vite-plugin-pwa 2.0.0 and @vite-pwa/assets-generator 2.0.0 added; `npm audit` reports 0 runtime vulnerabilities and moderate dev-only findings in `glob`/`minimatch` through workbox-build
 - 2026-11-19 — Node.js updated to 24.22.3 on the owner's machine; jsdom moved from 29 to 31, checks and e2e pass
 - 2026-11-19 — T-1 done: Vite React TypeScript scaffold with ESLint, Prettier, Vitest and Playwright; `npm run check` and `npm run e2e` pass. TypeScript stays on 6.0.3, because typescript-eslint does not support 7 (A-5 corrected)
 - 2026-11-19 — Profile and Lite plan approved (D-11 constellation, D-12 "Gentle Day", D-13 public repository)

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Gentle Day</title>
+  <rect width="512" height="512" rx="112" fill="#1c2240"/>
+  <mask id="crescent">
+    <rect width="512" height="512" fill="#fff"/>
+    <circle cx="284" cy="214" r="116" fill="#000"/>
+  </mask>
+  <circle cx="222" cy="272" r="136" fill="#f3dca8" mask="url(#crescent)"/>
+  <g stroke="#f3dca8" stroke-opacity="0.45" stroke-width="5" stroke-linecap="round">
+    <line x1="358" y1="132" x2="410" y2="230"/>
+    <line x1="410" y1="230" x2="380" y2="348"/>
+  </g>
+  <g fill="#fdf6e6">
+    <circle cx="358" cy="132" r="13"/>
+    <circle cx="410" cy="230" r="10"/>
+    <circle cx="380" cy="348" r="12"/>
+  </g>
+</svg>

@@ -11,8 +11,8 @@ status is in [`docs/STATE.md`](docs/STATE.md).
 ## Stack
 
 React 19, TypeScript 6.0 (strict), Vite 8, Vitest 5 with Testing Library, Playwright, ESLint 10 and
-Prettier. Later tasks add vite-plugin-pwa and Dexie (IndexedDB). The reasons are decisions D-3, D-4
-and D-8 in the blueprint. TypeScript stays on 6.0 because typescript-eslint does not support
+Prettier. vite-plugin-pwa (Workbox) makes it installable and offline; a later task adds Dexie
+(IndexedDB). The reasons are decisions D-3, D-4 and D-8 in the blueprint. TypeScript stays on 6.0 because typescript-eslint does not support
 TypeScript 7 yet (A-5).
 
 ## Run
@@ -35,4 +35,7 @@ npm run e2e     # build, then Playwright end-to-end tests (desktop Chrome and an
 ```
 
 Other scripts: `npm run format` (Prettier write), `npm run lint`, `npm run typecheck`, `npm test`,
-`npm run test:watch`.
+`npm run test:watch`, and `npm run icons`, which regenerates the app icons in `public/` from
+`public/icon.svg` (the generated files are committed).
+
+Offline support only runs in the production build, so try it with `npm run build` and `npm run preview`.

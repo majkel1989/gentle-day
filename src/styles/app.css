@@ -1,0 +1,159 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* 100% keeps the browser's and the phone's chosen font size as the base for every rem. */
+  font-size: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  line-height: var(--line-height);
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Headings get focus from code when a place opens; they are not controls, so no ring. */
+[tabindex='-1']:focus {
+  outline: none;
+}
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  max-width: var(--content-width);
+  margin: 0 auto;
+}
+
+.shell-header {
+  order: 0;
+  padding: var(--space-4) var(--space-4) var(--space-2);
+}
+
+.shell-header h1 {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.update-note {
+  order: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin: var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-accent-soft);
+  border-radius: var(--radius);
+  animation: var(--motion-enter) var(--motion-duration) var(--motion-easing)
+    both;
+}
+
+.update-note p {
+  flex: 1 1 14rem;
+}
+
+.quiet-button {
+  min-height: var(--touch-target);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.place {
+  order: 3;
+  flex: 1;
+  padding: var(--space-4);
+  animation: var(--motion-enter) var(--motion-duration) var(--motion-easing)
+    both;
+}
+
+.place h2 {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  margin-bottom: var(--space-3);
+}
+
+.place-intro {
+  color: var(--color-text-muted);
+}
+
+/* Phone: the places sit at the bottom, within reach of the thumb. */
+.places {
+  order: 4;
+  position: sticky;
+  bottom: 0;
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.places ul {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.places a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch-target);
+  padding: var(--space-2) var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+  text-decoration: none;
+  transition: background-color var(--motion-duration) var(--motion-easing);
+}
+
+/* Drawn inside the link, so the rounded row on the computer cannot clip the focus ring. */
+.places a:focus-visible {
+  outline-offset: -3px;
+}
+
+.places a:hover {
+  background: var(--color-bg);
+}
+
+.places a[aria-current='page'] {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+/* Computer: the places sit under the name, like a calm row of tabs. */
+@media (min-width: 48rem) {
+  .places {
+    order: 1;
+    position: static;
+    margin: 0 var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+}

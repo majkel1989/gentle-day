@@ -1,0 +1,94 @@
+/*
+ * Design tokens for Gentle Day: calm colours for light and dark appearance, type in rem so it
+ * follows the phone's font size (NFR-3.b), and motion that turns into a plain fade when the
+ * owner asks for reduced motion (NFR-3.c).
+ *
+ * Contrast (WCAG 2.2, checked 2026-11-19 for T-2), light / dark:
+ * text on bg 13.1 / 14.8 · muted on surface 7.0 / 7.8 · accent on accent-soft 6.1 / 6.3 ·
+ * on-accent on accent 7.5 / 9.4 · border on surface 3.6 / 3.4 (non-text, needs 3).
+ * There is deliberately no red or warning colour (NFR-6.b).
+ */
+:root {
+  color-scheme: light dark;
+
+  --color-bg: #f6f3ee;
+  --color-surface: #fffdf9;
+  --color-text: #26283a;
+  --color-text-muted: #55576a;
+  --color-accent: #3b5488;
+  --color-accent-soft: #e3e8f4;
+  --color-on-accent: #ffffff;
+  --color-border: #8a8577;
+  --color-focus: var(--color-accent);
+
+  --font-body:
+    system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --line-height: 1.5;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+
+  --radius: 0.75rem;
+  --touch-target: 3rem;
+  --content-width: 40rem;
+
+  /* Elements that appear use `animation: var(--motion-enter) var(--motion-duration) ...`. */
+  --motion-enter: gd-rise;
+  --motion-duration: 240ms;
+  --motion-easing: cubic-bezier(0.2, 0.6, 0.2, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #13162a;
+    --color-surface: #1c2038;
+    --color-text: #ebe8f2;
+    --color-text-muted: #b6b3c6;
+    --color-accent: #a8bbef;
+    --color-accent-soft: #2b3460;
+    --color-on-accent: #13162a;
+    --color-border: #6b7194;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-enter: gd-fade;
+  }
+
+  /* Safety net for later screens: with reduced motion, only opacity may ever transition. */
+  *,
+  *::before,
+  *::after {
+    transition-property: opacity !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes gd-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes gd-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
