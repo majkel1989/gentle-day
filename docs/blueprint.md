@@ -1,6 +1,6 @@
 # Gentle day planner — blueprint
 
-Status: approved 2026-11-19 · Updated: 2026-11-19 · Track: Lite
+Status: approved 2026-11-19 · Updated: 2026-11-20 · Track: Lite
 
 ## In short
 
@@ -204,6 +204,7 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
 - **D-14** A new version waits and takes over only while the app is in the background, and the first open of a new build shows a calm note (Recommended). How: vite-plugin-pwa in prompt mode with no prompt; the page reloads into the new version on the next `visibilitychange` to hidden, or the new version starts on the next cold open. The last build seen is a marker in localStorage, because it describes the app, not the owner's data, and is read before the first render. Why: an automatic reload could interrupt the owner mid-use (NFR-1.c, G-1). Alternatives: autoUpdate (reloads soon after opening), an "update now" prompt (asks for a decision the owner does not need to make). State: accepted 2026-11-19 (T-2).
 - **D-15** The four places (Today, Ideas, Journey, Settings) live in the address hash (`#/ideas`), with no router library (Recommended). Why: the phone's back button moves between places, a reload stays put, and hash addresses need no server rewrite on GitHub Pages. Revisit if places need nested routes. State: accepted 2026-11-19 (T-2).
 - **D-16** The database schema is a list of versions (`src/data/schema.ts`), and every change is a new version with an upgrade function and a test built on the migration harness (`src/test/migrationHarness.ts`); a released version is never edited (Recommended). Why: it makes NFR-5.b a habit that the tests enforce: a test freezes version 1 as released and upgrades it to the current schema. Also: records carry only days, never timestamps, except the backup settings, because no requirement needs more; idea `area` stays a plain string until T-4 fixes the nine areas; the data layer is tested in Vitest with `fake-indexeddb` 6.2.8 (Apache-2.0, dev only), and Dexie 4.4.7 is the runtime dependency. Alternatives: Dexie's own table classes as the repository (no place for rules such as drafts and merged edits). State: accepted 2026-11-20 (T-3).
+- **D-17** The suggestion engine (`src/engine/`) is pure functions over the day, the ideas, the interview's `Preferences`, the hidden ideas and today's energy (Recommended). A day keeps its surprise: the app stores a short record of the surprises shown (day, idea, area; the last 30 days), the engine returns the stored one for a day while it is still eligible, and otherwise chooses a new one seeded by the date. A new surprise skips ideas shown in the last 30 days (or, when all were, takes the one shown longest ago), and skips the areas of the two surprises before it in the last week, so any 7 days hold at least 3 areas. Suggestions are sets of 3 from different areas, one set per refresh, read from the day's seeded order. Today's surprise and picked ideas are stepped over, so picking one leaves the other two in place. Interview answers lean the order rather than filter it: areas to explore come up 3 times as often, and ideas above the usual energy or the free time come up 0.4 times as often. Only the avoid list and hidden ideas filter. On a low-energy day each suggestion that is not low is swapped for a low-energy idea of the same area, else of another area, else kept; the surprise does not change (FR-6.c). Why: a stored record keeps the surprise the same all day when the clock changes or the owner edits ideas, which date seeding alone cannot promise, and it stays testable without a database. Consequences: T-7 stores the record (a settings key needs no migration) and reads the day again when the app comes back after midnight; T-6 turns its answers into `Preferences`. Alternatives: recomputing past surprises from the date alone (changes when the ideas change), a weekly area quota (more state, the same result). State: accepted 2026-11-20 (T-5).
 - **A-1** Documents, code, commits and on-screen text are in English. Validate at this checkpoint. State: confirmed 2026-11-19
 - **A-2** Claude writes the starting library of at least 150 ideas during the build, and its quality is good enough. Validate in the library task: the owner reads 20 random ideas and keeps, edits or drops each. If more than 5 are dropped, the library gets another pass. State: confirmed 2026-11-20 (T-4): the owner reviewed 20 random ideas and reported 5 or fewer dropped. The owner can still edit or hide any idea in the app once T-10 ships
 - **A-3** The owner's phone runs a current Chrome on Android and installs the app to the home screen. Validate in the install task on the device. State: open
@@ -211,6 +212,7 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
 - **A-5** TypeScript 7 works with the ESLint TypeScript rules, Vite 8 and vite-plugin-pwa 2. Validate in the scaffold task. If not, use the newest TypeScript the tooling supports and record it. State: corrected 2026-11-19. TypeScript 7 is not supported by typescript-eslint (8.73.0 latest and 8.73.1-alpha.7 canary both declare the peer range `typescript >=4.8.4 <6.1.0`; npm registry, checked 2026-11-19), so the project uses TypeScript 6.0.3, the newest release in that range. Vite 8.3.8, vite-plugin-pwa 2.0.0 (peer `vite ^8`), Vitest 5.1.1, ESLint 10.15.0 and React 19.3.1 install together with no peer conflicts. jsdom 30 and 31 need Node 24.15 or newer. The owner's machine was updated from Node 24.14.1 to 24.22.3 (the 24 LTS security release of 2026-11-10) on 2026-11-19, so jsdom is on 31.0.1. Move to TypeScript 7 when typescript-eslint supports it.
 - **A-6** The goal measures can be read from the local history, through the backup file or a quiet "your journey" view, without showing counts in daily screens. Validate at the 1-week and 2-week checks. State: open
 - **A-7** The problem statement is right: starting things is hard, and to-do apps feel like pressure. Validate at this checkpoint. State: confirmed 2026-11-19
+- **A-8** "Kinds of ideas" the owner can avoid (FR-1.d) are the nine areas, because the library describes an idea only by area, energy and time. Validate in T-6 when the questions are written; if the owner wants to avoid something else, such as long or high-energy ideas, add it to `Preferences` then. State: open (T-5)
 - **Q-1** GitHub Pages on a free GitHub plan may need a public repository (unverified). Is a public repository acceptable? It holds only code and the idea library, never personal data. Owner decides. Blocks T-16. Default if unanswered: public. State: answered 2026-11-19, see D-13
 - **Q-2** Should the growth picture be a garden, a map or a constellation? Owner decides (taste). Blocks T-12. Default if unanswered: a garden. State: answered 2026-11-19, see D-11
 - **Q-3** What should the app be called on the home screen? Owner decides. Blocks T-2 (the manifest name). Default if unanswered: "Gentle Day". State: answered 2026-11-19, see D-12
@@ -280,20 +282,31 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
   - independent check: not required (Lite)
 
 ### T-5 — Suggestion engine
-- Status: todo
+- Status: done
 - Why: FR-3, FR-6, FR-1
 - Depends on: T-4
 - Do: pure functions seeded by the date that pick the daily surprise and a refreshable set of suggestions from the library, honouring the interview, avoid list, hidden ideas and drafts, a 30-day no-repeat rule, area variety, and low-energy swaps.
-- Done when: FR-3.a, FR-3.b, FR-3.c, FR-1.d and FR-6.c hold in unit tests named after them, including the clock-change and few-ideas edge cases
+- Done when: [x] FR-3.a, [x] FR-3.b, [x] FR-3.c, [x] FR-1.d and [x] FR-6.c hold in unit tests named after them, including the clock-change and few-ideas edge cases
 - Verify: `npm test -- engine`
 - Size: M · Model: deep
-- Evidence: —
+- Evidence (2026-11-20):
+  - FR-3.a verified: `src/engine/days.test.ts` checks one key for every moment of a local day, a new key across midnight, and the phone's time zone rather than UTC (one moment is 21 November in Pacific/Auckland and 20 November in America/Los_Angeles, using `vi.stubEnv('TZ')`). It also checks day arithmetic across months, years, a leap day and a daylight-saving change. `src/engine/surprise.test.ts` checks that asking again gives the same surprise. Once shown, the surprise stays all day, even when the interview leans elsewhere, an own idea is added, or the stored one is not what the engine would choose now. The next day brings a new one. Clock-change edge cases: set back to a day already shown and forward again, each day gives back its own surprise; set back to a day never shown, it repeats none of the last 10
+  - FR-3.b verified: a third of the library hidden gives no hidden surprise over 365 days, and a surprise hidden during the day is replaced. A draft is never offered, and an own idea with an empty field is left out (`ideas.test.ts`). No surprise repeats within 30 days over 365 days. Few-ideas edge cases: with 10 eligible ideas over 40 days, each comes back only after the other 9 (smallest gap 10). With 1 idea it is offered every day. With none the engine offers nothing and does not fail. Suggestions never include a hidden idea or a draft over 40 refreshes
+  - FR-3.c verified: every full 7-day window over 365 days of daily surprises holds at least 3 areas. This also holds when the app is opened only every second or third day (at least 3 areas, or as many as surprises shown) and when the interview leans on one area
+  - FR-1.d verified: three avoided areas never appear in 365 days of surprises, or in suggestions over 60 days with 6 refreshes each, also on low-energy days. When every area is avoided, nothing is eligible
+  - FR-6.c verified: over 30 days, the low-energy set is all low-energy, each idea from the same area as the one it replaces, with no duplicates. A suggestion that is already low stays. When its area has no low-energy idea left, a low one from another area takes its place. With no low-energy idea at all, the usual set stays
+  - Also tested: sets of 3 from different areas, the same for the same day and refresh, with no overlap over 10 refreshes, still offered after every idea was shown, and still from 3 areas when today's surprise is left out. Picking one keeps the other two in place, and fewer than 3 eligible ideas give what there is. The interview's lean (FR-1, wired in T-6): an area to explore was the surprise on more than 60 of 365 days, and a low usual energy with 15 free minutes raises the share of fitting suggestions above 1.5 times their share of the library. Leaving one idea out keeps the seeded order of the others (`rank.test.ts`)
+  - mutation checks, each restored afterwards: removing the 30-day rule, the area variety, the kept surprise, the avoid filter, the area spread, the exclusion of picks, or the same-area swap each makes at least one named test fail. The kept-surprise rule at first broke no test, so the test "keeps the surprise already shown today, even one the engine would not choose now" was added
+  - real output: a throwaway script (not kept) printed a week of surprises and usual and low-energy suggestions from the real library. It showed one set with two Body ideas once the surprise was stepped over. A test reproduced it, failed, and passes after the fix (the gap is filled from a new area)
+  - checks run: `npm test -- engine` (5 files, 50 tests passed) and `npm run check` (Prettier, ESLint, `tsc -b`, Vitest: 16 files, 124 tests passed). `npm run e2e` not run: no screen uses the engine yet (T-7). No new dependencies
+  - test-first: all four engine test files failed on the missing modules before any implementation
+  - independent check: not required (Lite)
 
 ### T-6 — Optional interview
 - Status: todo
 - Why: FR-1
 - Depends on: T-3, T-5
-- Do: a short, skippable interview of about five questions, saved after each answer, resumable, and editable from settings; feeds the engine.
+- Do: a short, skippable interview of about five questions, saved after each answer, resumable, and editable from settings; feeds the engine by turning the answers into its `Preferences` (D-17), and settles A-8.
 - Done when: FR-1.a, FR-1.b and FR-1.c hold in component or end-to-end tests
 - Verify: `npm test -- interview`; `npm run e2e -- interview`
 - Size: M · Model: standard
@@ -303,7 +316,7 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
 - Status: todo
 - Why: FR-4, FR-3
 - Depends on: T-5, T-6
-- Do: today with the greeting area, the surprise card (try, save, skip), suggestions with refresh and the rest-day note, up to three picks, done, carry over, shrink and let go, and the gentle offer after three carry-overs.
+- Do: today with the greeting area, the surprise card (try, save, skip), suggestions with refresh and the rest-day note, up to three picks, done, carry over, shrink and let go, and the gentle offer after three carry-overs. Store the record of surprises shown and read today's day key again when the app comes back to the front, so a new day brings a new surprise while it is open (D-17, FR-3.a).
 - Done when: FR-3.d, FR-4.a, FR-4.b, FR-4.c and FR-4.d hold in tests; FR-4.e: the owner times opening to choosing on the device in under 2 minutes (recorded in T-17)
 - Verify: `npm test -- today`; `npm run e2e -- today`
 - Size: M · Model: standard
