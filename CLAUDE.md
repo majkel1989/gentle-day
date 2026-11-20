@@ -17,6 +17,8 @@ tasks are in `docs/blueprint.md`, which wins over `docs/idea-brief.md`.
   Stay on TypeScript 6.0 until typescript-eslint supports 7 (A-5).
 - Unit and component tests live next to the code as `*.test.ts(x)` under `src/`; end-to-end tests live in `e2e/`.
   Name each test after the acceptance criterion it checks, such as `FR-3.a`.
+- Data lives in IndexedDB through Dexie (`src/data/`). Never edit a released schema version: add a new one to
+  `SCHEMA_VERSIONS` with an upgrade function and a test using `src/test/migrationHarness.ts` (NFR-5.b, D-16).
 - No network requests at run time and no third-party scripts, fonts or assets (NFR-2).
 - Calm wording only: nothing that counts what was missed or pressures (NFR-6).
 - npm scripts stay cross-platform (Windows PowerShell and CI): no bash-only commands.

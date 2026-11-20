@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { PLACES, hrefFor, useCurrentPlace } from './shell/places.ts'
+import { StorageNote } from './shell/StorageNote.tsx'
 
 interface AppProps {
   /** True on the first open of a newer build (NFR-1.c). */
@@ -64,6 +65,7 @@ function App({ updated }: AppProps) {
           {place.label}
         </h2>
         <p className="place-intro">{place.intro}</p>
+        {place.id === 'settings' && <StorageNote />}
       </main>
     </div>
   )

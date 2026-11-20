@@ -90,3 +90,62 @@ describe('App shell', () => {
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 })
+
+describe('Settings storage note (NFR-5.a)', () => {
+  function stubStorage(persisted: boolean) {
+    Object.defineProperty(navigator, 'storage', {
+      configurable: true,
+      value: {
+        persisted: () => Promise.resolve(persisted),
+        persist: () => Promise.resolve(persisted),
+      },
+    })
+  }
+
+  afterEach(() => {
+    Reflect.deleteProperty(navigator, 'storage')
+  })
+
+  it('NFR-5.a says the data is kept safe when the browser granted persistent storage', async () => {
+    stubStorage(true)
+    window.location.hash = '#/settings'
+    render(<App updated={false} />)
+
+    expect(
+      await screen.findByText(/Your data is kept safe on this device/),
+    ).toBeInTheDocument()
+  })
+
+  it('NFR-5.a says plainly when the browser has not promised to keep the data', async () => {
+    stubStorage(false)
+    window.location.hash = '#/settings'
+    render(<App updated={false} />)
+
+    expect(
+      await screen.findByText(/The browser may clear it if space runs low/),
+    ).toBeInTheDocument()
+  })
+
+  it('NFR-5.a says so when the browser cannot tell', async () => {
+    window.location.hash = '#/settings'
+    render(<App updated={false} />)
+
+    expect(
+      await screen.findByText(/cannot say whether your data is kept safe/),
+    ).toBeInTheDocument()
+  })
+
+  it('NFR-5.a shows the note in Settings only', async () => {
+    const user = userEvent.setup()
+    stubStorage(true)
+    window.location.hash = '#/settings'
+    render(<App updated={false} />)
+    await screen.findByText(/Your data is kept safe on this device/)
+
+    await user.click(screen.getByRole('link', { name: 'Today' }))
+
+    expect(
+      screen.queryByText(/Your data is kept safe on this device/),
+    ).not.toBeInTheDocument()
+  })
+})

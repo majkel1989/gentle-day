@@ -203,6 +203,7 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
 - **D-13** The GitHub repository is public, holding only code and the idea library and never personal data, so free GitHub Pages works (Owner decides). State: accepted 2026-11-19.
 - **D-14** A new version waits and takes over only while the app is in the background, and the first open of a new build shows a calm note (Recommended). How: vite-plugin-pwa in prompt mode with no prompt; the page reloads into the new version on the next `visibilitychange` to hidden, or the new version starts on the next cold open. The last build seen is a marker in localStorage, because it describes the app, not the owner's data, and is read before the first render. Why: an automatic reload could interrupt the owner mid-use (NFR-1.c, G-1). Alternatives: autoUpdate (reloads soon after opening), an "update now" prompt (asks for a decision the owner does not need to make). State: accepted 2026-11-19 (T-2).
 - **D-15** The four places (Today, Ideas, Journey, Settings) live in the address hash (`#/ideas`), with no router library (Recommended). Why: the phone's back button moves between places, a reload stays put, and hash addresses need no server rewrite on GitHub Pages. Revisit if places need nested routes. State: accepted 2026-11-19 (T-2).
+- **D-16** The database schema is a list of versions (`src/data/schema.ts`), and every change is a new version with an upgrade function and a test built on the migration harness (`src/test/migrationHarness.ts`); a released version is never edited (Recommended). Why: it makes NFR-5.b a habit that the tests enforce: a test freezes version 1 as released and upgrades it to the current schema. Also: records carry only days, never timestamps, except the backup settings, because no requirement needs more; idea `area` stays a plain string until T-4 fixes the nine areas; the data layer is tested in Vitest with `fake-indexeddb` 6.2.8 (Apache-2.0, dev only), and Dexie 4.4.7 is the runtime dependency. Alternatives: Dexie's own table classes as the repository (no place for rules such as drafts and merged edits). State: accepted 2026-11-20 (T-3).
 - **A-1** Documents, code, commits and on-screen text are in English. Validate at this checkpoint. State: confirmed 2026-11-19
 - **A-2** Claude writes the starting library of at least 150 ideas during the build, and its quality is good enough. Validate in the library task: the owner reads 20 random ideas and keeps, edits or drops each. If more than 5 are dropped, the library gets another pass. State: open
 - **A-3** The owner's phone runs a current Chrome on Android and installs the app to the home screen. Validate in the install task on the device. State: open
@@ -248,13 +249,20 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
   - independent check: not required (Lite)
 
 ### T-3 — Local data layer with migrations
-- Status: todo
+- Status: done
 - Why: NFR-5, D-4
 - Do: a Dexie database with a version 1 schema for settings, interview answers, today's picks, own tasks and routines, idea states (saved, hidden, tried, skipped), owner idea edits and own ideas, reflections and opened days; small typed repository functions; a persistent-storage request and status; a migration test harness that seeds an old version and upgrades it.
-- Done when: NFR-5.a holds (requested, status readable); NFR-5.b has a passing harness test with a sample migration; repository functions are covered by unit tests
+- Done when: [x] NFR-5.a holds (requested, status readable); [x] NFR-5.b has a passing harness test with a sample migration; [x] repository functions are covered by unit tests
 - Verify: `npm test -- data`
 - Size: M · Model: standard
-- Evidence: —
+- Evidence (2026-11-20):
+  - NFR-5.a verified: unit tests in `src/data/storage.test.ts` (asks once when not persistent, skips the request when already persistent, best-effort on refusal or a failing request, unsupported without `navigator.storage`, status readable without asking). Component tests in `src/App.test.tsx` show the Settings note for all three outcomes and only in Settings. e2e `storage.spec.ts` on desktop Chrome and Pixel 7 loads the built app, counts real `navigator.storage.persist()` calls (more than 0) and sees the Settings note. Mutation check: with the startup call removed, the e2e test fails. Whether the phone grants persistence is A-4, checked in T-17
+  - NFR-5.b verified: `src/test/migrationHarness.ts` seeds a database at an old version with plain Dexie, reopens it at the new version list and hands it to a check. `migrations.test.ts` has a sample version 2 (renames a field, adds an index) that upgrades three rows with none lost; with `applySchema` changed to skip upgrade functions that test fails (mutation check, restored). It also freezes version 1 as released, checks version numbers rise, and opens a version 1 database holding a row in every table in the current schema. These become the real upgrade tests once a version 2 ships
+  - repository functions verified by unit tests (`settings`, `today`, `ideas`, `journey` test files: settings, interview answers, picks, tasks and routines, idea states, tried and skipped log, built-in idea edits, own ideas with drafts, reflections, opened days). `npm test -- data`: 6 files, 44 tests passed
+  - real browser: a throwaway script (not kept) drove the dev server in Playwright Chromium with real IndexedDB. It wrote through the repositories, reloaded the page and read the same data back, then opened a version 1 database in the current schema with its row intact; no console errors
+  - checks run: `npm run check` (Prettier, ESLint, `tsc -b`, Vitest: 9 files, 60 tests passed) and `npm run e2e` (14 passed on desktop-chrome and android-phone); `npm audit --omit=dev`: 0 vulnerabilities
+  - test-first: the new test files failed on the missing modules (6 files) and the App tests on the missing Settings note, before any implementation
+  - independent check: not required (Lite)
 
 ### T-4 — The idea library
 - Status: todo
