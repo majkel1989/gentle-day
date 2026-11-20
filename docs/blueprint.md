@@ -205,7 +205,7 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
 - **D-15** The four places (Today, Ideas, Journey, Settings) live in the address hash (`#/ideas`), with no router library (Recommended). Why: the phone's back button moves between places, a reload stays put, and hash addresses need no server rewrite on GitHub Pages. Revisit if places need nested routes. State: accepted 2026-11-19 (T-2).
 - **D-16** The database schema is a list of versions (`src/data/schema.ts`), and every change is a new version with an upgrade function and a test built on the migration harness (`src/test/migrationHarness.ts`); a released version is never edited (Recommended). Why: it makes NFR-5.b a habit that the tests enforce: a test freezes version 1 as released and upgrades it to the current schema. Also: records carry only days, never timestamps, except the backup settings, because no requirement needs more; idea `area` stays a plain string until T-4 fixes the nine areas; the data layer is tested in Vitest with `fake-indexeddb` 6.2.8 (Apache-2.0, dev only), and Dexie 4.4.7 is the runtime dependency. Alternatives: Dexie's own table classes as the repository (no place for rules such as drafts and merged edits). State: accepted 2026-11-20 (T-3).
 - **A-1** Documents, code, commits and on-screen text are in English. Validate at this checkpoint. State: confirmed 2026-11-19
-- **A-2** Claude writes the starting library of at least 150 ideas during the build, and its quality is good enough. Validate in the library task: the owner reads 20 random ideas and keeps, edits or drops each. If more than 5 are dropped, the library gets another pass. State: open
+- **A-2** Claude writes the starting library of at least 150 ideas during the build, and its quality is good enough. Validate in the library task: the owner reads 20 random ideas and keeps, edits or drops each. If more than 5 are dropped, the library gets another pass. State: confirmed 2026-11-20 (T-4): the owner reviewed 20 random ideas and reported 5 or fewer dropped. The owner can still edit or hide any idea in the app once T-10 ships
 - **A-3** The owner's phone runs a current Chrome on Android and installs the app to the home screen. Validate in the install task on the device. State: open
 - **A-4** Data in the installed app persists on Android when persistent storage is granted. Validate in the install task by checking that settings shows storage as persistent, and again after a week of use. State: open
 - **A-5** TypeScript 7 works with the ESLint TypeScript rules, Vite 8 and vite-plugin-pwa 2. Validate in the scaffold task. If not, use the newest TypeScript the tooling supports and record it. State: corrected 2026-11-19. TypeScript 7 is not supported by typescript-eslint (8.73.0 latest and 8.73.1-alpha.7 canary both declare the peer range `typescript >=4.8.4 <6.1.0`; npm registry, checked 2026-11-19), so the project uses TypeScript 6.0.3, the newest release in that range. Vite 8.3.8, vite-plugin-pwa 2.0.0 (peer `vite ^8`), Vitest 5.1.1, ESLint 10.15.0 and React 19.3.1 install together with no peer conflicts. jsdom 30 and 31 need Node 24.15 or newer. The owner's machine was updated from Node 24.14.1 to 24.22.3 (the 24 LTS security release of 2026-11-10) on 2026-11-19, so jsdom is on 31.0.1. Move to TypeScript 7 when typescript-eslint supports it.
@@ -265,13 +265,19 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
   - independent check: not required (Lite)
 
 ### T-4 — The idea library
-- Status: todo
+- Status: done
 - Why: FR-2, A-2
 - Do: a typed library module with at least 150 small ideas across the nine areas, each with all the fields from FR-2.a, and warm, pressure-free wording; a test that validates every entry (fields, areas, unique IDs, no banned words from NFR-6.a); the owner reviews 20 random ideas.
-- Done when: FR-2.a holds, checked by the validation test; the owner's review of 20 ideas is recorded under A-2
+- Done when: [x] FR-2.a holds, checked by the validation test; [x] the owner's review of 20 ideas is recorded under A-2
 - Verify: `npm test -- library`; the owner's review
 - Size: M · Model: standard
-- Evidence: —
+- Evidence (2026-11-20):
+  - FR-2.a verified by `src/library/library.test.ts` (10 tests): 162 ideas, 18 in each of the nine areas, each with a title, an area, a time (a multiple of 5, 5 to 120 minutes), an energy level and a tiny first step; 142 of 162 have a door. IDs are `area-NNN`, unique and never reused. Titles are unique, and text lengths fit a phone card. Every area holds at least 3 ideas of each energy level, so FR-6.c has low-energy swaps in every area (6 low, 7 medium, 5 high per area)
+  - NFR-6.a checked for the library by `src/content/bannedWords.ts` (a shared list of pressure words and health-claim words, whole words only; T-15 reuses it for all screens, with 4 tests of its own). Test-first: both test files failed on the missing modules. The check then caught a real "behind" in `learning-011`, which was reworded
+  - `IdeaFields.area` is now the `AreaId` type (the nine), as D-16 planned
+  - checks run: `npm test -- library bannedWords`, `npm run check` (Prettier, ESLint, `tsc -b`, Vitest: 11 files, 74 tests passed) and `npm run e2e` (14 passed)
+  - owner's review of 20 random ideas (A-2), owner-reported 2026-11-20: 20 were drawn at random and shown in the session; the owner reported 5 or fewer dropped, so no extra pass is needed. The owner gave no per-idea notes
+  - independent check: not required (Lite)
 
 ### T-5 — Suggestion engine
 - Status: todo

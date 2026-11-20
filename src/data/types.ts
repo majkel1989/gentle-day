@@ -1,3 +1,5 @@
+import type { AreaId } from '../library/areas.ts'
+
 /** A calendar day as `YYYY-MM-DD` in the device's own time zone (FR-3.a). */
 export type DayKey = string
 
@@ -72,10 +74,10 @@ export interface IdeaLogEntry {
   day: DayKey
 }
 
-/** The fields of an idea (FR-2.a). `area` is a plain string until the library task fixes the nine. */
+/** The fields of an idea (FR-2.a). */
 export interface IdeaFields {
   title: string
-  area: string
+  area: AreaId
   minutes: number
   energy: Energy
   tinyStep: string
