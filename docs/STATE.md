@@ -9,9 +9,9 @@
 - **Lifecycle phase:** 6 Build and verify (phases 1 to 4 done in one Lite plan; phase 5 setup is optional)
 - **Stage:** build
 - **Phase:** n/a (Lite)
-- **Current task:** T-16 — Deploy to GitHub Pages (in progress) · 5 of 20 tasks done
+- **Current task:** T-18 — Install on the phone early (todo, owner task) · 6 of 20 tasks done
 - **Last release:** none yet
-- **Next action:** Build T-16 (standard tier) in a fresh session: /blueprint build. Then T-18 (owner installs on the phone), then T-19 (export a backup), then T-7 (Today page), then T-20 (upgrade test from the live build), then T-6 (D-20, D-21, D-22, D-25). No new schema version before T-20
+- **Next action:** Owner: T-18, install https://majkel1989.github.io/gentle-day/ on the phone and report the result with /blueprint build (fresh session). Then T-19 (export a backup), then T-7 (Today page), then T-20 (upgrade test from the live build), then T-6 (D-20, D-21, D-22, D-25). No new schema version before T-20
 
 ## Blueprint
 
@@ -27,11 +27,13 @@ Other documents: decisions, assumptions and questions in `docs/blueprint.md` · 
 
 ## Waiting on the owner
 
-- In T-16: the go-ahead to make `majkel1989/gentle-day` public (D-19), to turn on Pages, to set the Actions and `github-pages` environment settings (D-24), and for each push. After T-16: T-18, installing on the phone and reporting. After T-19: exporting a backup on the phone, copying the file off it and reporting (A-9), then exporting from time to time until T-14 adds the hint. After T-7 reaches the phone: the first open there is day 1 of the goal measures (D-23). Export a backup on day 8, so the G-1 first-week count can be read. After T-17: Q-4, whether an outside reminder is needed.
+- Now: T-18, installing the app on the phone and reporting. Every push to `main` now deploys, so each push still needs your go-ahead. After T-19: exporting a backup on the phone, copying the file off it and reporting (A-9), then exporting from time to time until T-14 adds the hint. After T-7 reaches the phone: the first open there is day 1 of the goal measures (D-23). Export a backup on day 8, so the G-1 first-week count can be read. After T-17: Q-4, whether an outside reminder is needed.
 - From T-18 on, the weekly review (D-26): keep a short note on the phone of anything that feels off, and once a week turn it into change requests with `/brief change <request>`, one per run. Data at risk or an app that will not open goes to `/brief change` at once. From day 1 on, also rate how calm the week felt, from 1 to 5 (G-1). The reviews fall on days 8, 15, 22, 29 and so on, together with the goal checks. Each review leaves one line under Recent.
-- Optional: the local `task/t-1` to `task/t-5` branches still hold the old history with the Gmail address and the untrimmed documents. They are merged and were never pushed; delete them when you like (`git branch -D`), and `refs/original/` too once you are happy with the rewrite.
+- Optional: delete the merged local branch `task/t-16-deploy` when you like (`git branch -d task/t-16-deploy`).
 
 ## Recent
+
+- 2026-12-03 — T-16 done: `majkel1989/gentle-day` is public after a history check (noreply author only, no email address in any commit), and every push to `main` is checked and deployed to https://majkel1989.github.io/gentle-day/ by a locked-down workflow (D-24: no top-level permissions, four GitHub actions pinned to commit hashes, the `pages` queue, a deploy job that runs no code). The app is built for `/gentle-day/` and each build writes `version.json` with its commit (D-25). The repository allows only GitHub-created actions pinned to full hashes, and the `github-pages` environment only `main`. The first run passed (build 1m4s, deploy 11s), and the live site is installable with `version.json` naming the pushed commit. `npm run check` (124 tests) and `npm run e2e` (18 tests) pass. actions/configure-pages left out. No new dependencies
 
 - 2026-12-03 — Change: a weekly review lets daily use feed the plan (D-26). From T-18 on, the owner keeps a short note on the phone of anything that feels off, and once a week turns it into change requests with `/brief change`. Anything that risks data or stops the app goes in at once. From day 1 on, each review also records a 1 to 5 calm rating, so G-1's measure that matters most shows a trend before the 2-week check. The reviews fall on days 8, 15, 22, 29 and so on, together with the goal checks. Requests describe the app, not the owner's life, because the repository goes public. G-1 and T-18 got dated lines, and Checks a weekly line. No requirement, task order or schema change. Traceability check OK
 
