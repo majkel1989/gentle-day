@@ -83,7 +83,8 @@ test('FR-10.a exports a backup from Settings with the seeded data and no network
   expect(file.formatVersion).toBe(1)
   expect(file.schemaVersion).toBe(1)
   expect(Number.isNaN(Date.parse(file.exportedAt))).toBe(false)
-  expect(file.tables.openedDays).toEqual([{ day: '2026-12-09' }])
+  // The app also records today itself (D-23); today.spec.ts checks that row.
+  expect(file.tables.openedDays).toContainEqual({ day: '2026-12-09' })
   expect(file.tables.reflections).toEqual([
     { day: '2026-12-09', questionId: 'small-joy', text: 'The walk' },
   ])

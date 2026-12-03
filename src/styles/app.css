@@ -121,6 +121,125 @@ p {
   margin: var(--space-3) 0;
 }
 
+/* Today (FR-3, FR-4): calm cards, no warning colours anywhere (NFR-6.b). */
+.today-date {
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.today-section {
+  margin-top: var(--space-5);
+}
+
+.today-section h3 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.surprise-card {
+  padding: var(--space-4);
+  background: var(--color-accent-soft);
+  border-radius: var(--radius);
+}
+
+.card-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.card h4,
+.surprise-card h4 {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.card p,
+.surprise-card p {
+  margin: var(--space-1) 0 0;
+}
+
+.card-detail,
+.card-door,
+.quiet-text,
+.pick-done,
+.rest-note,
+.today-message {
+  color: var(--color-text-muted);
+}
+
+.card-door {
+  font-style: italic;
+}
+
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.primary-button {
+  min-height: var(--touch-target);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary-button:disabled,
+.quiet-button:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.more-options summary {
+  /* Kept as a list item, so the open and closed triangle still shows. */
+  min-height: var(--touch-target);
+  padding: var(--space-3);
+  color: var(--color-accent);
+  cursor: pointer;
+}
+
+.pick-offer {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.pick-done {
+  font-weight: 600;
+}
+
+.rest-note {
+  margin-top: var(--space-3);
+}
+
+.today-message {
+  margin-top: var(--space-2);
+}
+
+/* Stays in the page while empty, so screen readers announce what appears in it. */
+.today-message:empty {
+  margin: 0;
+}
+
 /* Phone: the places sit at the bottom, within reach of the thumb. */
 .places {
   order: 4;

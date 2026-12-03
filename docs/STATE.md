@@ -9,9 +9,9 @@
 - **Lifecycle phase:** 6 Build and verify (phases 1 to 4 done in one Lite plan; phase 5 setup is optional)
 - **Stage:** build
 - **Phase:** n/a (Lite)
-- **Current task:** T-7 — Today page (todo) · 8 of 20 tasks done
+- **Current task:** T-7 — Today page (in progress: built and tested on branch `task/t-7-today`, waiting on the owner's check on the phone after the deploy) · 8 of 20 tasks done
 - **Last release:** none yet
-- **Next action:** Build T-7 (Today page) in a fresh session: /blueprint build. Then T-20 (upgrade test from the live build), then T-6 (D-20, D-21, D-22, D-25). No new schema version before T-20
+- **Next action:** Owner: merge `task/t-7-today` into `main` and push (that deploys). Then open the app on the phone, and open it again if the first open still shows the old build (D-14). That first open of Today is day 1 (D-23). Export a backup, look for today's date under `openedDays`, and report the result with `/blueprint build`. Then T-20 (upgrade test from the live build), then T-6. No new schema version before T-20
 
 ## Blueprint
 
@@ -27,11 +27,13 @@ Other documents: decisions, assumptions and questions in `docs/blueprint.md` · 
 
 ## Waiting on the owner
 
-- Every push to `main` now deploys, so each push still needs your go-ahead. Export a backup on the phone from time to time and copy it off the phone, until T-14 adds the hint. After T-7 reaches the phone: the first open there is day 1 of the goal measures (D-23). Export a backup on day 8, so the G-1 first-week count can be read. After T-17: Q-4, whether an outside reminder is needed.
+- Every push to `main` now deploys, so each push still needs your go-ahead. Export a backup on the phone from time to time and copy it off the phone, until T-14 adds the hint. After T-7 reaches the phone: the first open there is day 1 of the goal measures (D-23). Write down that date in your weekly review note. Export a backup on day 8, so the G-1 first-week count can be read. After T-17: Q-4, whether an outside reminder is needed.
 - From T-18 on, the weekly review (D-26): keep a short note on the phone of anything that feels off, and once a week turn it into change requests with `/brief change <request>`, one per run. Data at risk or an app that will not open goes to `/brief change` at once. From day 1 on, also rate how calm the week felt, from 1 to 5 (G-1). Until day 1 the review is weekly from the install on 2026-12-03, so the first falls on 2026-12-10; from day 1 on, the reviews fall on days 8, 15, 22, 29 and so on, together with the goal checks. Each review leaves one line under Recent.
 - Optional: delete the merged local branches `task/t-16-deploy` and `task/t-19-backup` when you like (`git branch -d <name>`).
 
 ## Recent
+
+- 2026-12-03 — T-7 built on branch `task/t-7-today`: the Today page shows the date, the day's surprise to try, save or skip, three suggestions with "Show other ideas" and a rest-day note after five, and up to three picks with Done, carry to tomorrow, shrink and let go, plus a gentle offer from the third carry (FR-3.d, FR-4.a to FR-4.d). The app quietly notes each day it is opened, on start and on each return to the front, from any place (D-23). The calm choices are recorded as D-27, and T-10 got a note from it. Two new settings keys and no schema change. `npm run check` (173 tests) and `npm run e2e` (22 tests) pass. No new dependencies. Waits on the deploy and the owner's first backup from the phone (day 1); FR-4.e is timed in T-17
 
 - 2026-12-03 — T-19 done: merged into `main` and deployed (run passed, the live `version.json` names the T-19 commit). On the phone the owner exported a backup from Settings, found the file in Downloads, opened it and copied it off the phone (owner-reported). A-9 confirmed, so no share sheet is needed. Real data on the phone can now always be saved; restoring it comes with T-14
 

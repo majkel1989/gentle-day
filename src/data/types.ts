@@ -1,3 +1,4 @@
+import type { SurpriseRecord } from '../engine/surprise.ts'
 import type { AreaId } from '../library/areas.ts'
 
 /** A calendar day as `YYYY-MM-DD` in the device's own time zone (FR-3.a). */
@@ -13,6 +14,10 @@ export interface SettingsValues {
   backupHintShownAt: string
   /** The energy the owner chose for one day (FR-6.c). */
   energyToday: { day: DayKey; level: Energy }
+  /** The surprises shown in the last 30 days, so a day keeps its surprise (FR-3.a, D-17). */
+  surprisesShown: SurpriseRecord[]
+  /** How many times the owner asked for other suggestions on one day (FR-4.b). */
+  suggestionRefreshes: { day: DayKey; count: number }
 }
 
 /** A stored setting: each key is paired with the value type it holds. */

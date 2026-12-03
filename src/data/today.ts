@@ -1,4 +1,5 @@
 import { db } from './db.ts'
+import { setIdeaState } from './ideas.ts'
 import type { DayKey, DayPick, PickRef, Task, TaskSchedule } from './types.ts'
 
 export function listPicks(day: DayKey): Promise<DayPick[]> {
@@ -18,6 +19,79 @@ export async function addPick(input: {
   } as const
   const id = await db.picks.add(pick)
   return { id, ...pick }
+}
+
+/** How many picks a day holds at once while they are open (FR-4.a). */
+export const MAX_OPEN_PICKS = 3
+
+/** Adds a pick unless the day already holds three open ones; then it returns nothing (FR-4.a). */
+export async function addPickIfRoom(input: {
+  day: DayKey
+  ref: PickRef
+}): Promise<DayPick | undefined> {
+  return db.transaction('rw', db.picks, async () => {
+    const open = await db.picks
+      .where('day')
+      .equals(input.day)
+      .filter((pick) => pick.status === 'open')
+      .count()
+    return open < MAX_OPEN_PICKS ? addPick(input) : undefined
+  })
+}
+
+async function getPick(id: number): Promise<DayPick> {
+  const pick = await db.picks.get(id)
+  if (pick === undefined) throw new Error(`Pick ${String(id)} is not there.`)
+  return pick
+}
+
+/**
+ * Marks a pick done. A picked idea then counts as tried that day, for the history and the sky (FR-4.c).
+ * Only an open pick changes, here and in `carryPick`, so a screen that is out of date counts nothing twice.
+ */
+export async function markPickDone(id: number): Promise<void> {
+  await db.transaction('rw', db.picks, db.ideaLog, async () => {
+    const pick = await getPick(id)
+    if (pick.status !== 'open') return
+    await db.picks.update(id, { status: 'done' })
+    if (pick.ref.kind === 'idea') {
+      await db.ideaLog.add({
+        ideaId: pick.ref.ideaId,
+        kind: 'tried',
+        day: pick.day,
+      })
+    }
+  })
+}
+
+/**
+ * Moves a pick to another day. The old day keeps it as carried, and the new day gets it open, shrunk
+ * or not as it was, with one more carry, so a pick that keeps moving can be noticed (FR-4.c, FR-4.d).
+ */
+export async function carryPick(id: number, toDay: DayKey): Promise<void> {
+  await db.transaction('rw', db.picks, async () => {
+    const pick = await getPick(id)
+    if (pick.status !== 'open') return
+    await db.picks.update(id, { status: 'carried' })
+    await db.picks.add({
+      day: toDay,
+      ref: pick.ref,
+      status: 'open',
+      carriedCount: pick.carriedCount + 1,
+      shrunk: pick.shrunk,
+    })
+  })
+}
+
+/** Takes a picked idea off its day and saves it for later (FR-4.d). */
+export async function parkPick(id: number): Promise<void> {
+  await db.transaction('rw', db.picks, db.ideaStates, async () => {
+    const pick = await getPick(id)
+    await db.picks.update(id, { status: 'let-go' })
+    if (pick.ref.kind === 'idea') {
+      await setIdeaState(pick.ref.ideaId, { saved: true })
+    }
+  })
 }
 
 export async function updatePick(

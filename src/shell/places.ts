@@ -4,7 +4,7 @@ export const PLACES = [
   {
     id: 'today',
     label: 'Today',
-    intro: "Today's surprise and a few small things to try will appear here.",
+    intro: 'A surprise, a few ideas, and room for up to three small things.',
   },
   {
     id: 'ideas',

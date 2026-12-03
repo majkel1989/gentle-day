@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { PLACES, hrefFor, useCurrentPlace } from './shell/places.ts'
 import { BackupSection } from './shell/BackupSection.tsx'
 import { StorageNote } from './shell/StorageNote.tsx'
+import { TodayPage } from './today/TodayPage.tsx'
+import { useDayKey } from './today/useDayKey.ts'
 
 interface AppProps {
   /** True on the first open of a newer build (NFR-1.c). */
@@ -10,6 +12,8 @@ interface AppProps {
 
 function App({ updated }: AppProps) {
   const place = useCurrentPlace()
+  // At the app level, so an open that lands on any place is noted (D-23).
+  const day = useDayKey()
   const [showUpdateNote, setShowUpdateNote] = useState(updated)
   const headingRef = useRef<HTMLHeadingElement>(null)
   const shownPlaceId = useRef(place.id)
@@ -66,6 +70,7 @@ function App({ updated }: AppProps) {
           {place.label}
         </h2>
         <p className="place-intro">{place.intro}</p>
+        {place.id === 'today' && <TodayPage day={day} />}
         {place.id === 'settings' && (
           <>
             <StorageNote />

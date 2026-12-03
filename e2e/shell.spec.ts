@@ -68,13 +68,18 @@ async function animatedProperties(page: Page): Promise<string[]> {
   })
 }
 
+/** The calm update note; Today has status lines of its own, so it is found by its words. */
+function updateNote(page: Page) {
+  return page.getByRole('status').filter({ hasText: UPDATE_NOTE })
+}
+
 async function openWithUpdateNote(page: Page): Promise<void> {
   await page.goto('./')
   await page.evaluate((key) => {
     localStorage.setItem(key, 'an-older-build')
   }, BUILD_KEY)
   await page.reload()
-  await expect(page.getByRole('status')).toHaveText(UPDATE_NOTE)
+  await expect(updateNote(page)).toBeVisible()
 }
 
 test('NFR-1.a the build has a valid manifest and Chrome finds it installable', async ({
@@ -150,15 +155,15 @@ test('NFR-1.c the first open shows no note, and a newer build shows a calm one',
 }) => {
   await page.goto('./')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-  await expect(page.getByRole('status')).toHaveCount(0)
+  await expect(updateNote(page)).toHaveCount(0)
 
   await openWithUpdateNote(page)
   await page.getByRole('button', { name: 'Close the note' }).click()
-  await expect(page.getByRole('status')).toHaveCount(0)
+  await expect(updateNote(page)).toHaveCount(0)
 
   await page.reload()
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-  await expect(page.getByRole('status')).toHaveCount(0)
+  await expect(updateNote(page)).toHaveCount(0)
 })
 
 test('NFR-3.c with reduced motion the shell only fades', async ({ page }) => {

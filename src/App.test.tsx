@@ -4,6 +4,8 @@ import { afterEach, describe, expect, it } from 'vitest'
 import App from './App.tsx'
 
 const PLACE_NAMES = ['Today', 'Ideas', 'Journey', 'Settings']
+const UPDATE_NOTE =
+  'Gentle Day was updated. Everything you saved is still here.'
 
 afterEach(() => {
   window.location.hash = ''
@@ -74,20 +76,18 @@ describe('App shell', () => {
     const user = userEvent.setup()
     render(<App updated />)
 
-    const note = screen.getByRole('status')
-    expect(note).toHaveTextContent(
-      'Gentle Day was updated. Everything you saved is still here.',
-    )
+    const note = screen.getByText(UPDATE_NOTE)
+    expect(note).toHaveAttribute('role', 'status')
 
     await user.click(screen.getByRole('button', { name: 'Close the note' }))
 
-    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    expect(screen.queryByText(UPDATE_NOTE)).not.toBeInTheDocument()
   })
 
   it('NFR-1.c shows no update note when nothing was updated', () => {
     render(<App updated={false} />)
 
-    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    expect(screen.queryByText(UPDATE_NOTE)).not.toBeInTheDocument()
   })
 })
 
