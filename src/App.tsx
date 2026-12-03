@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { PLACES, hrefFor, useCurrentPlace } from './shell/places.ts'
+import { BackupSection } from './shell/BackupSection.tsx'
 import { StorageNote } from './shell/StorageNote.tsx'
 
 interface AppProps {
@@ -65,7 +66,12 @@ function App({ updated }: AppProps) {
           {place.label}
         </h2>
         <p className="place-intro">{place.intro}</p>
-        {place.id === 'settings' && <StorageNote />}
+        {place.id === 'settings' && (
+          <>
+            <StorageNote />
+            <BackupSection />
+          </>
+        )}
       </main>
     </div>
   )

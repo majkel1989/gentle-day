@@ -9,9 +9,9 @@
 - **Lifecycle phase:** 6 Build and verify (phases 1 to 4 done in one Lite plan; phase 5 setup is optional)
 - **Stage:** build
 - **Phase:** n/a (Lite)
-- **Current task:** T-19 — Export a backup early (todo) · 7 of 20 tasks done
+- **Current task:** T-19 — Export a backup early (in progress: built and tested on branch `task/t-19-backup`, waiting on the owner's check on the phone, A-9) · 7 of 20 tasks done
 - **Last release:** none yet
-- **Next action:** Build T-19 (standard tier) in a fresh session: /blueprint build. Then T-7 (Today page), then T-20 (upgrade test from the live build), then T-6 (D-20, D-21, D-22, D-25). No new schema version before T-20
+- **Next action:** Owner: merge `task/t-19-backup` into `main` and push (that deploys), then export a backup on the phone, find the file in Downloads, open it and copy it off the phone (A-9), and report the result with `/blueprint build`. Then T-7 (Today page), then T-20 (upgrade test from the live build), then T-6 (D-20, D-21, D-22, D-25). No new schema version before T-20
 
 ## Blueprint
 
@@ -32,6 +32,8 @@ Other documents: decisions, assumptions and questions in `docs/blueprint.md` · 
 - Optional: delete the merged local branch `task/t-16-deploy` when you like (`git branch -d task/t-16-deploy`).
 
 ## Recent
+
+- 2026-12-03 — T-19 built on branch `task/t-19-backup`: Settings has an "Export a backup" button that saves every row of every table to one JSON file named with the day, with a format version, the schema version and the export date (FR-10.a, `BackupFile` in `src/data/backup.ts`), and a quiet "Last backup" line. The file is made in the browser and saved as a download, with no network request (tested on desktop Chrome and Pixel 7). `npm run check` (135 tests) and `npm run e2e` (20 tests) pass. No new dependencies. Waits on the owner's check on the phone (A-9) after the deploy
 
 - 2026-12-03 — T-18 done (owner-reported): the app is installed on the Android phone from Chrome's menu. Chrome showed no install banner of its own, and the app opens standalone. The shell opens with airplane mode on, and Settings shows persistent storage as granted (A-4, first check). A-3 confirmed. The weekly review note starts now, and the first review is on 2026-12-10
 

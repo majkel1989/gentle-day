@@ -100,18 +100,25 @@ p {
   color: var(--color-text-muted);
 }
 
-.storage-note {
+.storage-note,
+.backup-section {
   margin-top: var(--space-5);
 }
 
-.storage-note h3 {
+.storage-note h3,
+.backup-section h3 {
   margin: 0 0 var(--space-2);
   font-size: var(--text-lg);
   font-weight: 600;
 }
 
-.storage-note p {
+.storage-note p,
+.backup-section p {
   color: var(--color-text-muted);
+}
+
+.backup-section .quiet-button {
+  margin: var(--space-3) 0;
 }
 
 /* Phone: the places sit at the bottom, within reach of the thumb. */
