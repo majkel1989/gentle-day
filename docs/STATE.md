@@ -9,9 +9,9 @@
 - **Lifecycle phase:** 6 Build and verify (phases 1 to 4 done in one Lite plan; phase 5 setup is optional)
 - **Stage:** build
 - **Phase:** n/a (Lite)
-- **Current task:** T-19 — Export a backup early (in progress: built and tested on branch `task/t-19-backup`, waiting on the owner's check on the phone, A-9) · 7 of 20 tasks done
+- **Current task:** T-7 — Today page (todo) · 8 of 20 tasks done
 - **Last release:** none yet
-- **Next action:** Owner: merge `task/t-19-backup` into `main` and push (that deploys), then export a backup on the phone, find the file in Downloads, open it and copy it off the phone (A-9), and report the result with `/blueprint build`. Then T-7 (Today page), then T-20 (upgrade test from the live build), then T-6 (D-20, D-21, D-22, D-25). No new schema version before T-20
+- **Next action:** Build T-7 (Today page) in a fresh session: /blueprint build. Then T-20 (upgrade test from the live build), then T-6 (D-20, D-21, D-22, D-25). No new schema version before T-20
 
 ## Blueprint
 
@@ -27,11 +27,13 @@ Other documents: decisions, assumptions and questions in `docs/blueprint.md` · 
 
 ## Waiting on the owner
 
-- Every push to `main` now deploys, so each push still needs your go-ahead. After T-19: exporting a backup on the phone, copying the file off it and reporting (A-9), then exporting from time to time until T-14 adds the hint. After T-7 reaches the phone: the first open there is day 1 of the goal measures (D-23). Export a backup on day 8, so the G-1 first-week count can be read. After T-17: Q-4, whether an outside reminder is needed.
+- Every push to `main` now deploys, so each push still needs your go-ahead. Export a backup on the phone from time to time and copy it off the phone, until T-14 adds the hint. After T-7 reaches the phone: the first open there is day 1 of the goal measures (D-23). Export a backup on day 8, so the G-1 first-week count can be read. After T-17: Q-4, whether an outside reminder is needed.
 - From T-18 on, the weekly review (D-26): keep a short note on the phone of anything that feels off, and once a week turn it into change requests with `/brief change <request>`, one per run. Data at risk or an app that will not open goes to `/brief change` at once. From day 1 on, also rate how calm the week felt, from 1 to 5 (G-1). Until day 1 the review is weekly from the install on 2026-12-03, so the first falls on 2026-12-10; from day 1 on, the reviews fall on days 8, 15, 22, 29 and so on, together with the goal checks. Each review leaves one line under Recent.
-- Optional: delete the merged local branch `task/t-16-deploy` when you like (`git branch -d task/t-16-deploy`).
+- Optional: delete the merged local branches `task/t-16-deploy` and `task/t-19-backup` when you like (`git branch -d <name>`).
 
 ## Recent
+
+- 2026-12-03 — T-19 done: merged into `main` and deployed (run passed, the live `version.json` names the T-19 commit). On the phone the owner exported a backup from Settings, found the file in Downloads, opened it and copied it off the phone (owner-reported). A-9 confirmed, so no share sheet is needed. Real data on the phone can now always be saved; restoring it comes with T-14
 
 - 2026-12-03 — T-19 built on branch `task/t-19-backup`: Settings has an "Export a backup" button that saves every row of every table to one JSON file named with the day, with a format version, the schema version and the export date (FR-10.a, `BackupFile` in `src/data/backup.ts`), and a quiet "Last backup" line. The file is made in the browser and saved as a download, with no network request (tested on desktop Chrome and Pixel 7). `npm run check` (135 tests) and `npm run e2e` (20 tests) pass. No new dependencies. Waits on the owner's check on the phone (A-9) after the deploy
 
