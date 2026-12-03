@@ -21,6 +21,7 @@ The measures for G-1 and G-2 are read from the app's local history, through the 
 - Goal: G-1 · Priority: Must
 - Acceptance:
   - FR-1.a On first open the interview is offered, and one tap skips it and lands on today.
+    Changed 2026-12-03: "first open" means the first open on which the interview exists and has not been offered yet, so an install already in use before T-6 shipped is offered it once too (D-21).
   - FR-1.b Answers given before closing the app halfway are kept, and the interview resumes from the next question.
   - FR-1.c The interview can be retaken or edited later from settings, and the new answers change the next suggestions.
   - FR-1.d Areas or kinds of ideas marked "avoid" are never suggested.
@@ -209,6 +210,7 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
 - **D-18** The GitHub repository `majkel1989/gentle-day` is private (Owner decides, changing D-13 on 2026-12-03). Before the first push the history of `main` was rewritten once: every commit has the GitHub noreply address as its author, and the owner's own words and self-description were taken out of the planning documents, so the repository could still be made public later without a force-push. This clone uses the noreply address for new commits. Consequence: GitHub Free publishes Pages only from public repositories ("GitHub Pages in public repositories" under GitHub Free; Pages in private repositories starts at GitHub Pro, https://docs.github.com/en/get-started/learning-about-github/githubs-plans, checked 2026-12-03), so the deploy in T-16 waits on Q-5. State: accepted 2026-12-03; the private repository superseded the same day by D-19 (the history rewrite stands).
 - **D-19** The repository `majkel1989/gentle-day` becomes public in T-16, and GitHub Pages serves the app from it through a GitHub Actions workflow at https://majkel1989.github.io/gentle-day/ (Owner decides: Q-5, option (b), answered 2026-12-03). Why: the simplest way to serve the app for $0 (D-7). D-18 rewrote the history for exactly this, so no force-push is needed. Alternatives: only the built files in a second, public repository (keeps the source private, but adds a repository and a deploy key), GitHub Pro (about $4 a month, against the budget), another free host (changes D-7, adds an account and another origin). Consequences: the source, the idea library and the planning documents are public, so, as with D-13, the repository never holds personal data, and T-16 checks the history before the switch. GitHub-hosted Actions runners are free for public repositories (not checked this session; T-16 confirms it in GitHub's billing documentation). Every Pages site of the account shares the origin `majkel1989.github.io`, so another Pages site published under the same account could read the app's stored data. Moving between project sites of the account keeps the data; another host would not. State: accepted 2026-12-03.
 - **D-20** T-16 (deploy) is built next, then the owner installs the app on the phone in a new task T-18, both before T-6. T-17 keeps the first-week trial at the end (Owner decides on the order, asked 2026-12-03; splitting T-18 from T-17 was Recommended and chosen by the owner). Why: every finished task reaches the phone, because the workflow deploys each push to `main` and each push is asked for as usual. A-3 and A-4 get tested weeks earlier. Consequences: from T-18 on, the phone holds real data before backups exist (T-14). Migrations (D-16) protect it across updates, but until T-14 early data could be lost if the browser clears it. The calm update note (D-14) shows after each deploy. T-16 and T-18 are placed before T-6 in the task list, so the build stage picks them first. State: accepted 2026-12-03.
+- **D-21** The Today page (T-7) is built before the interview (T-6), after the deploy and the install: the order is T-16, T-18, T-7, T-6 (Owner decides on the order, asked 2026-12-03; keeping D-20's deploy and install first was Recommended and chosen by the owner). Why: FR-1 lets the owner skip the interview entirely, and the engine already works without answers (`NO_PREFERENCES` in `src/engine/ideas.ts`), so Today needs only T-5 and the data layer (T-3), both done. The app becomes something to open each day one task sooner, which is what G-1 measures, and with D-20 each push brings it to the phone. Consequences: until T-6, suggestions are not leaned by interests, usual energy or free time, and no area is avoided. T-6 now depends on T-7, so skipping the interview lands on the real Today page. By the time T-6 ships the installed app has been opened before, so the interview is offered once on the first open where it exists and has not been offered yet, not only on the very first open (FR-1.a, changed; Recommended and chosen by the owner). No schema change: interview answers already have a table (T-3), and whether the offer was made is a settings key. Alternatives: Today before the deploy (the phone checks of A-3 and A-4 wait one more task), keeping T-6 first, offering the interview to an existing install only from Settings. State: accepted 2026-12-03.
 - **A-1** Documents, code, commits and on-screen text are in English. Validate at this checkpoint. State: confirmed 2026-11-19
 - **A-2** Claude writes the starting library of at least 150 ideas during the build, and its quality is good enough. Validate in the library task: the owner reads 20 random ideas and keeps, edits or drops each. If more than 5 are dropped, the library gets another pass. State: confirmed 2026-11-20 (T-4): the owner reviewed 20 random ideas and reported 5 or fewer dropped. The owner can still edit or hide any idea in the app once T-10 ships
 - **A-3** The owner's phone runs a current Chrome on Android and installs the app to the home screen. Validate in the install task on the device. Changed 2026-12-03: validated in T-18, right after the deploy (D-20). State: open
@@ -329,24 +331,26 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
 - Added 2026-12-03 (D-20): the install and the first checks of A-3 and A-4, taken out of T-17 so they happen weeks earlier.
 - Evidence: —
 
-### T-6 — Optional interview
-- Status: todo
-- Why: FR-1
-- Depends on: T-3, T-5
-- Do: a short, skippable interview of about five questions, saved after each answer, resumable, and editable from settings; feeds the engine by turning the answers into its `Preferences` (D-17), and settles A-8.
-- Done when: FR-1.a, FR-1.b and FR-1.c hold in component or end-to-end tests
-- Verify: `npm test -- interview`; `npm run e2e -- interview`
-- Size: M · Model: standard
-- Evidence: —
-
 ### T-7 — Today page
 - Status: todo
 - Why: FR-4, FR-3
-- Depends on: T-5, T-6
-- Do: today with the greeting area, the surprise card (try, save, skip), suggestions with refresh and the rest-day note, up to three picks, done, carry over, shrink and let go, and the gentle offer after three carry-overs. Store the record of surprises shown and read today's day key again when the app comes back to the front, so a new day brings a new surprise while it is open (D-17, FR-3.a).
+- Depends on: T-3, T-5
+- Do: today with the greeting area, the surprise card (try, save, skip), suggestions with refresh and the rest-day note, up to three picks, done, carry over, shrink and let go, and the gentle offer after three carry-overs. Store the record of surprises shown and read today's day key again when the app comes back to the front, so a new day brings a new surprise while it is open (D-17, FR-3.a). Until T-6 the engine gets `NO_PREFERENCES` (`src/engine/ideas.ts`), read in one place that T-6 fills in (D-21).
 - Done when: FR-3.d, FR-4.a, FR-4.b, FR-4.c and FR-4.d hold in tests; FR-4.e: the owner times opening to choosing on the device in under 2 minutes (recorded in T-17)
 - Verify: `npm test -- today`; `npm run e2e -- today`
 - Size: M · Model: standard
+- Changed 2026-12-03: built before T-6, right after T-18, and no longer depends on it (D-21). Previously depended on T-5 and T-6.
+- Evidence: —
+
+### T-6 — Optional interview
+- Status: todo
+- Why: FR-1
+- Depends on: T-3, T-5, T-7
+- Do: a short, skippable interview of about five questions, saved after each answer, resumable, and editable from settings; feeds the engine by turning the answers into its `Preferences` (D-17), in place of the `NO_PREFERENCES` that T-7 uses, and settles A-8. The interview is offered once, on the first open where it has not been offered yet (a settings key, no schema change), so the phone install that was in use before T-6 shipped is offered it too; skipping lands on the Today page (FR-1.a, D-21).
+- Done when: FR-1.a (including the offer on an install opened before T-6), FR-1.b and FR-1.c hold in component or end-to-end tests, with FR-1.c checked on the Today page (new answers change the next suggestions); the Today tests from T-7 still pass
+- Verify: `npm test -- interview`; `npm run e2e -- interview`; `npm run e2e -- today`
+- Size: M · Model: standard
+- Changed 2026-12-03: built after T-7 and now depends on it; offers the interview once to an install already in use (D-21). Previously depended on T-3 and T-5 and came before T-7.
 - Evidence: —
 
 ### T-8 — Own tasks and routines

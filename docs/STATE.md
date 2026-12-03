@@ -11,7 +11,7 @@
 - **Phase:** n/a (Lite)
 - **Current task:** T-16 — Deploy to GitHub Pages (todo, first half done) · 5 of 18 tasks done
 - **Last release:** none yet
-- **Next action:** Build T-16 (standard tier) in a fresh session: /blueprint build. Then T-18 (owner installs on the phone), then T-6 (D-20)
+- **Next action:** Build T-16 (standard tier) in a fresh session: /blueprint build. Then T-18 (owner installs on the phone), then T-7 (Today page), then T-6 (D-20, D-21)
 
 ## Blueprint
 
@@ -31,6 +31,8 @@ Other documents: decisions, assumptions and questions in `docs/blueprint.md` · 
 - Optional: the local `task/t-1` to `task/t-5` branches still hold the old history with the Gmail address and the untrimmed documents. They are merged and were never pushed; delete them when you like (`git branch -D`), and `refs/original/` too once you are happy with the rewrite.
 
 ## Recent
+
+- 2026-12-03 — Change: the Today page (T-7) moves ahead of the interview (T-6), after T-16 and T-18, because the engine already runs without answers (`NO_PREFERENCES`) and FR-1 lets the interview be skipped (D-21). T-7 now depends on T-3 and T-5, T-6 depends on T-7, and the interview is offered once to an install already in use (FR-1.a changed). No schema change. Traceability check OK
 
 - 2026-12-03 — Change: deploy moves up. T-16 is built next and a new owner task T-18 installs the app on the phone right after it, both before T-6, so every finished task reaches the phone and A-3 and A-4 are tested weeks earlier (D-20). T-17 keeps the first-week trial. Q-5 answered: the repository becomes public in T-16 and Pages serves it from there (D-19)
 
