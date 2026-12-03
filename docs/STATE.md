@@ -9,9 +9,9 @@
 - **Lifecycle phase:** 6 Build and verify (phases 1 to 4 done in one Lite plan; phase 5 setup is optional)
 - **Stage:** build
 - **Phase:** n/a (Lite)
-- **Current task:** T-6 — Optional interview (todo) · 5 of 17 tasks done
+- **Current task:** T-16 — Deploy to GitHub Pages (todo, first half done) · 5 of 18 tasks done
 - **Last release:** none yet
-- **Next action:** Build T-6 (standard tier) in a fresh session: /blueprint build. Owner: answer Q-5 before the deploy half of T-16
+- **Next action:** Build T-16 (standard tier) in a fresh session: /blueprint build. Then T-18 (owner installs on the phone), then T-6 (D-20)
 
 ## Blueprint
 
@@ -27,10 +27,12 @@ Other documents: decisions, assumptions and questions in `docs/blueprint.md` · 
 
 ## Waiting on the owner
 
-- Q-5: how to serve the app for $0 now that the repository is private (blocks the deploy half of T-16; default: built files to a second, public repository). After T-17: Q-4, whether an outside reminder is needed.
+- In T-16: the go-ahead to make `majkel1989/gentle-day` public (D-19), to turn on Pages, and for each push. After T-16: T-18, installing on the phone and reporting. After T-17: Q-4, whether an outside reminder is needed.
 - Optional: the local `task/t-1` to `task/t-5` branches still hold the old history with the Gmail address and the untrimmed documents. They are merged and were never pushed; delete them when you like (`git branch -D`), and `refs/original/` too once you are happy with the rewrite.
 
 ## Recent
+
+- 2026-12-03 — Change: deploy moves up. T-16 is built next and a new owner task T-18 installs the app on the phone right after it, both before T-6, so every finished task reaches the phone and A-3 and A-4 are tested weeks earlier (D-20). T-17 keeps the first-week trial. Q-5 answered: the repository becomes public in T-16 and Pages serves it from there (D-19)
 
 - 2026-12-03 — T-16 first half: private GitHub repository https://github.com/majkel1989/gentle-day created with the GitHub CLI (2.106.0, installed with winget) and `main` pushed as `origin/main`. The owner chose private instead of public (D-18 supersedes D-13). Before the push, the 7 commits on `main` were rewritten so the author is the GitHub noreply address and the owner's own words and self-description are out of the planning documents; only those 3 documents changed. GitHub Free serves Pages only from public repositories, so the deploy waits on Q-5. `task/t-5-engine` was already merged into `main`
 

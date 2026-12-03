@@ -182,6 +182,7 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
 ## Risks
 
 - Data loss: the phone is lost or the browser clears storage. Reduced by persistent storage (NFR-5.a), the backup hint (FR-10.e) and import that changes nothing on error (FR-10.c).
+- Early use on the phone (T-18, D-20) before backups exist (T-14): if the browser clears storage, that data is gone. Reduced by persistent storage (NFR-5.a) and tested migrations (D-16). Accepted because little data exists that early.
 - Suggestions feel repetitive or dull, so the daily pull fades. Reduced by at least 150 varied ideas, the variety rules (FR-3.b, FR-3.c), the owner's own ideas, and a review of the library by the owner (A-2).
 - Without a reminder, the habit of opening it does not form (G-1). Reduced by the warm greeting and by placing the app on the home screen. The first-week trial measures it, and Q-4 brings back an outside reminder if needed.
 - A very new toolchain (TypeScript 7, Vite 8, ESLint 10) has rough edges. Reduced by checking the set in the scaffold task and falling back to the newest compatible versions (A-5).
@@ -205,11 +206,13 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
 - **D-15** The four places (Today, Ideas, Journey, Settings) live in the address hash (`#/ideas`), with no router library (Recommended). Why: the phone's back button moves between places, a reload stays put, and hash addresses need no server rewrite on GitHub Pages. Revisit if places need nested routes. State: accepted 2026-11-19 (T-2).
 - **D-16** The database schema is a list of versions (`src/data/schema.ts`), and every change is a new version with an upgrade function and a test built on the migration harness (`src/test/migrationHarness.ts`); a released version is never edited (Recommended). Why: it makes NFR-5.b a habit that the tests enforce: a test freezes version 1 as released and upgrades it to the current schema. Also: records carry only days, never timestamps, except the backup settings, because no requirement needs more; idea `area` stays a plain string until T-4 fixes the nine areas; the data layer is tested in Vitest with `fake-indexeddb` 6.2.8 (Apache-2.0, dev only), and Dexie 4.4.7 is the runtime dependency. Alternatives: Dexie's own table classes as the repository (no place for rules such as drafts and merged edits). State: accepted 2026-11-20 (T-3).
 - **D-17** The suggestion engine (`src/engine/`) is pure functions over the day, the ideas, the interview's `Preferences`, the hidden ideas and today's energy (Recommended). A day keeps its surprise: the app stores a short record of the surprises shown (day, idea, area; the last 30 days), the engine returns the stored one for a day while it is still eligible, and otherwise chooses a new one seeded by the date. A new surprise skips ideas shown in the last 30 days (or, when all were, takes the one shown longest ago), and skips the areas of the two surprises before it in the last week, so any 7 days hold at least 3 areas. Suggestions are sets of 3 from different areas, one set per refresh, read from the day's seeded order. Today's surprise and picked ideas are stepped over, so picking one leaves the other two in place. Interview answers lean the order rather than filter it: areas to explore come up 3 times as often, and ideas above the usual energy or the free time come up 0.4 times as often. Only the avoid list and hidden ideas filter. On a low-energy day each suggestion that is not low is swapped for a low-energy idea of the same area, else of another area, else kept; the surprise does not change (FR-6.c). Why: a stored record keeps the surprise the same all day when the clock changes or the owner edits ideas, which date seeding alone cannot promise, and it stays testable without a database. Consequences: T-7 stores the record (a settings key needs no migration) and reads the day again when the app comes back after midnight; T-6 turns its answers into `Preferences`. Alternatives: recomputing past surprises from the date alone (changes when the ideas change), a weekly area quota (more state, the same result). State: accepted 2026-11-20 (T-5).
-- **D-18** The GitHub repository `majkel1989/gentle-day` is private (Owner decides, changing D-13 on 2026-12-03). Before the first push the history of `main` was rewritten once: every commit has the GitHub noreply address as its author, and the owner's own words and self-description were taken out of the planning documents, so the repository could still be made public later without a force-push. This clone uses the noreply address for new commits. Consequence: GitHub Free publishes Pages only from public repositories ("GitHub Pages in public repositories" under GitHub Free; Pages in private repositories starts at GitHub Pro, https://docs.github.com/en/get-started/learning-about-github/githubs-plans, checked 2026-12-03), so the deploy in T-16 waits on Q-5. State: accepted 2026-12-03.
+- **D-18** The GitHub repository `majkel1989/gentle-day` is private (Owner decides, changing D-13 on 2026-12-03). Before the first push the history of `main` was rewritten once: every commit has the GitHub noreply address as its author, and the owner's own words and self-description were taken out of the planning documents, so the repository could still be made public later without a force-push. This clone uses the noreply address for new commits. Consequence: GitHub Free publishes Pages only from public repositories ("GitHub Pages in public repositories" under GitHub Free; Pages in private repositories starts at GitHub Pro, https://docs.github.com/en/get-started/learning-about-github/githubs-plans, checked 2026-12-03), so the deploy in T-16 waits on Q-5. State: accepted 2026-12-03; the private repository superseded the same day by D-19 (the history rewrite stands).
+- **D-19** The repository `majkel1989/gentle-day` becomes public in T-16, and GitHub Pages serves the app from it through a GitHub Actions workflow at https://majkel1989.github.io/gentle-day/ (Owner decides: Q-5, option (b), answered 2026-12-03). Why: the simplest way to serve the app for $0 (D-7). D-18 rewrote the history for exactly this, so no force-push is needed. Alternatives: only the built files in a second, public repository (keeps the source private, but adds a repository and a deploy key), GitHub Pro (about $4 a month, against the budget), another free host (changes D-7, adds an account and another origin). Consequences: the source, the idea library and the planning documents are public, so, as with D-13, the repository never holds personal data, and T-16 checks the history before the switch. GitHub-hosted Actions runners are free for public repositories (not checked this session; T-16 confirms it in GitHub's billing documentation). Every Pages site of the account shares the origin `majkel1989.github.io`, so another Pages site published under the same account could read the app's stored data. Moving between project sites of the account keeps the data; another host would not. State: accepted 2026-12-03.
+- **D-20** T-16 (deploy) is built next, then the owner installs the app on the phone in a new task T-18, both before T-6. T-17 keeps the first-week trial at the end (Owner decides on the order, asked 2026-12-03; splitting T-18 from T-17 was Recommended and chosen by the owner). Why: every finished task reaches the phone, because the workflow deploys each push to `main` and each push is asked for as usual. A-3 and A-4 get tested weeks earlier. Consequences: from T-18 on, the phone holds real data before backups exist (T-14). Migrations (D-16) protect it across updates, but until T-14 early data could be lost if the browser clears it. The calm update note (D-14) shows after each deploy. T-16 and T-18 are placed before T-6 in the task list, so the build stage picks them first. State: accepted 2026-12-03.
 - **A-1** Documents, code, commits and on-screen text are in English. Validate at this checkpoint. State: confirmed 2026-11-19
 - **A-2** Claude writes the starting library of at least 150 ideas during the build, and its quality is good enough. Validate in the library task: the owner reads 20 random ideas and keeps, edits or drops each. If more than 5 are dropped, the library gets another pass. State: confirmed 2026-11-20 (T-4): the owner reviewed 20 random ideas and reported 5 or fewer dropped. The owner can still edit or hide any idea in the app once T-10 ships
-- **A-3** The owner's phone runs a current Chrome on Android and installs the app to the home screen. Validate in the install task on the device. State: open
-- **A-4** Data in the installed app persists on Android when persistent storage is granted. Validate in the install task by checking that settings shows storage as persistent, and again after a week of use. State: open
+- **A-3** The owner's phone runs a current Chrome on Android and installs the app to the home screen. Validate in the install task on the device. Changed 2026-12-03: validated in T-18, right after the deploy (D-20). State: open
+- **A-4** Data in the installed app persists on Android when persistent storage is granted. Validate in the install task by checking that settings shows storage as persistent, and again after a week of use. Changed 2026-12-03: first check in T-18, the week-later check in T-17 (D-20). State: open
 - **A-5** TypeScript 7 works with the ESLint TypeScript rules, Vite 8 and vite-plugin-pwa 2. Validate in the scaffold task. If not, use the newest TypeScript the tooling supports and record it. State: corrected 2026-11-19. TypeScript 7 is not supported by typescript-eslint (8.73.0 latest and 8.73.1-alpha.7 canary both declare the peer range `typescript >=4.8.4 <6.1.0`; npm registry, checked 2026-11-19), so the project uses TypeScript 6.0.3, the newest release in that range. Vite 8.3.8, vite-plugin-pwa 2.0.0 (peer `vite ^8`), Vitest 5.1.1, ESLint 10.15.0 and React 19.3.1 install together with no peer conflicts. jsdom 30 and 31 need Node 24.15 or newer. The owner's machine was updated from Node 24.14.1 to 24.22.3 (the 24 LTS security release of 2026-11-10) on 2026-11-19, so jsdom is on 31.0.1. Move to TypeScript 7 when typescript-eslint supports it.
 - **A-6** The goal measures can be read from the local history, through the backup file or a quiet "your journey" view, without showing counts in daily screens. Validate at the 1-week and 2-week checks. State: open
 - **A-7** The problem statement is right: starting things is hard, and to-do apps feel like pressure. Validate at this checkpoint. State: confirmed 2026-11-19
@@ -218,7 +221,7 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
 - **Q-2** Should the growth picture be a garden, a map or a constellation? Owner decides (taste). Blocks T-12. Default if unanswered: a garden. State: answered 2026-11-19, see D-11
 - **Q-3** What should the app be called on the home screen? Owner decides. Blocks T-2 (the manifest name). Default if unanswered: "Gentle Day". State: answered 2026-11-19, see D-12
 - **Q-4** After the first-week trial, is the in-app greeting enough, or should an outside reminder (a calendar event or a free scheduled push) be added? Owner decides. Blocks nothing in the first version. Default: decide after T-17. State: open
-- **Q-5** With a private repository (D-18), how is the app served for $0 (D-7)? Options: (a) publish only the built files to a second, public repository with Pages, keeping the source private ($0, a deploy token as a repository secret); (b) make `gentle-day` public at T-16, its history is already clean ($0, simplest); (c) GitHub Pro, about $4 a month, which breaks the $0 budget; (d) another free static host from the private repository, which changes D-7 and adds an account. Owner decides. Blocks the deploy half of T-16. Default if unanswered: (a). State: open
+- **Q-5** With a private repository (D-18), how is the app served for $0 (D-7)? Options: (a) publish only the built files to a second, public repository with Pages, keeping the source private ($0, a deploy token as a repository secret); (b) make `gentle-day` public at T-16, its history is already clean ($0, simplest); (c) GitHub Pro, about $4 a month, which breaks the $0 budget; (d) another free static host from the private repository, which changes D-7 and adds an account. Owner decides. Blocks the deploy half of T-16. Default if unanswered: (a). State: answered 2026-12-03, option (b), see D-19
 
 ## Tasks
 
@@ -303,6 +306,28 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
   - checks run: `npm test -- engine` (5 files, 50 tests passed) and `npm run check` (Prettier, ESLint, `tsc -b`, Vitest: 16 files, 124 tests passed). `npm run e2e` not run: no screen uses the engine yet (T-7). No new dependencies
   - test-first: all four engine test files failed on the missing modules before any implementation
   - independent check: not required (Lite)
+
+### T-16 — Deploy to GitHub Pages
+- Status: todo
+- Why: D-7, D-19, D-20
+- Depends on: T-2
+- Do: Done first (2026-12-03): the GitHub repository and the push of `main`. Then: check that the pushed history holds no personal data (commit author addresses, the owner's own words) and make `majkel1989/gentle-day` public (D-19). Add a GitHub Actions workflow that, on every push to `main`, runs `npm run check` and `npm run e2e` and publishes the build to GitHub Pages with the base path `/gentle-day/`, including the manifest's scope and start URL. Making the repository public, the Pages setting and every push are the owner's go-ahead.
+- Done when: [ ] the history check is recorded and the repository is public; [ ] the workflow passes on a push to `main`; [ ] the site opens over HTTPS at https://majkel1989.github.io/gentle-day/ and is installable
+- Verify: the workflow run; open the address on the computer
+- Size: S · Model: standard
+- Changed 2026-12-03: moved ahead of T-6 so it is built next (D-20), and unblocked by Q-5: the repository becomes public instead of the app being served from elsewhere (D-19). Previously blocked on Q-5.
+- Evidence: 2026-12-03 first half done: private repository https://github.com/majkel1989/gentle-day created with the GitHub CLI and set as `origin`; `main` pushed and `git ls-remote origin` shows `refs/heads/main` at the local head.
+
+### T-18 — Install on the phone early
+- Status: todo
+- Why: NFR-1, NFR-5, A-3, A-4, D-20
+- Depends on: T-16
+- Do: Owner: open https://majkel1989.github.io/gentle-day/ in Chrome on the Android phone, install it to the home screen, and report. Record whether Chrome offered to install it and whether it opens standalone, whether the shell still opens with airplane mode on after the first load, and what Settings says about storage.
+- Done when: [ ] NFR-1.a holds on the device; [ ] NFR-1.b holds for the shell on the device; [ ] A-3 is confirmed or corrected; [ ] the storage status shown in Settings is recorded under A-4 (first check; the second is in T-17)
+- Verify: the owner's report, recorded as evidence
+- Size: S · Model: standard
+- Added 2026-12-03 (D-20): the install and the first checks of A-3 and A-4, taken out of T-17 so they happen weeks earlier.
+- Evidence: —
 
 ### T-6 — Optional interview
 - Status: todo
@@ -404,29 +429,21 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
 - Size: M · Model: standard
 - Evidence: —
 
-### T-16 — Deploy to GitHub Pages
-- Status: blocked (Q-5: how to serve the app from a private repository)
-- Why: D-7, D-18
-- Depends on: T-2
-- Do: Owner: create the GitHub repository (private, per D-18) and add it as the remote. Then a GitHub Actions workflow that runs the checks and publishes the build to GitHub Pages, with the right base path. The first push and the Pages setting are the owner's go-ahead.
-- Done when: the workflow passes; the site opens over HTTPS at its Pages address and is installable
-- Verify: the workflow run; open the address on the computer
-- Size: S · Model: standard
-- Evidence: 2026-12-03 first half done: private repository https://github.com/majkel1989/gentle-day created with the GitHub CLI and set as `origin`; `main` pushed and `git ls-remote origin` shows `refs/heads/main` at the local head. The workflow and Pages wait on Q-5.
-
 ### T-17 — Install on the phone and first-week trial
 - Status: todo
-- Why: NFR-1, NFR-4, G-1, G-3, A-3, A-4, Q-4
-- Depends on: T-15, T-16
-- Do: Owner: install the app from the Pages address on the Android phone, use it for a week, and report. Record the install, the offline check, the persistent-storage status, the time from tap to today, the time to choose on the first day, and the days opened.
-- Done when: NFR-1.a and NFR-1.b hold on the device; NFR-4.a and FR-4.e are measured; A-3 and A-4 are confirmed or corrected; the G-1 first-week measure is recorded; Q-4 is answered
+- Why: NFR-1, NFR-4, G-1, G-3, A-4, Q-4
+- Depends on: T-15, T-18
+- Do: Owner: use the installed app, which each deploy keeps up to date, for a week once T-15 is done, and report. Record the offline check of the whole app, the persistent-storage status after the week, the time from tap to today, the time to choose on the first day, and the days opened.
+- Done when: NFR-1.b holds on the device for the whole app; NFR-4.a and FR-4.e are measured; A-4 is confirmed or corrected after a week of use; the G-1 first-week measure is recorded; Q-4 is answered
 - Verify: the owner's report, recorded as evidence
 - Size: S · Model: standard
+- Changed 2026-12-03: the install, NFR-1.a on the device and the first checks of A-3 and A-4 moved to T-18 (D-20); this task keeps the first-week trial.
 - Evidence: —
 
 ## Checks
 
 - Every task: `npm run check` (format check, lint, type check, unit and component tests), and `npm run e2e` where the task names it.
 - Before deploying: `npm run build` and `npm run e2e` against `npm run preview`, including the offline, no-network and accessibility checks.
-- By hand, on the phone (T-17): install, airplane mode, a full day (morning picks, "I'm stuck", evening reflection), export a backup and import it in a desktop browser.
+- On every push to `main` (T-16): the workflow runs `npm run check` and `npm run e2e` before it publishes.
+- By hand, on the phone: install and the shell in airplane mode (T-18); then, in T-17, airplane mode with the whole app, a full day (morning picks, "I'm stuck", evening reflection), export a backup and import it in a desktop browser.
 - After 1, 2, 4 and 6 weeks: read the goal measures of G-1 and G-2 from the journey view or the backup file.
