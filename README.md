@@ -22,9 +22,9 @@ Needs Node.js 24 LTS, version 24.15 or newer (jsdom 31 requires it).
 ```sh
 npm install
 npx playwright install chromium   # once, for the end-to-end tests
-npm run dev                       # development server at http://localhost:5173
+npm run dev                       # development server at http://localhost:5173/gentle-day/
 npm run build                     # production build in dist/
-npm run preview                   # serve the production build
+npm run preview                   # serve the production build at http://localhost:4173/gentle-day/
 ```
 
 ## Test
@@ -39,3 +39,12 @@ Other scripts: `npm run format` (Prettier write), `npm run lint`, `npm run typec
 `public/icon.svg` (the generated files are committed).
 
 Offline support only runs in the production build, so try it with `npm run build` and `npm run preview`.
+
+## Deploy
+
+Every push to `main` runs [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml): `npm run check` and
+`npm run e2e`, then it publishes `dist/` to GitHub Pages at https://majkel1989.github.io/gentle-day/. If a check
+fails, nothing is published. The app is built for the `/gentle-day/` path, locally too. Each build also writes
+`version.json` with the commit it was built from, for the upgrade test; the app never reads it. The workflow is
+locked down (decision D-24 in the blueprint): every action is pinned to a commit hash, so updating one means
+replacing the hash and its release comment by hand.

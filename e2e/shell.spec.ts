@@ -69,7 +69,7 @@ async function animatedProperties(page: Page): Promise<string[]> {
 }
 
 async function openWithUpdateNote(page: Page): Promise<void> {
-  await page.goto('/')
+  await page.goto('./')
   await page.evaluate((key) => {
     localStorage.setItem(key, 'an-older-build')
   }, BUILD_KEY)
@@ -81,7 +81,7 @@ test('NFR-1.a the build has a valid manifest and Chrome finds it installable', a
   page,
   request,
 }) => {
-  await page.goto('/')
+  await page.goto('./')
 
   const href = await page.locator('link[rel="manifest"]').getAttribute('href')
   const manifestUrl = new URL(href ?? 'missing', page.url()).href
@@ -116,7 +116,7 @@ test('NFR-1.b the shell and its four places work offline after the first load', 
   page,
   context,
 }) => {
-  await page.goto('/')
+  await page.goto('./')
   await waitForServiceWorker(page)
 
   await context.setOffline(true)
@@ -124,7 +124,7 @@ test('NFR-1.b the shell and its four places work offline after the first load', 
 
   // Proof that the network is really gone: a file that was never cached fails to load.
   const uncached = await page.evaluate(() =>
-    fetch(`/not-cached-${String(Date.now())}.txt`).then(
+    fetch(`not-cached-${String(Date.now())}.txt`).then(
       () => 'loaded',
       () => 'failed',
     ),
@@ -139,7 +139,7 @@ test('NFR-1.b the shell and its four places work offline after the first load', 
     await expect(page.getByRole('heading', { level: 2, name })).toBeVisible()
   }
 
-  await page.goto('/#/journey')
+  await page.goto('./#/journey')
   await expect(
     page.getByRole('heading', { level: 2, name: 'Journey' }),
   ).toBeVisible()
@@ -148,7 +148,7 @@ test('NFR-1.b the shell and its four places work offline after the first load', 
 test('NFR-1.c the first open shows no note, and a newer build shows a calm one', async ({
   page,
 }) => {
-  await page.goto('/')
+  await page.goto('./')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   await expect(page.getByRole('status')).toHaveCount(0)
 

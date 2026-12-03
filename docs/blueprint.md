@@ -343,7 +343,7 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
   - independent check: not required (Lite)
 
 ### T-16 — Deploy to GitHub Pages
-- Status: todo
+- Status: in progress
 - Why: D-7, D-19, D-20, D-24, D-25
 - Depends on: T-2
 - Do: Done first (2026-12-03): the GitHub repository and the push of `main`. Then: check that the pushed history holds no personal data (commit author addresses, the owner's own words) and make `majkel1989/gentle-day` public (D-19). Add a GitHub Actions workflow that, on every push to `main`, runs `npm run check` and `npm run e2e` and publishes the build to GitHub Pages with the base path `/gentle-day/`, including the manifest's scope and start URL. The build writes `version.json` next to the app, holding the commit it was built from, so T-20 can find the live build (D-25). The app never reads that file. Lock the workflow down as D-24 says: `permissions: {}` at the top, `contents: read` for the build job, only `pages: write` and `id-token: write` for the deploy job; every action pinned to a full-length commit hash looked up from its own repository's tag, with the release as a comment; the workflow-level concurrency group `pages` with `cancel-in-progress: false`; checkout with `persist-credentials: false`; all repository and dependency code in the build job, and the deploy job running only actions/deploy-pages. Then set the repository's Actions to allow only actions created by GitHub and to require full-length commit hashes, and limit the `github-pages` environment to `main`, recording what the settings offered. Making the repository public, the Pages setting, the Actions and environment settings and every push are the owner's go-ahead.

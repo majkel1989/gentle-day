@@ -1,0 +1,55 @@
+# Checks every push to main and publishes the build to GitHub Pages (T-16).
+# Locked down as decision D-24 in docs/blueprint.md says, because every deploy reaches the phone.
+# Updating an action: look up the new release tag's commit in the action's own repository and
+# replace the hash and the release comment together.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+
+# No job gets a permission it does not list.
+permissions: {}
+
+# One run at a time. A newer push waits, a pending run is replaced by a newer one, and a running
+# deploy is never cut short, so the newest push always deploys last.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Keeps the token off the disk, where npm install scripts could read it.
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run check
+      # Builds dist/ with this commit in version.json, then tests exactly those files.
+      - run: npm run e2e
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: dist
+
+  # Runs no repository or dependency code: it only publishes what the build job uploaded.
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

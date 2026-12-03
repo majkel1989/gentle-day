@@ -1,12 +1,48 @@
+import { execFileSync } from 'node:child_process'
 import react from '@vitejs/plugin-react'
+import type { Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
 
 const APP_NAME = 'Gentle Day'
 const PAPER = '#f6f3ee'
+// GitHub Pages serves the app at https://majkel1989.github.io/gentle-day/ (D-19).
+const BASE_PATH = '/gentle-day/'
+const COMMIT_PATTERN = /^[0-9a-f]{40}$/
+
+/** The commit being built: the pushed one in GitHub Actions, otherwise the checked-out one. */
+function buildCommit(): string {
+  const commit =
+    process.env.GITHUB_SHA ??
+    execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+  if (!COMMIT_PATTERN.test(commit)) {
+    throw new Error(`Gentle Day: "${commit}" is not a full commit hash.`)
+  }
+  return commit
+}
+
+/**
+ * Writes version.json next to the app with the commit it was built from, so the upgrade
+ * test can rebuild exactly what is live (D-25). The app never reads it, and the service
+ * worker does not keep it, because globPatterns below leave out .json files.
+ */
+function versionFile(): Plugin {
+  return {
+    name: 'gentle-day-version-file',
+    apply: 'build',
+    generateBundle() {
+      this.emitFile({
+        type: 'asset',
+        fileName: 'version.json',
+        source: JSON.stringify({ commit: buildCommit() }),
+      })
+    },
+  }
+}
 
 // https://vite.dev/config/, https://vite-pwa-org.netlify.app/ and https://vitest.dev/config/
 export default defineConfig(({ command }) => ({
+  base: BASE_PATH,
   define: {
     // Lets the app notice the first open of a new build and say so calmly (NFR-1.c).
     __APP_BUILD__: JSON.stringify(
@@ -15,6 +51,7 @@ export default defineConfig(({ command }) => ({
   },
   plugins: [
     react(),
+    versionFile(),
     VitePWA({
       // 'prompt' keeps a new version waiting instead of reloading the page mid-use;
       // src/shell/registerServiceWorker.ts applies it while the app is in the background.

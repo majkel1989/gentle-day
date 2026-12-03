@@ -9,7 +9,7 @@
 - **Lifecycle phase:** 6 Build and verify (phases 1 to 4 done in one Lite plan; phase 5 setup is optional)
 - **Stage:** build
 - **Phase:** n/a (Lite)
-- **Current task:** T-16 — Deploy to GitHub Pages (todo, first half done) · 5 of 20 tasks done
+- **Current task:** T-16 — Deploy to GitHub Pages (in progress) · 5 of 20 tasks done
 - **Last release:** none yet
 - **Next action:** Build T-16 (standard tier) in a fresh session: /blueprint build. Then T-18 (owner installs on the phone), then T-19 (export a backup), then T-7 (Today page), then T-20 (upgrade test from the live build), then T-6 (D-20, D-21, D-22, D-25). No new schema version before T-20
 

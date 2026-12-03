@@ -1,7 +1,8 @@
 import { defineConfig, devices } from '@playwright/test'
 
 const PORT = 4173
-const BASE_URL = `http://localhost:${String(PORT)}`
+// GitHub Pages serves the app under /gentle-day/ (D-19), so the tests use the same path.
+const BASE_URL = `http://localhost:${String(PORT)}/gentle-day/`
 
 // End-to-end tests run against the production build (`vite preview`), the same files
 // GitHub Pages will serve, so offline and service-worker behaviour can be tested later.

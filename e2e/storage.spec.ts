@@ -19,7 +19,7 @@ test('NFR-5.a asks the browser for persistent storage on start, and Settings sho
     }
   })
 
-  await page.goto('/#/settings')
+  await page.goto('./#/settings')
 
   // Headless Chrome may grant or refuse; either way the note says which.
   await expect(
