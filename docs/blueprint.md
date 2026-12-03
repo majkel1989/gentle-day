@@ -1,6 +1,6 @@
 # Gentle day planner — blueprint
 
-Status: approved 2026-11-19 · Updated: 2026-11-20 · Track: Lite
+Status: approved 2026-11-19 · Updated: 2026-12-03 · Track: Lite
 
 ## In short
 
@@ -200,11 +200,12 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
 - **D-10** Commits follow Conventional Commits with the task ID in the summary, for example `feat: T-4 add idea library`, and blueprint changes use `docs: blueprint …`. The owner is asked before each commit, and a short-lived branch is used for each task (Recommended). Why: it keeps the owner's convention and Blueprint's traceability by task ID. State: accepted 2026-11-19.
 - **D-11** The growth picture is a night-sky constellation: each tried idea becomes a star, and each area forms its own constellation (Owner decides). State: accepted 2026-11-19.
 - **D-12** The app is called "Gentle Day" on the home screen and in the manifest (Owner decides). State: accepted 2026-11-19.
-- **D-13** The GitHub repository is public, holding only code and the idea library and never personal data, so free GitHub Pages works (Owner decides). State: accepted 2026-11-19.
+- **D-13** The GitHub repository is public, holding only code and the idea library and never personal data, so free GitHub Pages works (Owner decides). State: superseded 2026-12-03 by D-18.
 - **D-14** A new version waits and takes over only while the app is in the background, and the first open of a new build shows a calm note (Recommended). How: vite-plugin-pwa in prompt mode with no prompt; the page reloads into the new version on the next `visibilitychange` to hidden, or the new version starts on the next cold open. The last build seen is a marker in localStorage, because it describes the app, not the owner's data, and is read before the first render. Why: an automatic reload could interrupt the owner mid-use (NFR-1.c, G-1). Alternatives: autoUpdate (reloads soon after opening), an "update now" prompt (asks for a decision the owner does not need to make). State: accepted 2026-11-19 (T-2).
 - **D-15** The four places (Today, Ideas, Journey, Settings) live in the address hash (`#/ideas`), with no router library (Recommended). Why: the phone's back button moves between places, a reload stays put, and hash addresses need no server rewrite on GitHub Pages. Revisit if places need nested routes. State: accepted 2026-11-19 (T-2).
 - **D-16** The database schema is a list of versions (`src/data/schema.ts`), and every change is a new version with an upgrade function and a test built on the migration harness (`src/test/migrationHarness.ts`); a released version is never edited (Recommended). Why: it makes NFR-5.b a habit that the tests enforce: a test freezes version 1 as released and upgrades it to the current schema. Also: records carry only days, never timestamps, except the backup settings, because no requirement needs more; idea `area` stays a plain string until T-4 fixes the nine areas; the data layer is tested in Vitest with `fake-indexeddb` 6.2.8 (Apache-2.0, dev only), and Dexie 4.4.7 is the runtime dependency. Alternatives: Dexie's own table classes as the repository (no place for rules such as drafts and merged edits). State: accepted 2026-11-20 (T-3).
 - **D-17** The suggestion engine (`src/engine/`) is pure functions over the day, the ideas, the interview's `Preferences`, the hidden ideas and today's energy (Recommended). A day keeps its surprise: the app stores a short record of the surprises shown (day, idea, area; the last 30 days), the engine returns the stored one for a day while it is still eligible, and otherwise chooses a new one seeded by the date. A new surprise skips ideas shown in the last 30 days (or, when all were, takes the one shown longest ago), and skips the areas of the two surprises before it in the last week, so any 7 days hold at least 3 areas. Suggestions are sets of 3 from different areas, one set per refresh, read from the day's seeded order. Today's surprise and picked ideas are stepped over, so picking one leaves the other two in place. Interview answers lean the order rather than filter it: areas to explore come up 3 times as often, and ideas above the usual energy or the free time come up 0.4 times as often. Only the avoid list and hidden ideas filter. On a low-energy day each suggestion that is not low is swapped for a low-energy idea of the same area, else of another area, else kept; the surprise does not change (FR-6.c). Why: a stored record keeps the surprise the same all day when the clock changes or the owner edits ideas, which date seeding alone cannot promise, and it stays testable without a database. Consequences: T-7 stores the record (a settings key needs no migration) and reads the day again when the app comes back after midnight; T-6 turns its answers into `Preferences`. Alternatives: recomputing past surprises from the date alone (changes when the ideas change), a weekly area quota (more state, the same result). State: accepted 2026-11-20 (T-5).
+- **D-18** The GitHub repository `majkel1989/gentle-day` is private (Owner decides, changing D-13 on 2026-12-03). Before the first push the history of `main` was rewritten once: every commit has the GitHub noreply address as its author, and the owner's own words and self-description were taken out of the planning documents, so the repository could still be made public later without a force-push. This clone uses the noreply address for new commits. Consequence: GitHub Free publishes Pages only from public repositories ("GitHub Pages in public repositories" under GitHub Free; Pages in private repositories starts at GitHub Pro, https://docs.github.com/en/get-started/learning-about-github/githubs-plans, checked 2026-12-03), so the deploy in T-16 waits on Q-5. State: accepted 2026-12-03.
 - **A-1** Documents, code, commits and on-screen text are in English. Validate at this checkpoint. State: confirmed 2026-11-19
 - **A-2** Claude writes the starting library of at least 150 ideas during the build, and its quality is good enough. Validate in the library task: the owner reads 20 random ideas and keeps, edits or drops each. If more than 5 are dropped, the library gets another pass. State: confirmed 2026-11-20 (T-4): the owner reviewed 20 random ideas and reported 5 or fewer dropped. The owner can still edit or hide any idea in the app once T-10 ships
 - **A-3** The owner's phone runs a current Chrome on Android and installs the app to the home screen. Validate in the install task on the device. State: open
@@ -217,6 +218,7 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
 - **Q-2** Should the growth picture be a garden, a map or a constellation? Owner decides (taste). Blocks T-12. Default if unanswered: a garden. State: answered 2026-11-19, see D-11
 - **Q-3** What should the app be called on the home screen? Owner decides. Blocks T-2 (the manifest name). Default if unanswered: "Gentle Day". State: answered 2026-11-19, see D-12
 - **Q-4** After the first-week trial, is the in-app greeting enough, or should an outside reminder (a calendar event or a free scheduled push) be added? Owner decides. Blocks nothing in the first version. Default: decide after T-17. State: open
+- **Q-5** With a private repository (D-18), how is the app served for $0 (D-7)? Options: (a) publish only the built files to a second, public repository with Pages, keeping the source private ($0, a deploy token as a repository secret); (b) make `gentle-day` public at T-16, its history is already clean ($0, simplest); (c) GitHub Pro, about $4 a month, which breaks the $0 budget; (d) another free static host from the private repository, which changes D-7 and adds an account. Owner decides. Blocks the deploy half of T-16. Default if unanswered: (a). State: open
 
 ## Tasks
 
@@ -403,14 +405,14 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
 - Evidence: —
 
 ### T-16 — Deploy to GitHub Pages
-- Status: todo
-- Why: D-7, D-13
+- Status: blocked (Q-5: how to serve the app from a private repository)
+- Why: D-7, D-18
 - Depends on: T-2
-- Do: Owner: create the GitHub repository (public, per D-13) and add it as the remote. Then a GitHub Actions workflow that runs the checks and publishes the build to GitHub Pages, with the right base path. The first push and the Pages setting are the owner's go-ahead.
+- Do: Owner: create the GitHub repository (private, per D-18) and add it as the remote. Then a GitHub Actions workflow that runs the checks and publishes the build to GitHub Pages, with the right base path. The first push and the Pages setting are the owner's go-ahead.
 - Done when: the workflow passes; the site opens over HTTPS at its Pages address and is installable
 - Verify: the workflow run; open the address on the computer
 - Size: S · Model: standard
-- Evidence: —
+- Evidence: 2026-12-03 first half done: private repository https://github.com/majkel1989/gentle-day created with the GitHub CLI and set as `origin`; `main` pushed and `git ls-remote origin` shows `refs/heads/main` at the local head. The workflow and Pages wait on Q-5.
 
 ### T-17 — Install on the phone and first-week trial
 - Status: todo

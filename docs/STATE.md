@@ -2,7 +2,7 @@
 
 - **Project:** Gentle day planner ("Gentle Day") — a calm, private, installable day planner that suggests small things to try, for one person
 - **Track:** Lite · Blueprint method 1
-- **Updated:** 2026-11-20
+- **Updated:** 2026-12-03
 
 ## Now
 
@@ -11,7 +11,7 @@
 - **Phase:** n/a (Lite)
 - **Current task:** T-6 — Optional interview (todo) · 5 of 17 tasks done
 - **Last release:** none yet
-- **Next action:** Owner: review and merge branch `task/t-5-engine` into `main`; then build T-6 (standard tier) in a fresh session: /blueprint build
+- **Next action:** Build T-6 (standard tier) in a fresh session: /blueprint build. Owner: answer Q-5 before the deploy half of T-16
 
 ## Blueprint
 
@@ -27,9 +27,12 @@ Other documents: decisions, assumptions and questions in `docs/blueprint.md` · 
 
 ## Waiting on the owner
 
-- Merge `task/t-5-engine` into `main` once it is committed. Before T-16: create the public GitHub repository (D-13). After T-17: Q-4, whether an outside reminder is needed.
+- Q-5: how to serve the app for $0 now that the repository is private (blocks the deploy half of T-16; default: built files to a second, public repository). After T-17: Q-4, whether an outside reminder is needed.
+- Optional: the local `task/t-1` to `task/t-5` branches still hold the old history with the Gmail address and the untrimmed documents. They are merged and were never pushed; delete them when you like (`git branch -D`), and `refs/original/` too once you are happy with the rewrite.
 
 ## Recent
+
+- 2026-12-03 — T-16 first half: private GitHub repository https://github.com/majkel1989/gentle-day created with the GitHub CLI (2.106.0, installed with winget) and `main` pushed as `origin/main`. The owner chose private instead of public (D-18 supersedes D-13). Before the push, the 7 commits on `main` were rewritten so the author is the GitHub noreply address and the owner's own words and self-description are out of the planning documents; only those 3 documents changed. GitHub Free serves Pages only from public repositories, so the deploy waits on Q-5. `task/t-5-engine` was already merged into `main`
 
 - 2026-11-20 — T-5 done on branch `task/t-5-engine`: a pure suggestion engine in `src/engine/` that picks the daily surprise and refreshable sets of three suggestions, seeded by the date. It honours hidden ideas, drafts and the avoid list, does not repeat a surprise within 30 days, keeps 3 areas in any 7 days, and makes low-energy swaps (FR-3.a, FR-3.b, FR-3.c, FR-1.d, FR-6.c). D-17 records how a day keeps its surprise; A-8 (avoid "kinds" means areas) waits for T-6. `npm run check` (124 tests) passes. No new dependencies
 
