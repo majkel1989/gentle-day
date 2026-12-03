@@ -27,10 +27,12 @@ Other documents: decisions, assumptions and questions in `docs/blueprint.md` · 
 
 ## Waiting on the owner
 
-- In T-16: the go-ahead to make `majkel1989/gentle-day` public (D-19), to turn on Pages, and for each push. After T-16: T-18, installing on the phone and reporting. After T-19: exporting a backup on the phone, copying the file off it and reporting (A-9), then exporting from time to time until T-14 adds the hint. After T-17: Q-4, whether an outside reminder is needed.
+- In T-16: the go-ahead to make `majkel1989/gentle-day` public (D-19), to turn on Pages, and for each push. After T-16: T-18, installing on the phone and reporting. After T-19: exporting a backup on the phone, copying the file off it and reporting (A-9), then exporting from time to time until T-14 adds the hint. After T-7 reaches the phone: the first open there is day 1 of the goal measures (D-23). Export a backup on day 8, so the G-1 first-week count can be read. After T-17: Q-4, whether an outside reminder is needed.
 - Optional: the local `task/t-1` to `task/t-5` branches still hold the old history with the Gmail address and the untrimmed documents. They are merged and were never pushed; delete them when you like (`git branch -D`), and `refs/original/` too once you are happy with the rewrite.
 
 ## Recent
+
+- 2026-12-03 — Change: the app records the days it is opened from T-7 on, instead of from T-13, and the goal clocks start at day 1, the first open recorded on the phone (D-23). G-1 now counts opens on days 1 to 7, and its 2-week check and G-2's 4-week and 6-week windows count from the same day 1, because the install (T-18) now comes while the app is still the empty shell. T-7 calls the existing `recordOpenedDay` at the app level, on start and on each return to the front. T-13 keeps the greeting only. T-17 reads the G-1 measure from the stored days. Until T-11 the measure is read from a backup file. No schema change. Traceability check OK
 
 - 2026-12-03 — Change: a simple backup export moves ahead of the Today page in a new small task T-19 (D-22). It adds an "Export a backup" button in Settings that saves every table to one versioned JSON file (FR-10.a), plus a quiet "Last backup" date line. The order is now T-16, T-18, T-19, T-7, T-6, and T-7 depends on T-19, so real data on the phone can always be saved. T-14 keeps import, upgrades, the safety backup and the weekly hint, and depends on T-19. New assumption A-9: the installed app on Android saves the file where the owner finds it. No requirement or schema change
 
