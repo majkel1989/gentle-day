@@ -9,9 +9,9 @@
 - **Lifecycle phase:** 6 Build and verify (phases 1 to 4 done in one Lite plan; phase 5 setup is optional)
 - **Stage:** build
 - **Phase:** n/a (Lite)
-- **Current task:** T-16 — Deploy to GitHub Pages (todo, first half done) · 5 of 18 tasks done
+- **Current task:** T-16 — Deploy to GitHub Pages (todo, first half done) · 5 of 19 tasks done
 - **Last release:** none yet
-- **Next action:** Build T-16 (standard tier) in a fresh session: /blueprint build. Then T-18 (owner installs on the phone), then T-7 (Today page), then T-6 (D-20, D-21)
+- **Next action:** Build T-16 (standard tier) in a fresh session: /blueprint build. Then T-18 (owner installs on the phone), then T-19 (export a backup), then T-7 (Today page), then T-6 (D-20, D-21, D-22)
 
 ## Blueprint
 
@@ -27,10 +27,12 @@ Other documents: decisions, assumptions and questions in `docs/blueprint.md` · 
 
 ## Waiting on the owner
 
-- In T-16: the go-ahead to make `majkel1989/gentle-day` public (D-19), to turn on Pages, and for each push. After T-16: T-18, installing on the phone and reporting. After T-17: Q-4, whether an outside reminder is needed.
+- In T-16: the go-ahead to make `majkel1989/gentle-day` public (D-19), to turn on Pages, and for each push. After T-16: T-18, installing on the phone and reporting. After T-19: exporting a backup on the phone, copying the file off it and reporting (A-9), then exporting from time to time until T-14 adds the hint. After T-17: Q-4, whether an outside reminder is needed.
 - Optional: the local `task/t-1` to `task/t-5` branches still hold the old history with the Gmail address and the untrimmed documents. They are merged and were never pushed; delete them when you like (`git branch -D`), and `refs/original/` too once you are happy with the rewrite.
 
 ## Recent
+
+- 2026-12-03 — Change: a simple backup export moves ahead of the Today page in a new small task T-19 (D-22). It adds an "Export a backup" button in Settings that saves every table to one versioned JSON file (FR-10.a), plus a quiet "Last backup" date line. The order is now T-16, T-18, T-19, T-7, T-6, and T-7 depends on T-19, so real data on the phone can always be saved. T-14 keeps import, upgrades, the safety backup and the weekly hint, and depends on T-19. New assumption A-9: the installed app on Android saves the file where the owner finds it. No requirement or schema change
 
 - 2026-12-03 — Change: the Today page (T-7) moves ahead of the interview (T-6), after T-16 and T-18, because the engine already runs without answers (`NO_PREFERENCES`) and FR-1 lets the interview be skipped (D-21). T-7 now depends on T-3 and T-5, T-6 depends on T-7, and the interview is offered once to an install already in use (FR-1.a changed). No schema change. Traceability check OK
 
