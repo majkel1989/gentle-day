@@ -9,9 +9,9 @@
 - **Lifecycle phase:** 6 Build and verify (phases 1 to 4 done in one Lite plan; phase 5 setup is optional)
 - **Stage:** build
 - **Phase:** n/a (Lite)
-- **Current task:** T-16 — Deploy to GitHub Pages (todo, first half done) · 5 of 19 tasks done
+- **Current task:** T-16 — Deploy to GitHub Pages (todo, first half done) · 5 of 20 tasks done
 - **Last release:** none yet
-- **Next action:** Build T-16 (standard tier) in a fresh session: /blueprint build. Then T-18 (owner installs on the phone), then T-19 (export a backup), then T-7 (Today page), then T-6 (D-20, D-21, D-22)
+- **Next action:** Build T-16 (standard tier) in a fresh session: /blueprint build. Then T-18 (owner installs on the phone), then T-19 (export a backup), then T-7 (Today page), then T-20 (upgrade test from the live build), then T-6 (D-20, D-21, D-22, D-25). No new schema version before T-20
 
 ## Blueprint
 
@@ -31,6 +31,8 @@ Other documents: decisions, assumptions and questions in `docs/blueprint.md` · 
 - Optional: the local `task/t-1` to `task/t-5` branches still hold the old history with the Gmail address and the untrimmed documents. They are merged and were never pushed; delete them when you like (`git branch -D`), and `refs/original/` too once you are happy with the rewrite.
 
 ## Recent
+
+- 2026-12-03 — Change: a new task T-20 adds an end-to-end upgrade test in a real browser (D-25, new criterion NFR-5.c). It reads the commit that is live from a `version.json` published by each build (added to T-16), rebuilds that commit, saves data with it, serves the new build on the same origin, lets the update take over the way the phone does (D-14), and checks with a T-19 export that every row survived. It also checks the upgrade with the old build still open in a second tab. It runs on every push in the T-16 build job, and nothing deploys if it fails or the live build cannot be found. The order is now T-16, T-18, T-19, T-7, T-20, T-6, and no new schema version ships before T-20 (D-16 changed). New assumption A-10: rebuilding the live commit gives the live app. Traceability check OK
 
 - 2026-12-03 — Change: the T-16 workflow is locked down before it is written, because every push will reach the phone from a public repository (D-24). `permissions: {}` at the top, `contents: read` for the build job, only `pages: write` and `id-token: write` for the deploy job. Every action, GitHub's own included, is pinned to a commit hash with its release as a comment. One workflow-level concurrency group `pages` queues runs without cancelling. Checkout does not keep the token, and the deploy job runs no repository or dependency code. In T-16 the repository's Actions settings allow only GitHub's own actions pinned to hashes, and the `github-pages` environment only `main` (owner's go-ahead). New risk line. Dependabot for actions is Later. Free runners for public repositories confirmed (settles D-19's open point). No requirement change. Traceability check OK
 
