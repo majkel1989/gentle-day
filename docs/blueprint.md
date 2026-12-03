@@ -244,8 +244,8 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
   Why: G-1's calm rating is the measure that matters most, and only daily use can show it. A weekly sitting turns small frictions into tracked changes before they wear the habit away, without stopping each build for every thought. Alternatives: a change request for each item as it comes (more interruptions, more half-formed changes), or waiting for the 2-week check (frictions pile up unrecorded). State: accepted 2026-12-03.
 - **A-1** Documents, code, commits and on-screen text are in English. Validate at this checkpoint. State: confirmed 2026-11-19
 - **A-2** Claude writes the starting library of at least 150 ideas during the build, and its quality is good enough. Validate in the library task: the owner reads 20 random ideas and keeps, edits or drops each. If more than 5 are dropped, the library gets another pass. State: confirmed 2026-11-20 (T-4): the owner reviewed 20 random ideas and reported 5 or fewer dropped. The owner can still edit or hide any idea in the app once T-10 ships
-- **A-3** The owner's phone runs a current Chrome on Android and installs the app to the home screen. Validate in the install task on the device. Changed 2026-12-03: validated in T-18, right after the deploy (D-20). State: open
-- **A-4** Data in the installed app persists on Android when persistent storage is granted. Validate in the install task by checking that settings shows storage as persistent, and again after a week of use. Changed 2026-12-03: first check in T-18, the week-later check in T-17 (D-20). State: open
+- **A-3** The owner's phone runs a current Chrome on Android and installs the app to the home screen. Validate in the install task on the device. Changed 2026-12-03: validated in T-18, right after the deploy (D-20). State: confirmed 2026-12-03 in T-18 (owner-reported: Chrome on Android, installed to the home screen from Chrome's menu, opens standalone)
+- **A-4** Data in the installed app persists on Android when persistent storage is granted. Validate in the install task by checking that settings shows storage as persistent, and again after a week of use. Changed 2026-12-03: first check in T-18, the week-later check in T-17 (D-20). First check 2026-12-03 in T-18 (owner-reported): Settings shows persistent storage as granted ("The browser will not clear it to free up space."). State: open until the week-later check in T-17
 - **A-5** TypeScript 7 works with the ESLint TypeScript rules, Vite 8 and vite-plugin-pwa 2. Validate in the scaffold task. If not, use the newest TypeScript the tooling supports and record it. State: corrected 2026-11-19. TypeScript 7 is not supported by typescript-eslint (8.73.0 latest and 8.73.1-alpha.7 canary both declare the peer range `typescript >=4.8.4 <6.1.0`; npm registry, checked 2026-11-19), so the project uses TypeScript 6.0.3, the newest release in that range. Vite 8.3.8, vite-plugin-pwa 2.0.0 (peer `vite ^8`), Vitest 5.1.1, ESLint 10.15.0 and React 19.3.1 install together with no peer conflicts. jsdom 30 and 31 need Node 24.15 or newer. The owner's machine was updated from Node 24.14.1 to 24.22.3 (the 24 LTS security release of 2026-11-10) on 2026-11-19, so jsdom is on 31.0.1. Move to TypeScript 7 when typescript-eslint supports it.
 - **A-6** The goal measures can be read from the local history, through the backup file or a quiet "your journey" view, without showing counts in daily screens. Validate at the 1-week and 2-week checks. Changed 2026-12-03: both checks count from day 1 (D-23), and until T-11 the backup file from T-19 is the way to read them, since it holds the opened days. State: open
 - **A-7** The problem statement is right: starting things is hard, and to-do apps feel like pressure. Validate at this checkpoint. State: confirmed 2026-11-19
@@ -365,15 +365,20 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
   - independent check: not required (Lite)
 
 ### T-18 — Install on the phone early
-- Status: todo
+- Status: done
 - Why: NFR-1, NFR-5, A-3, A-4, D-20
 - Depends on: T-16
 - Do: Owner: open https://majkel1989.github.io/gentle-day/ in Chrome on the Android phone, install it to the home screen, and report. Record whether Chrome offered to install it and whether it opens standalone, whether the shell still opens with airplane mode on after the first load, and what Settings says about storage. Start the note on the phone for the weekly review (D-26).
-- Done when: [ ] NFR-1.a holds on the device; [ ] NFR-1.b holds for the shell on the device; [ ] A-3 is confirmed or corrected; [ ] the storage status shown in Settings is recorded under A-4 (first check; the second is in T-17)
+- Done when: [x] NFR-1.a holds on the device; [x] NFR-1.b holds for the shell on the device; [x] A-3 is confirmed or corrected; [x] the storage status shown in Settings is recorded under A-4 (first check; the second is in T-17)
 - Verify: the owner's report, recorded as evidence
 - Size: S · Model: standard
 - Added 2026-12-03 (D-20): the install and the first checks of A-3 and A-4, taken out of T-17 so they happen weeks earlier.
-- Evidence: —
+- Evidence (owner-reported, 2026-12-03, on the Android phone, in Chrome, with the build of commit `ca2554d`):
+  - NFR-1.a: owner-reported. Chrome showed no install banner of its own on the first visit. The owner installed the app from Chrome's menu, and it opens standalone from the home screen, without the browser bar. Opening standalone means Chrome installed it as an app, so the offer is there, in the menu. Chrome shows its own banner only after its engagement checks, and the app does not ask for one (it handles no `beforeinstallprompt`), which keeps it free of prompts (NFR-6)
+  - NFR-1.b for the shell: owner-reported. With airplane mode on after the first load, the installed app still opens. The whole app offline is checked in T-17
+  - A-3: owner-reported, confirmed. The phone runs Chrome on Android, and the app is installed on the home screen
+  - A-4 first check: owner-reported. Settings says "Your data is kept safe on this device. The browser will not clear it to free up space.", so persistent storage was granted. The week-later check stays in T-17
+  - weekly review note (D-26): how to keep it was explained to the owner in this session. Starting it is the owner's own step, not a "Done when" item
 
 ### T-19 — Export a backup early
 - Status: todo
