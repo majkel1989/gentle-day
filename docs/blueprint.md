@@ -260,7 +260,7 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
 - **A-7** The problem statement is right: starting things is hard, and to-do apps feel like pressure. Validate at this checkpoint. State: confirmed 2026-11-19
 - **A-8** "Kinds of ideas" the owner can avoid (FR-1.d) are the nine areas, because the library describes an idea only by area, energy and time. Validate in T-6 when the questions are written; if the owner wants to avoid something else, such as long or high-energy ideas, add it to `Preferences` then. State: open (T-5)
 - **A-9** In the app installed on Android Chrome, the export saves the backup file where the owner can find it (the Downloads folder), and the owner can copy it off the phone, for example to a computer or a cloud drive of their choice, by hand. Validate in T-19: after the deploy the owner exports on the phone, finds the file and opens it. If the installed app cannot save a download, use the browser's share sheet for the file in T-19 instead. State: confirmed 2026-12-03 (T-19, owner-reported: the installed app saved the file to Downloads, it opened, and the owner copied it off the phone; no share sheet needed)
-- **A-10** Rebuilding the live commit from its own lock file gives the same app that is live, apart from the build-time marker (D-14). The upgrade test in T-20 rests on this. Validate in T-20: compare the list of precached files and their revisions in the rebuilt service worker with the live one. Record any difference other than the files that carry the marker. If they differ in more, test against the live files themselves instead. State: open
+- **A-10** Rebuilding the live commit from its own lock file gives the same app that is live, apart from the build-time marker (D-14). The upgrade test in T-20 rests on this. Validate in T-20: compare the list of precached files and their revisions in the rebuilt service worker with the live one. Record any difference other than the files that carry the marker. If they differ in more, test against the live files themselves instead. State: confirmed 2026-12-16 (T-20): the live commit `cfdfca2`, rebuilt from its own lock file in a worktree, precaches the same 12 files as the live `sw.js`. 10 have the same revision. The other 2 are the main bundle, which differs from the live one only in the build time (byte-identical with the ISO time masked), and `index.html`, which differs only in that bundle's name
 - **Q-1** GitHub Pages on a free GitHub plan may need a public repository (unverified). Is a public repository acceptable? It holds only code and the idea library, never personal data. Owner decides. Blocks T-16. Default if unanswered: public. State: answered 2026-11-19, see D-13
 - **Q-2** Should the growth picture be a garden, a map or a constellation? Owner decides (taste). Blocks T-12. Default if unanswered: a garden. State: answered 2026-11-19, see D-11
 - **Q-3** What should the app be called on the home screen? Owner decides. Blocks T-2 (the manifest name). Default if unanswered: "Gentle Day". State: answered 2026-11-19, see D-12
@@ -438,7 +438,7 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
   - independent check: not required (Lite)
 
 ### T-20 — Upgrade test from the live build in a real browser
-- Status: todo
+- Status: in progress
 - Why: NFR-5, D-16, D-24, D-25, A-10
 - Depends on: T-7, T-16, T-19
 - Do: an end-to-end upgrade test as D-25 describes.
@@ -450,19 +450,31 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
   - Add the cross-platform script `npm run e2e:upgrade`, which takes an optional other commit, and put the command in `CLAUDE.md`. Add the test to the T-16 workflow's build job before the upload, under D-24.
   - Check A-10, and record how much longer a CI run takes.
 - Done when:
-  - [ ] NFR-5.c holds on desktop Chrome and Pixel 7: after an update from the previous build on the same origin, the export holds every seeded row of every table, the update note shows and the place is kept.
-  - [ ] With the previous build still open in a second tab, the new build's upgrade finishes and its data checks pass.
-  - [ ] The test can fail. Mutation checks on a throwaway new build each make it fail, and are then removed: an added schema version whose upgrade empties one table; a database opened under another name; an export missing one table.
-  - [ ] When `version.json` cannot be read or its commit cannot be fetched, the test fails with a plain message (shown by pointing it at a wrong address).
-  - [ ] In the workflow, the test runs in the build job before the upload, and the deploy job needs the build job. D-24 still holds, as checked under Checks.
+  - [x] NFR-5.c holds on desktop Chrome and Pixel 7: after an update from the previous build on the same origin, the export holds every seeded row of every table, the update note shows and the place is kept.
+  - [x] With the previous build still open in a second tab, the new build's upgrade finishes and its data checks pass.
+  - [x] The test can fail. Mutation checks on a throwaway new build each make it fail, and are then removed: an added schema version whose upgrade empties one table; a database opened under another name; an export missing one table.
+  - [x] When `version.json` cannot be read or its commit cannot be fetched, the test fails with a plain message (shown by pointing it at a wrong address).
+  - [x] In the workflow, the test runs in the build job before the upload, and the deploy job needs the build job. D-24 still holds, as checked under Checks.
   - [ ] The first CI run on the push of this task passes, testing the live T-7 build against this one, and its time is recorded.
-  - [ ] `npm run e2e:upgrade` runs in Windows PowerShell.
-  - [ ] A-10 is confirmed or corrected.
-  - [ ] Regression: `npm run check`, `npm run e2e` and the Today tests pass, and the migration tests pass with the shared fixture.
+  - [x] `npm run e2e:upgrade` runs in Windows PowerShell.
+  - [x] A-10 is confirmed or corrected.
+  - [x] Regression: `npm run check`, `npm run e2e` and the Today tests pass, and the migration tests pass with the shared fixture.
 - Verify: `npm run e2e:upgrade`; the workflow run on the push; reading the workflow file
 - Size: M · Model: standard
 - Added 2026-12-03 (D-25): the NFR-5.b tests use a simulated database and T-2's two-build check was a one-off. Until T-14 a backup can be saved but not restored, so every update from the live build is now tested in a real browser before it deploys.
-- Evidence: —
+- Evidence (2026-12-16):
+  - NFR-5.c verified: `npm run e2e:upgrade` read the live `version.json` (commit `cfdfca2`, the T-7 build), rebuilt it in a temporary worktree, built the working tree, and passed 4 of 4 tests (1m47s locally, from Git Bash). In each test, on desktop Chrome and Pixel 7, a pick taken to done on the Today page and the version 1 sample rows of `src/test/sampleRows.ts` fill all ten tables. Journey is the place being viewed. The server then switches to the new build, the new service worker waits, the page goes to the background and reloads. The update note shows, Journey is still the place, and the new build's T-19 export holds every row of every table by primary key, with the same count per table and the same values
+  - second tab verified: the second test keeps a first, uncontrolled load of the previous build open with its database connection, updates in another tab and passes the same data checks. The old tab is never reloaded. With a throwaway correct schema version 2 (same rows), both tests passed too, so the upgrade also finishes through a real IndexedDB version change with the old tab open. Every tab the service worker controls reloads when the new version takes over, so only an uncontrolled first load can stay on the old build
+  - can fail verified: mutation checks on throwaway new builds, each restored before the next, desktop Chrome, both tests: a schema version 2 whose upgrade empties `tasks` failed both ("rows in tasks", expected 1, received 0); the database opened under another name failed both ("rows in ideaEdits", received 0); an export without `ideaEdits` failed both ("table ideaEdits in the export", received undefined)
+  - plain failure verified: `--live https://majkel1989.github.io/no-such-app/` stopped with "The upgrade test could not read the live build's version from …/version.json (Error: HTTP 404). Nothing should deploy until it can." and `--from` an unknown full hash stopped with "The upgrade test could not fetch commit … from https://github.com/majkel1989/gentle-day.git." and git's "not our ref". Both exited with 1 and left no worktree or temporary folder behind
+  - workflow verified by reading `.github/workflows/deploy.yml`: `npm run e2e:upgrade` runs in the build job after `npm run e2e` and before actions/upload-pages-artifact, and the deploy job still `needs: build`. D-24 holds: no new action, no permission change, `permissions: {}` at the top, the four actions still pinned to hashes, the `pages` queue unchanged, the deploy job still runs only actions/deploy-pages. The fetch uses the public repository URL with no token, and keeps a shallow clone shallow
+  - A-10 verified: see A-10
+  - regression verified: `npm run check` (Prettier, ESLint, `tsc -b`, Vitest: 20 files, 174 tests passed, the migration tests with the shared fixture among them) and `npm run e2e` (22 passed, the Today test among them). `playwright.config.ts` ignores `e2e/upgrade/`, so `npm run e2e` does not run the upgrade test
+  - Windows PowerShell verified: the first run in a PowerShell terminal built both versions and then stopped because Playwright's Chromium was not installed for the owner's Windows profile. After `npx playwright install chromium` there (owner's go-ahead, 2026-12-16), `npm run e2e:upgrade` in the same PowerShell passed 4 of 4 in 1.6m
+  - first CI run and its time unverified: they come with the push of this task (owner's go-ahead)
+  - test-first: `e2e/upgrade/upgrade.spec.ts` was written before its helpers. It passed on its first run, so the mutation checks above show that it can fail
+  - new files: `e2e/upgrade/` (`upgrade.spec.ts`, `prepareBuilds.ts` global setup, `twoBuildServer.ts` with `node:http`, `builds.ts`, `run.ts`), `playwright.upgrade.config.ts`, `src/test/sampleRows.ts`. No new dependencies
+  - independent check: not required (Lite)
 
 ### T-6 — Optional interview
 - Status: todo

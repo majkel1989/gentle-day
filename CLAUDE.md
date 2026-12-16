@@ -8,6 +8,10 @@ tasks are in `docs/blueprint.md`, which wins over `docs/idea-brief.md`.
 - `npm run check`: format check, lint, type check, unit and component tests. Run it before saying a task is done.
 - `npm run e2e`: builds, serves with `vite preview` at http://localhost:4173/gentle-day/ and runs Playwright (desktop Chrome and Pixel 7).
   Filter with `npm run e2e -- <name>`. Needs `npx playwright install chromium` once per machine.
+- `npm run e2e:upgrade`: the upgrade test (NFR-5.c, D-25). Rebuilds the live commit from the live `version.json`, saves
+  data with it, updates to the working tree's build on one origin and checks every row survived. `-- --from <commit>`
+  uses another previous build, `-- --live <url>` another site. Runs in CI before every deploy; run it before pushing a
+  new schema version.
 - `npm test -- <name>`: Vitest on matching files. `npm run format` fixes formatting.
 - `npm run dev` (http://localhost:5173/gentle-day/), `npm run build`, `npm run preview`.
 

@@ -8,6 +8,8 @@ const BASE_URL = `http://localhost:${String(PORT)}/gentle-day/`
 // GitHub Pages will serve, so offline and service-worker behaviour can be tested later.
 export default defineConfig({
   testDir: './e2e',
+  // The upgrade test builds two versions itself: `npm run e2e:upgrade` (D-25).
+  testIgnore: ['upgrade/**'],
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,

@@ -36,6 +36,10 @@ jobs:
       - run: npm run check
       # Builds dist/ with this commit in version.json, then tests exactly those files.
       - run: npm run e2e
+      # Rebuilds the live commit named in the live version.json, saves data with it, updates to
+      # this build on the same origin and checks nothing was lost (NFR-5.c, D-25). It fetches that
+      # commit without a token, and it leaves dist/ built from this commit for the upload.
+      - run: npm run e2e:upgrade
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: dist

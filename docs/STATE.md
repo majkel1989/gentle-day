@@ -2,16 +2,16 @@
 
 - **Project:** Gentle day planner ("Gentle Day") — a calm, private, installable day planner that suggests small things to try, for one person
 - **Track:** Lite · Blueprint method 1
-- **Updated:** 2026-12-03
+- **Updated:** 2026-12-16
 
 ## Now
 
 - **Lifecycle phase:** 6 Build and verify (phases 1 to 4 done in one Lite plan; phase 5 setup is optional)
 - **Stage:** build
 - **Phase:** n/a (Lite)
-- **Current task:** T-20 — Upgrade test from the live build in a real browser (todo) · 9 of 20 tasks done
+- **Current task:** T-20 — Upgrade test from the live build in a real browser (in progress, branch `task/t-20-upgrade-test`) · 9 of 20 tasks done
 - **Last release:** none yet
-- **Next action:** Build T-20 (upgrade test from the live build) in a fresh session: /blueprint build. Then T-6 (D-21, D-25). No new schema version before T-20
+- **Next action:** Finish T-20 on branch `task/t-20-upgrade-test` (nothing committed yet): the commit `T-20: …`, the merge into `main` and the push (each the owner's go-ahead); then record the first CI run and its time, and close T-20. Then T-6 (D-21, D-25). No new schema version before T-20 is done
 
 ## Blueprint
 
@@ -32,6 +32,8 @@ Other documents: decisions, assumptions and questions in `docs/blueprint.md` · 
 - Optional: delete the merged local branches `task/t-16-deploy`, `task/t-19-backup` and `task/t-7-today` when you like (`git branch -d <name>`).
 
 ## Recent
+
+- 2026-12-16 — T-20 built on branch `task/t-20-upgrade-test`, not committed: `npm run e2e:upgrade` rebuilds the live commit (`cfdfca2`, the T-7 build) in a temporary worktree, saves data in all ten tables with it, updates to the new build on one origin the phone's way, and checks with a T-19 export that every row survived, with a second tab open too (4 of 4 passed, 1m47s locally). Mutation checks (an upgrade that empties a table, another database name, an export missing a table) each make it fail, and a wrong live address or commit fails with a plain message. A-10 confirmed. The workflow runs it before the upload. `npm run check` (174 tests) and `npm run e2e` (22) pass. No new dependencies. Passes in Windows PowerShell too (4 of 4, after installing Playwright's Chromium there). Waits on the push for the first CI run
 
 - 2026-12-03 — T-7 done: merged into `main` and deployed (run passed, the live `version.json` names the T-7 commit). On the phone the Today page looked as expected, and a backup held that day under `openedDays` (owner-reported). Day 1 of the goal measures is 2026-12-03 (D-23). FR-4.e is timed in T-17
 

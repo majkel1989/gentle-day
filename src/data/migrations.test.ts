@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { upgradeFrom } from '../test/migrationHarness.ts'
+import { SAMPLE_ROWS, sampleRowsOf } from '../test/sampleRows.ts'
 import { SCHEMA_VERSIONS, type SchemaVersion } from './schema.ts'
 
 // A copy of version 1 as released. Once a version has shipped it must never change: a change goes
@@ -32,85 +33,48 @@ describe('database migrations (NFR-5.b)', () => {
     expect(new Set(numbers).size).toBe(numbers.length)
   })
 
-  it('NFR-5.b data written by version 1 opens unchanged in the current schema', async () => {
+  it('NFR-5.b every released version has sample rows for each of its tables, and no others', () => {
+    for (const [index, entry] of SCHEMA_VERSIONS.entries()) {
+      const declared = new Set(
+        SCHEMA_VERSIONS.slice(0, index + 1).flatMap((previous) =>
+          Object.keys(previous.stores),
+        ),
+      )
+      const sample = SAMPLE_ROWS[entry.version]
+
+      expect(
+        sample,
+        `sample rows for version ${String(entry.version)}`,
+      ).toBeDefined()
+      expect(Object.keys(sample ?? {}).sort()).toEqual([...declared].sort())
+      for (const [table, rows] of Object.entries(sample ?? {})) {
+        expect(rows.length, `rows in ${table}`).toBeGreaterThan(0)
+      }
+    }
+  })
+
+  it('NFR-5.b the version 1 sample rows open in the current schema as its sample rows', async () => {
+    const current = SCHEMA_VERSIONS.at(-1)?.version ?? 0
+
     await upgradeFrom({
       from: [V1_AS_RELEASED],
       to: SCHEMA_VERSIONS,
       seed: async (previous) => {
-        await previous.table('settings').put({
-          key: 'lastBackupAt',
-          value: '2026-11-01T08:00:00.000Z',
-        })
-        await previous
-          .table('interviewAnswers')
-          .put({ questionId: 'energy', values: ['calm'] })
-        await previous.table('picks').add({
-          day: '2026-11-19',
-          ref: { kind: 'idea', ideaId: 'body-001' },
-          status: 'open',
-          carriedCount: 0,
-          shrunk: false,
-        })
-        await previous.table('tasks').add({
-          title: 'Water the plants',
-          schedule: { kind: 'once', day: '2026-11-20' },
-          paused: false,
-        })
-        await previous
-          .table('ideaStates')
-          .put({ ideaId: 'body-001', saved: true, hidden: false })
-        await previous.table('ideaLog').add({
-          ideaId: 'body-001',
-          kind: 'tried',
-          day: '2026-11-19',
-        })
-        await previous
-          .table('ideaEdits')
-          .put({ ideaId: 'body-001', title: 'A slower walk' })
-        await previous.table('ownIdeas').put({
-          id: 'own:1',
-          draft: true,
-          title: 'Learn to juggle',
-        })
-        await previous.table('reflections').put({
-          day: '2026-11-19',
-          questionId: 'small-joy',
-          text: 'The light on the water.',
-        })
-        await previous.table('openedDays').put({ day: '2026-11-19' })
+        for (const [table, rows] of Object.entries(sampleRowsOf(1))) {
+          await previous.table(table).bulkPut([...rows])
+        }
       },
       check: async (upgraded) => {
-        expect(await upgraded.settings.get('lastBackupAt')).toEqual({
-          key: 'lastBackupAt',
-          value: '2026-11-01T08:00:00.000Z',
-        })
-        expect(await upgraded.interviewAnswers.toArray()).toEqual([
-          { questionId: 'energy', values: ['calm'] },
-        ])
+        for (const [table, rows] of Object.entries(sampleRowsOf(current))) {
+          expect(await upgraded.table(table).toArray(), table).toEqual(rows)
+        }
+        // The indexes still find the rows.
         expect(
           await upgraded.picks.where('day').equals('2026-11-19').count(),
         ).toBe(1)
         expect(
-          (await upgraded.tasks.toArray()).map((row) => row.title),
-        ).toEqual(['Water the plants'])
-        expect(await upgraded.ideaStates.toArray()).toEqual([
-          { ideaId: 'body-001', saved: true, hidden: false },
-        ])
-        expect(
           await upgraded.ideaLog.where('ideaId').equals('body-001').count(),
         ).toBe(1)
-        expect(
-          (await upgraded.ideaEdits.toArray()).map((row) => row.title),
-        ).toEqual(['A slower walk'])
-        expect(
-          (await upgraded.ownIdeas.toArray()).map((row) => row.id),
-        ).toEqual(['own:1'])
-        expect(
-          (await upgraded.reflections.toArray()).map((row) => row.text),
-        ).toEqual(['The light on the water.'])
-        expect(
-          (await upgraded.openedDays.toArray()).map((row) => row.day),
-        ).toEqual(['2026-11-19'])
       },
     })
   })
