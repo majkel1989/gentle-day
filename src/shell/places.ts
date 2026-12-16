@@ -23,7 +23,15 @@ export const PLACES = [
   },
 ] as const
 
-export type Place = (typeof PLACES)[number]
+/** The optional interview (FR-1): reached by its address, from the first open and from Settings, not from the bar. */
+export const INTERVIEW_PLACE = {
+  id: 'interview',
+  label: 'A few questions',
+  intro:
+    'All optional. Your answers help the ideas fit you, and you can change them any time in Settings.',
+} as const
+
+export type Place = (typeof PLACES)[number] | typeof INTERVIEW_PLACE
 
 const [DEFAULT_PLACE] = PLACES
 
@@ -33,7 +41,10 @@ export function hrefFor(place: Place): string {
 
 /** The place named in the address, such as `#/ideas`; Today for anything else. */
 export function placeFromHash(hash: string): Place {
-  return PLACES.find((place) => hrefFor(place) === hash) ?? DEFAULT_PLACE
+  return (
+    [...PLACES, INTERVIEW_PLACE].find((place) => hrefFor(place) === hash) ??
+    DEFAULT_PLACE
+  )
 }
 
 function subscribe(onChange: () => void): () => void {

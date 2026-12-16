@@ -100,11 +100,13 @@ p {
   color: var(--color-text-muted);
 }
 
+.interview-section,
 .storage-note,
 .backup-section {
   margin-top: var(--space-5);
 }
 
+.interview-section h3,
 .storage-note h3,
 .backup-section h3 {
   margin: 0 0 var(--space-2);
@@ -112,6 +114,7 @@ p {
   font-weight: 600;
 }
 
+.interview-section p,
 .storage-note p,
 .backup-section p {
   color: var(--color-text-muted);
@@ -119,6 +122,60 @@ p {
 
 .backup-section .quiet-button {
   margin: var(--space-3) 0;
+}
+
+/* A link that looks like a quiet button. */
+.link-button {
+  display: inline-flex;
+  align-items: center;
+  margin: var(--space-3) 0;
+  text-decoration: none;
+}
+
+/* The optional interview (FR-1). */
+.interview {
+  margin-top: var(--space-4);
+}
+
+.interview fieldset {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  border: none;
+}
+
+.interview legend {
+  margin-bottom: var(--space-3);
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.interview-choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.interview-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+.interview-choice input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.interview-leave {
+  margin-top: var(--space-5);
 }
 
 /* Today (FR-3, FR-4): calm cards, no warning colours anywhere (NFR-6.b). */

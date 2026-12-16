@@ -1,5 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
-import { PLACES, hrefFor, useCurrentPlace } from './shell/places.ts'
+import { getSetting } from './data/settings.ts'
+import { InterviewPage } from './interview/InterviewPage.tsx'
+import { InterviewSection } from './interview/InterviewSection.tsx'
+import {
+  INTERVIEW_PLACE,
+  PLACES,
+  hrefFor,
+  placeFromHash,
+  useCurrentPlace,
+} from './shell/places.ts'
 import { BackupSection } from './shell/BackupSection.tsx'
 import { StorageNote } from './shell/StorageNote.tsx'
 import { TodayPage } from './today/TodayPage.tsx'
@@ -17,6 +26,27 @@ function App({ updated }: AppProps) {
   const [showUpdateNote, setShowUpdateNote] = useState(updated)
   const headingRef = useRef<HTMLHeadingElement>(null)
   const shownPlaceId = useRef(place.id)
+
+  // Until the interview was finished or skipped, an open at Today offers it first (FR-1.a). An install
+  // in use before the interview existed is offered it once too (D-21). Replacing the address keeps the
+  // phone's back button from returning to it.
+  useEffect(() => {
+    let current = true
+    getSetting('interviewOffer').then(
+      (offer) => {
+        const atToday = placeFromHash(window.location.hash).id === 'today'
+        if (current && offer === undefined && atToday) {
+          window.location.replace(hrefFor(INTERVIEW_PLACE))
+        }
+      },
+      (error: unknown) => {
+        console.error('Gentle Day: could not read the interview offer.', error)
+      },
+    )
+    return () => {
+      current = false
+    }
+  }, [])
 
   // Move focus to the new place's heading so screen readers announce it; not on the first render.
   useEffect(() => {
@@ -71,8 +101,10 @@ function App({ updated }: AppProps) {
         </h2>
         <p className="place-intro">{place.intro}</p>
         {place.id === 'today' && <TodayPage day={day} />}
+        {place.id === 'interview' && <InterviewPage />}
         {place.id === 'settings' && (
           <>
+            <InterviewSection />
             <StorageNote />
             <BackupSection />
           </>

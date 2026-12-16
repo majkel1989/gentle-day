@@ -6,6 +6,7 @@ import {
   logIdea,
   setIdeaState,
 } from '../data/ideas.ts'
+import { getInterviewAnswers } from '../data/interview.ts'
 import { getSetting, setSetting } from '../data/settings.ts'
 import {
   addPickIfRoom,
@@ -19,13 +20,13 @@ import type { DayKey, DayPick } from '../data/types.ts'
 import { addDays } from '../engine/days.ts'
 import {
   ideasToSuggest,
-  NO_PREFERENCES,
   type EngineInput,
   type Idea,
   type Preferences,
 } from '../engine/ideas.ts'
 import { pickSuggestions } from '../engine/suggestions.ts'
 import { pickSurprise, rememberSurprise } from '../engine/surprise.ts'
+import { preferencesFromAnswers } from '../interview/questions.ts'
 import { LIBRARY } from '../library/index.ts'
 
 /** After this many requests for other ideas in a day, Today says a rest day is fine too (FR-4.b). */
@@ -55,12 +56,9 @@ export interface TodayView {
   refreshes: number
 }
 
-/**
- * What the interview tells the engine. Until the interview exists (T-6) suggestions are not leaned
- * towards anything, and T-6 fills this in from the owner's answers (D-21).
- */
-function loadPreferences(): Promise<Preferences> {
-  return Promise.resolve(NO_PREFERENCES)
+/** What the interview tells the engine; with no answers, nothing is leaned or left out (FR-1, D-17). */
+async function loadPreferences(): Promise<Preferences> {
+  return preferencesFromAnswers(await getInterviewAnswers())
 }
 
 const SHOWN_ON_TODAY: ReadonlySet<DayPick['status']> = new Set(['open', 'done'])

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../App.tsx'
 import { db } from '../data/db.ts'
 import { listOpenedDays } from '../data/journey.ts'
+import { setSetting } from '../data/settings.ts'
 import { resetDb } from '../test/resetDb.ts'
 
 // Midday, so the day is the same in every time zone the tests may run in.
@@ -20,6 +21,8 @@ function setVisibility(state: DocumentVisibilityState): void {
 
 beforeEach(async () => {
   await resetDb()
+  // These tests are about Today; the first-open interview offer is tested in App.test.tsx.
+  await setSetting('interviewOffer', 'skipped')
   visibility = 'visible'
   Object.defineProperty(document, 'visibilityState', {
     configurable: true,

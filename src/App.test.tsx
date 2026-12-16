@@ -1,7 +1,10 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import App from './App.tsx'
+import { recordOpenedDay } from './data/journey.ts'
+import { getSetting, setSetting } from './data/settings.ts'
+import { resetDb } from './test/resetDb.ts'
 
 const PLACE_NAMES = ['Today', 'Ideas', 'Journey', 'Settings']
 const UPDATE_NOTE =
@@ -88,6 +91,79 @@ describe('App shell', () => {
     render(<App updated={false} />)
 
     expect(screen.queryByText(UPDATE_NOTE)).not.toBeInTheDocument()
+  })
+})
+
+describe('Interview offer (FR-1.a)', () => {
+  beforeEach(resetDb)
+
+  it('FR-1.a a first open at Today offers the interview, and one tap lands on Today', async () => {
+    const user = userEvent.setup()
+    render(<App updated={false} />)
+
+    expect(
+      await screen.findByRole('heading', { level: 2, name: 'A few questions' }),
+    ).toBeInTheDocument()
+    // Not a place of its own in the bar.
+    expect(
+      screen.queryByRole('link', { name: 'A few questions' }),
+    ).not.toBeInTheDocument()
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Skip, go to Today' }),
+    )
+
+    expect(
+      await screen.findByRole('heading', { level: 2, name: 'Today' }),
+    ).toBeInTheDocument()
+    expect(await getSetting('interviewOffer')).toBe('skipped')
+  })
+
+  it('FR-1.a an install in use before the interview existed is offered it too', async () => {
+    await recordOpenedDay('2026-12-03')
+    render(<App updated={false} />)
+
+    expect(
+      await screen.findByRole('heading', { level: 2, name: 'A few questions' }),
+    ).toBeInTheDocument()
+  })
+
+  it('FR-1.a once skipped or finished, opening the app stays on Today', async () => {
+    await setSetting('interviewOffer', 'skipped')
+    render(<App updated={false} />)
+
+    await screen.findByRole('region', { name: 'A few ideas' })
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Today' }),
+    ).toBeInTheDocument()
+    expect(window.location.hash).toBe('')
+  })
+
+  it('FR-1.a opening another place by its address does not offer it', async () => {
+    window.location.hash = '#/journey'
+    render(<App updated={false} />)
+
+    // The offer is read from the database; give it time to arrive.
+    await getSetting('interviewOffer')
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Journey' }),
+    ).toBeInTheDocument()
+  })
+
+  it('FR-1.c Settings links to the interview to change the answers', async () => {
+    const user = userEvent.setup()
+    await setSetting('interviewOffer', 'finished')
+    window.location.hash = '#/settings'
+    render(<App updated={false} />)
+
+    await user.click(
+      await screen.findByRole('link', { name: 'Change your answers' }),
+    )
+
+    expect(
+      await screen.findByRole('heading', { level: 2, name: 'A few questions' }),
+    ).toBeInTheDocument()
   })
 })
 

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { findBannedWords } from '../content/bannedWords.ts'
 import { listIdeaLog, listIdeaStates } from '../data/ideas.ts'
+import { saveInterviewAnswer } from '../data/interview.ts'
 import { getSetting } from '../data/settings.ts'
 import { addPick, listPicks, updatePick } from '../data/today.ts'
 import { LIBRARY, type LibraryIdea } from '../library/index.ts'
@@ -209,6 +210,26 @@ describe('Suggestions (FR-4.b)', () => {
 
     expect(titles).toHaveLength(3)
     expect(titles).not.toContain(surprise)
+  })
+
+  it('FR-1.c new interview answers change the next suggestions', async () => {
+    const { unmount } = render(<TodayPage day={DAY} />)
+    const surprise = await surpriseTitle()
+    const before = await suggestionTitles()
+    const shownAreas = [...before, surprise].map(
+      (title) => LIBRARY.find((idea) => idea.title === title)?.area ?? '',
+    )
+    unmount()
+
+    await saveInterviewAnswer('avoid', shownAreas)
+    render(<TodayPage day={DAY} />)
+
+    const after = await suggestionTitles()
+    const afterAreas = [...after, await surpriseTitle()].map(
+      (title) => LIBRARY.find((idea) => idea.title === title)?.area ?? '',
+    )
+    expect(after).toHaveLength(3)
+    expect(afterAreas.filter((area) => shownAreas.includes(area))).toEqual([])
   })
 
   it('FR-4.b shows other suggestions on request, and a warm rest-day note only after five', async () => {

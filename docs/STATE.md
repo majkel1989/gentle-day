@@ -9,9 +9,9 @@
 - **Lifecycle phase:** 6 Build and verify (phases 1 to 4 done in one Lite plan; phase 5 setup is optional)
 - **Stage:** build
 - **Phase:** n/a (Lite)
-- **Current task:** T-6 — Optional interview (todo) · 10 of 20 tasks done
+- **Current task:** T-8 — Own tasks and routines (todo) · 11 of 20 tasks done
 - **Last release:** none yet
-- **Next action:** Build T-6 (optional interview) in a fresh session: /blueprint build (D-21, D-25). Every push now runs the upgrade test from the live build before it deploys. A task that adds a schema version adds its sample rows to `src/test/sampleRows.ts` and runs `npm run e2e:upgrade` before the push
+- **Next action:** Owner: approve the T-6 commit, then push it when you are ready (it deploys; the upgrade test runs first). Then build T-8 (own tasks and routines) in a fresh session: /blueprint build. A task that adds a schema version adds its sample rows to `src/test/sampleRows.ts` and runs `npm run e2e:upgrade` before the push
 
 ## Blueprint
 
@@ -32,6 +32,8 @@ Other documents: decisions, assumptions and questions in `docs/blueprint.md` · 
 - Optional: delete the merged local branches `task/t-16-deploy`, `task/t-19-backup`, `task/t-7-today` and `task/t-20-upgrade-test` when you like (`git branch -d <name>`).
 
 ## Recent
+
+- 2026-12-16 — T-6 built on branch `task/t-6-interview`, not committed: the optional interview of five questions (what you enjoy, usual energy, free time, areas to explore, anything to leave out), each skippable and saved at once. Until it is finished or skipped, an open at Today carries on with it, so the phone is offered it once after this update; one tap goes to Today. Settings has "Change your answers". Today now leans its suggestions on the answers and leaves out the areas marked, through the engine's `Preferences`. D-28 records the choices; A-8 confirmed (areas only). New settings key `interviewOffer`, no schema change. `npm run check` (198 tests), `npm run e2e` (28) and `npm run e2e:upgrade` (4, from the live T-20 build) pass. No new dependencies
 
 - 2026-12-16 — T-20 done: merged into `main` (fast-forward) and pushed. The deploy run passed, and its upgrade step tested the live T-7 build against T-20 in 24 s (4 of 4). The live `version.json` names the T-20 commit. `npm run e2e:upgrade` also passes in Windows PowerShell, after Playwright's Chromium was installed there. From now on, nothing deploys unless an update from the live build keeps every row
 

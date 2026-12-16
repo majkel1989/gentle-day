@@ -31,6 +31,8 @@ test('Today opens on start, keeps its surprise, takes a pick to done, and the ba
   page,
 }) => {
   await page.goto('./')
+  // The first open offers the interview (FR-1.a); one tap lands on Today.
+  await page.getByRole('button', { name: 'Skip, go to Today' }).click()
   const ideas = page.getByRole('region', { name: 'A few ideas' })
   await expect(ideas.getByRole('listitem')).toHaveCount(3)
   const surprise = await surpriseTitle(page)

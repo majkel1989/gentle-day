@@ -18,6 +18,8 @@ export interface SettingsValues {
   surprisesShown: SurpriseRecord[]
   /** How many times the owner asked for other suggestions on one day (FR-4.b). */
   suggestionRefreshes: { day: DayKey; count: number }
+  /** How the offered interview ended; until then it is offered when the app opens at Today (FR-1.a, D-21). */
+  interviewOffer: 'finished' | 'skipped'
 }
 
 /** A stored setting: each key is paired with the value type it holds. */
