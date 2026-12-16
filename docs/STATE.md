@@ -9,9 +9,9 @@
 - **Lifecycle phase:** 6 Build and verify (phases 1 to 4 done in one Lite plan; phase 5 setup is optional)
 - **Stage:** build
 - **Phase:** n/a (Lite)
-- **Current task:** T-20 — Upgrade test from the live build in a real browser (in progress, branch `task/t-20-upgrade-test`) · 9 of 20 tasks done
+- **Current task:** T-6 — Optional interview (todo) · 10 of 20 tasks done
 - **Last release:** none yet
-- **Next action:** Finish T-20 on branch `task/t-20-upgrade-test` (nothing committed yet): the commit `T-20: …`, the merge into `main` and the push (each the owner's go-ahead); then record the first CI run and its time, and close T-20. Then T-6 (D-21, D-25). No new schema version before T-20 is done
+- **Next action:** Build T-6 (optional interview) in a fresh session: /blueprint build (D-21, D-25). Every push now runs the upgrade test from the live build before it deploys. A task that adds a schema version adds its sample rows to `src/test/sampleRows.ts` and runs `npm run e2e:upgrade` before the push
 
 ## Blueprint
 
@@ -29,9 +29,11 @@ Other documents: decisions, assumptions and questions in `docs/blueprint.md` · 
 
 - Every push to `main` now deploys, so each push still needs your go-ahead. Export a backup on the phone from time to time and copy it off the phone, until T-14 adds the hint. Day 1 of the goal measures was 2026-12-03 (D-23). Export a backup on day 8, 2026-12-10, so the G-1 count over days 1 to 7 can be read. The goal checks fall on 2026-12-10 (1 week), 2026-12-17 (2 weeks, with G-1's calm rating), 2026-12-31 (4 weeks, G-2) and 2027-01-14 (6 weeks, G-2). After T-17: Q-4, whether an outside reminder is needed.
 - From T-18 on, the weekly review (D-26): keep a short note on the phone of anything that feels off, and once a week turn it into change requests with `/brief change <request>`, one per run. Data at risk or an app that will not open goes to `/brief change` at once. From day 1 on, also rate how calm the week felt, from 1 to 5 (G-1). Day 1 was 2026-12-03, so the reviews fall on days 8, 15, 22, 29 and so on: 2026-12-10, 12-17, 12-24, 12-31 and every 7 days after, together with the goal checks. Each review leaves one line under Recent.
-- Optional: delete the merged local branches `task/t-16-deploy`, `task/t-19-backup` and `task/t-7-today` when you like (`git branch -d <name>`).
+- Optional: delete the merged local branches `task/t-16-deploy`, `task/t-19-backup`, `task/t-7-today` and `task/t-20-upgrade-test` when you like (`git branch -d <name>`).
 
 ## Recent
+
+- 2026-12-16 — T-20 done: merged into `main` (fast-forward) and pushed. The deploy run passed, and its upgrade step tested the live T-7 build against T-20 in 24 s (4 of 4). The live `version.json` names the T-20 commit. `npm run e2e:upgrade` also passes in Windows PowerShell, after Playwright's Chromium was installed there. From now on, nothing deploys unless an update from the live build keeps every row
 
 - 2026-12-16 — T-20 built on branch `task/t-20-upgrade-test`, not committed: `npm run e2e:upgrade` rebuilds the live commit (`cfdfca2`, the T-7 build) in a temporary worktree, saves data in all ten tables with it, updates to the new build on one origin the phone's way, and checks with a T-19 export that every row survived, with a second tab open too (4 of 4 passed, 1m47s locally). Mutation checks (an upgrade that empties a table, another database name, an export missing a table) each make it fail, and a wrong live address or commit fails with a plain message. A-10 confirmed. The workflow runs it before the upload. `npm run check` (174 tests) and `npm run e2e` (22) pass. No new dependencies. Passes in Windows PowerShell too (4 of 4, after installing Playwright's Chromium there). Waits on the push for the first CI run
 
