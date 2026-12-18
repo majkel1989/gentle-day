@@ -9,9 +9,9 @@
 - **Lifecycle phase:** 6 Build and verify (phases 1 to 4 done in one Lite plan; phase 5 setup is optional)
 - **Stage:** build
 - **Phase:** n/a (Lite)
-- **Current task:** T-15 — Calm-language, privacy and accessibility checks (todo) · 18 of 20 tasks done
+- **Current task:** T-17 — Install on the phone and first-week trial (todo, owner task) · 19 of 20 tasks done
 - **Last release:** none yet
-- **Next action:** Owner: approve the T-14 commit and, when you like, the push that deploys it. After the deploy, on the phone: export a backup, then in Settings choose that file under Restore and check the message and your data. Then build T-15 (standard tier) in a fresh session: /blueprint build. A task that adds a schema version adds its sample rows to `src/test/sampleRows.ts` and runs `npm run e2e:upgrade` before the push
+- **Next action:** Owner: when you like, approve merging `task/t-15-checks` and pushing it (T-15 and the Settings line). Then on the phone: export a backup, choose that file under Restore in Settings, and check the message and your data. Then run /blueprint build to report T-17 (the first-week trial). A task that adds a schema version adds its sample rows to `src/test/sampleRows.ts` and runs `npm run e2e:upgrade` before the push
 
 ## Blueprint
 
@@ -33,7 +33,11 @@ Other documents: decisions, assumptions and questions in `docs/blueprint.md` · 
 
 ## Recent
 
-- 2026-12-18 — T-14 done on branch `task/t-14-backup-import`, not yet committed: "Restore from a backup" in Settings checks the file, asks first, upgrades an older file through the migrations, saves what is on the device to `gentle-day-before-restore-<day>.json`, and replaces every table in one transaction; Today shows a gentle backup hint at most once a week when the last backup is 30 days old (D-35). `npm run check` (350 tests) and `npm run e2e` (40) pass. No schema change and no new dependencies. Not yet tried on the phone
+- 2026-12-18 — Change (small tweak), on the same branch: Settings no longer opens with the placeholder "Settings will appear here."; the line is gone and the other places keep theirs. `npm run check` (359 tests) and `npm run e2e` (73, 1 skipped) pass. No requirement or schema change
+
+- 2026-12-18 — T-15 done on branch `task/t-15-checks`: automated checks now cover all on-screen wording, warning colours, accessibility of every screen in light and dark, keyboard reach, font size and network silence. `npm run check` (358 tests) and `npm run e2e` (73, 1 skipped) pass. One new development dependency (@axe-core/playwright 4.14.1); no app code changed
+
+- 2026-12-18 — T-14 done, merged into `main`, pushed and deployed (run passed, the live `version.json` names `310a732`): "Restore from a backup" in Settings checks the file, asks first, upgrades an older file through the migrations, saves what is on the device to `gentle-day-before-restore-<day>.json`, and replaces every table in one transaction; Today shows a gentle backup hint at most once a week when the last backup is 30 days old (D-35). `npm run check` (350 tests) and `npm run e2e` (40) pass. No schema change and no new dependencies. Not yet tried on the phone
 
 - 2026-12-18 — T-13 done, merged into `main`, pushed and deployed (run passed, the live `version.json` names `d526cf8`): a greeting on Today for the time of day, different each day, with a plain "welcome back" after a gap (D-34). `npm run check` (293 tests) and `npm run e2e` (36) pass. No schema change and no new dependencies
 
