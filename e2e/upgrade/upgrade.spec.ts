@@ -122,10 +122,28 @@ async function writeRows(page: Page, tables: SampleTables): Promise<void> {
 }
 
 /**
+ * From T-6 on, a build with nothing saved offers the interview before Today (FR-1.a); one tap skips
+ * it. A build without the interview shows Today at that address, so there is nothing to skip.
+ */
+async function goToToday(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    window.location.hash = '#/interview'
+  })
+  const skip = page.getByRole('button', { name: 'Skip, go to Today' })
+  const idea = page
+    .getByRole('region', { name: 'A few ideas' })
+    .getByRole('listitem')
+    .first()
+  await expect(skip.or(idea)).toBeVisible()
+  if (await skip.isVisible()) await skip.click()
+}
+
+/**
  * Saves data with the previous build the way the owner would: a pick taken to done on Today, the
  * sample rows for every other table, and Journey as the place being viewed. Returns every row.
  */
 async function saveDataWithPreviousBuild(page: Page): Promise<Snapshot> {
+  await goToToday(page)
   const ideas = page.getByRole('region', { name: 'A few ideas' })
   await expect(ideas.getByRole('listitem')).toHaveCount(3)
 
@@ -285,6 +303,7 @@ test('NFR-5.c the upgrade finishes with the previous build still open in another
     const oldTab = await context.newPage()
     await oldTab.goto(server.url)
     await waitForServiceWorker(oldTab)
+    await goToToday(oldTab)
     await expect(
       oldTab.getByRole('region', { name: 'A few ideas' }).getByRole('listitem'),
     ).toHaveCount(3)

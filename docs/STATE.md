@@ -11,7 +11,7 @@
 - **Phase:** n/a (Lite)
 - **Current task:** T-9 — Help when stuck (todo) · 12 of 20 tasks done
 - **Last release:** none yet
-- **Next action:** Owner: approve the T-8 commit, then push it when you are ready (it deploys; the upgrade test runs first). Then build T-9 (help when stuck) in a fresh session: /blueprint build. A task that adds a schema version adds its sample rows to `src/test/sampleRows.ts` and runs `npm run e2e:upgrade` before the push
+- **Next action:** Owner: get the T-8 deploy through (see the first line under Recent) and check that the live `version.json` names the pushed commit. Then build T-9 (help when stuck) in a fresh session: /blueprint build. A task that adds a schema version adds its sample rows to `src/test/sampleRows.ts` and runs `npm run e2e:upgrade` before the push
 
 ## Blueprint
 
@@ -32,6 +32,8 @@ Other documents: decisions, assumptions and questions in `docs/blueprint.md` · 
 - Optional: delete the merged local branches `task/t-16-deploy`, `task/t-19-backup`, `task/t-7-today` `task/t-20-upgrade-test` and `task/t-6-interview` when you like (`git branch -d <name>`).
 
 ## Recent
+
+- 2026-12-18 — T-8 merged into `main` and pushed (`f0eaf90`). Its deploy did not run: the upgrade test failed, because the live T-6 build offers the interview on a fresh open and the test expected Today. The test now skips the offer when the previous build makes one; `npm run e2e:upgrade` from the live T-6 build to T-8 passes (4 of 4), and `npm run check` (221 tests) passes
 
 - 2026-12-18 — T-8 built on branch `task/t-8-own-tasks`, not committed: own one-off tasks and weekday routines on a new page reached from Today, with edit, pause and delete. Things due today are offered on Today and count toward the three once picked (D-29). `npm run check` (221 tests) and `npm run e2e` (30) pass. No schema change and no new dependencies
 
