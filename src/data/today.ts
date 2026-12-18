@@ -168,9 +168,13 @@ export async function removeTask(id: number): Promise<void> {
   })
 }
 
+export function listDonePicks(): Promise<DayPick[]> {
+  return db.picks.filter((pick) => pick.status === 'done').toArray()
+}
+
 /** For each own thing marked done, the latest day it was done. */
 export async function lastDoneDayByTask(): Promise<Map<number, DayKey>> {
-  const done = await db.picks.filter((pick) => pick.status === 'done').toArray()
+  const done = await listDonePicks()
   const lastDone = new Map<number, DayKey>()
   for (const { ref, day } of done) {
     if (ref.kind !== 'task') continue

@@ -279,6 +279,12 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
   - Deleting an own idea takes a second tap and lets go an open pick of it (D-27). One that was tried keeps its row, marked `removed`, because a star is never taken away (FR-7.b). No schema change.
   - A picked own idea that becomes a draft stays on Today; it offers "I'm stuck" only if it still has a first step.
   Why: the calmest reading of FR-2 that keeps every star and needs no schema change. Alternatives: an "add to today" button on each idea (not asked for by FR-2; a candidate for the weekly review), refusing duplicate names (stricter than needed). State: accepted 2026-12-18 (T-10), open to change at the weekly review.
+- **D-32** How the reflection and the history behave where FR-9 leaves room (Recommended, T-11, 2026-12-18). How:
+  - "From the late afternoon on" is 16:00 by the device's clock. The question is at the foot of Today and there is one per day, going round a list of ten.
+  - Saving an empty field keeps nothing and leaves words already kept as they were. Deleting takes a second tap.
+  - Journey lists only days with something tried or written, 14 at a time, and then the names of the ideas saved for later. A deleted own thing shows as "Something of your own", because its row is gone.
+  - "Your journey so far" is closed until asked for and covers G-2 only: the different ideas and areas of days 1 to 28, and what was tried in two or more weeks of days 1 to 42, with no target beside them. It shows nothing about opened days (D-23), so G-1 is read from a backup file.
+  Why: the calmest reading of FR-9 and A-6 with no schema change. Alternatives: showing the days opened in the first week (a daily count, and against D-23), a reflection for past days (not asked for). State: accepted 2026-12-18 (T-11), open to change at the weekly review.
 - **A-1** Documents, code, commits and on-screen text are in English. Validate at this checkpoint. State: confirmed 2026-11-19
 - **A-2** Claude writes the starting library of at least 150 ideas during the build, and its quality is good enough. Validate in the library task: the owner reads 20 random ideas and keeps, edits or drops each. If more than 5 are dropped, the library gets another pass. State: confirmed 2026-11-20 (T-4): the owner reviewed 20 random ideas and reported 5 or fewer dropped. The owner can still edit or hide any idea in the app once T-10 ships
 - **A-3** The owner's phone runs a current Chrome on Android and installs the app to the home screen. Validate in the install task on the device. Changed 2026-12-03: validated in T-18, right after the deploy (D-20). State: confirmed 2026-12-03 in T-18 (owner-reported: Chrome on Android, installed to the home screen from Chrome's menu, opens standalone)
@@ -579,14 +585,21 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
   - independent check: not required (Lite)
 
 ### T-11 — Reflection and calm history
-- Status: todo
+- Status: done
 - Why: FR-9, A-6
 - Depends on: T-7
 - Do: the optional evening reflection with varied questions; the Journey place with a newest-first history of tried things and reflections; edit and delete a reflection; a quiet "your journey" summary that covers the goal measures without daily counts.
-- Done when: FR-9.a, FR-9.b and FR-9.c hold in tests
+- Done when: [x] FR-9.a, [x] FR-9.b and [x] FR-9.c hold in tests
 - Verify: `npm test -- journey`
 - Size: M · Model: standard
-- Evidence: —
+- Evidence (2026-12-18):
+  - FR-9.a verified by `src/journey/journey.test.tsx`: nothing before 16:00, one question from 16:00 that differs from the day before, the words kept, an empty field keeps nothing
+  - FR-9.b verified: days newest first with what was tried and the words, no day without activity, skipped and unfinished things not shown, deleted own ideas and things kept
+  - FR-9.c verified: edit and delete on Today and in the history
+  - checks run: `npm run check` (Prettier, ESLint, `tsc -b`, Vitest: 28 files, 269 tests passed) and `npm run e2e` (34 passed, including `e2e/journey.spec.ts` on desktop Chrome and Pixel 7). `npm run e2e:upgrade` not run (no schema change; CI runs it before a deploy). No new dependencies
+  - looked at by hand: screenshots of the built app at Pixel 7 size, Today in the light theme and Journey in the dark theme
+  - unverified on the phone
+  - independent check: not required (Lite)
 
 ### T-12 — Growth picture
 - Status: todo

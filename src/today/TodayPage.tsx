@@ -2,6 +2,8 @@ import { useEffect, useId, useState } from 'react'
 import { formatDay } from '../content/formatDay.ts'
 import type { DayKey, PickRef, Task } from '../data/types.ts'
 import type { Idea } from '../engine/ideas.ts'
+import { TodayReflection } from '../journey/TodayReflection.tsx'
+import { useEvening } from '../journey/useEvening.ts'
 import { AREAS } from '../library/index.ts'
 import { hrefFor, TASKS_PLACE } from '../shell/places.ts'
 import { StuckHelp } from '../stuck/StuckHelp.tsx'
@@ -272,6 +274,7 @@ export function TodayPage({ day }: { day: DayKey }) {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<Message | undefined>(undefined)
   const surpriseTitleId = useId()
+  const evening = useEvening()
 
   useEffect(() => {
     let current = true
@@ -559,6 +562,8 @@ export function TodayPage({ day }: { day: DayKey }) {
             )}
             {messageFor('ideas')}
           </section>
+
+          {evening && <TodayReflection key={day} day={day} />}
         </>
       )}
     </div>

@@ -3,6 +3,7 @@ import { getSetting } from './data/settings.ts'
 import { IdeasPage } from './ideas/IdeasPage.tsx'
 import { InterviewPage } from './interview/InterviewPage.tsx'
 import { InterviewSection } from './interview/InterviewSection.tsx'
+import { JourneyPage } from './journey/JourneyPage.tsx'
 import {
   INTERVIEW_PLACE,
   PLACES,
@@ -104,6 +105,7 @@ function App({ updated }: AppProps) {
         <p className="place-intro">{place.intro}</p>
         {place.id === 'today' && <TodayPage day={day} />}
         {place.id === 'ideas' && <IdeasPage />}
+        {place.id === 'journey' && <JourneyPage />}
         {place.id === 'interview' && <InterviewPage />}
         {place.id === 'tasks' && <TasksPage day={day} />}
         {place.id === 'settings' && (
