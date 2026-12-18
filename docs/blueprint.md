@@ -773,11 +773,11 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
   - note: the `polish-preview` build mode offers Polish for the end-to-end checks, served from `dist-polish` on port 4174. The normal build holds no Polish text (checked in `dist/`)
 
 ### T-23 — Polish ideas, owner review and turning Polish on
-- Status: in progress (2026-12-18): Polish is on; waiting for the deploy and the owner's check on the phone
+- Status: done (2026-12-18)
 - Why: FR-11, FR-2, NFR-6, D-36
 - Depends on: T-22
 - Do: the Polish title, tiny first step and door of every built-in idea, keyed by ID, with a test that each ID has them and that they pass the Polish banned list. A script writes the review file (every Polish line and idea beside the English) outside `docs/`, ignored by git. Owner: read it in one sitting and report changes; apply them. Then add Polish to the offered languages, so a Polish device opens in Polish and Settings shows the choice.
-- Done when: [x] every built-in idea has Polish text (test); [x] an edited built-in idea shows the owner's fields in both languages and Polish in the untouched ones (FR-11.d); [x] own ideas, tasks and reflections show as typed in both languages; saved, hidden, picked and tried ideas match (FR-11.d); [x] the owner reviewed the Polish and their changes are in; [x] with a `pl-PL` browser the app opens in Polish, with any other it opens in English, and Settings switches both ways (FR-11.a, FR-11.b, end-to-end on desktop Chrome and Pixel 7); [x] a backup made in Polish restores in English and back; [x] `npm run e2e:upgrade` passes; [ ] on the phone: the app opens in Polish (owner-reported)
+- Done when: [x] every built-in idea has Polish text (test); [x] an edited built-in idea shows the owner's fields in both languages and Polish in the untouched ones (FR-11.d); [x] own ideas, tasks and reflections show as typed in both languages; saved, hidden, picked and tried ideas match (FR-11.d); [x] the owner reviewed the Polish and their changes are in; [x] with a `pl-PL` browser the app opens in Polish, with any other it opens in English, and Settings switches both ways (FR-11.a, FR-11.b, end-to-end on desktop Chrome and Pixel 7); [x] a backup made in Polish restores in English and back; [x] `npm run e2e:upgrade` passes; [x] on the phone: the app opens in Polish (owner-reported)
 - Verify: `npm run check`; `npm run e2e`; `npm run e2e:upgrade`; the owner's review and phone check
 - Size: L · Model: standard
 - Evidence:
@@ -789,7 +789,7 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
   - second native-wording pass (2026-12-18, the owner found the text still far from native in places): each part was written again in Polish from the English without looking at the old text, the old text was criticised line by line, a judge and a Polish-only reader chose, and Claude edited the result by hand. About 190 idea lines and 60 screen lines changed. The stand-alone "Może zachęcić do…" door lines are gone, "jest w porządku" and "Teraz nie udaje się…" too; energy reads Niska, Średnia, Wysoka; "Twoje sprawy" is now "Własne sprawy", "Pamięć" is "Przechowywanie danych". `npm run check` (421 tests) and `npm run e2e` (112, 2 skipped) pass; `npm run e2e:upgrade` not run (text only, no schema change). `polish-review.md` was written again; the owner read it and reported no changes (owner-reported 2026-12-18)
   - a `pl-PL` browser opens in Polish, others in English, Settings switches both ways: verified on the normal build, desktop Chrome and Pixel 7 (`e2e/language.spec.ts`; `OFFERED_LANGUAGES` now holds both, and the `polish-preview` build is gone, so the Polish accessibility checks run on the normal build too). `npm run check` (421 tests) and `npm run e2e` (112, 2 skipped) pass
   - upgrade keeps every row: verified with Polish on (`npm run e2e:upgrade` from live `de58f35`, 4 of 4)
-  - on the phone the app opens in Polish: unverified, owner check after the deploy
+  - on the phone the app opens in Polish: verified on the phone after the deploy of `b721a0e` (owner-reported 2026-12-18: "checked on the phone, all good")
   - checks run: `npm run check` (421 tests passed); `npm run e2e` (110 passed, 2 skipped, 2 failed on a mistake in the new test, which then passed with `npm run e2e -- language`, 8 of 8)
   - independent check: not required (Lite)
 
@@ -813,7 +813,7 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
   - checks run: `npm run check` (421 tests passed), `npm run e2e` (112 passed, 2 skipped). `npm run e2e:upgrade` not run (styles and markup only, no schema change)
   - changed files: `src/styles/app.css` (the shared rules, described in a comment at its top), `src/today/TodayPage.tsx` and `src/App.tsx` (where "I'm stuck" and the backup hint sit), `src/tasks/TasksPage.tsx` (one class name). No new dependency
   - independent check: not required (Lite)
-  - the owner saw the before and after sheets and asked for the commit, the merge and the push (2026-12-18). Not yet seen on the phone; anything that looks off there goes to the weekly review (D-26)
+  - the owner saw the before and after sheets and asked for the commit, the merge and the push (2026-12-18). Seen on the phone after the deploy of `b721a0e`: all good (owner-reported 2026-12-18)
 
 ## Checks
 
