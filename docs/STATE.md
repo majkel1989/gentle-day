@@ -33,7 +33,7 @@ Other documents: decisions, assumptions and questions in `docs/blueprint.md` · 
 
 ## Recent
 
-- 2026-12-18 — T-21 done on branch `task/t-21-language`: all on-screen text now lives in a typed English catalog (`src/i18n/`), with a language setting, the device-language rule and a Settings choice that stays hidden while only English is offered. English reads as before. `npm run check` (372 tests), `npm run e2e` (73, 1 skipped) and `npm run e2e:upgrade` (4, from the live build) pass. No schema change and no new dependencies
+- 2026-12-18 — T-21 done, built on branch `task/t-21-language`, merged into `main`: all on-screen text now lives in a typed English catalog (`src/i18n/`), with a language setting, the device-language rule and a Settings choice that stays hidden while only English is offered. English reads as before. `npm run check` (372 tests), `npm run e2e` (73, 1 skipped) and `npm run e2e:upgrade` (4, from the live build) pass. No schema change and no new dependencies
 
 - 2026-12-18 — Change (feature): Polish and English (FR-11, D-36). The whole app, every screen and every built-in idea, can be read in Polish; a new install follows the device's language and Settings has the choice; the owner's own text stays as typed; Polish is gender-neutral; the home-screen name stays "Gentle Day". Three new tasks: T-21 the language mechanism with English only (L), T-22 the Polish screens (M), T-23 the Polish ideas, the owner's review and turning Polish on (L). Polish is offered only after T-23. A-1 changed for on-screen text; NFR-3 and NFR-6 hold in both languages. No schema change and no new dependency. Traceability check OK
 
