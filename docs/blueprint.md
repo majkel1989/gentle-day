@@ -294,6 +294,14 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
   - Morning is from 05:00, afternoon from 12:00 and evening from 18:00 until 05:00.
   - A gap is any whole day without an open. The welcome back stays for the rest of that day, and the first ever open gets the usual greeting.
   Why: the calmest reading of FR-8 with no schema change. State: accepted 2026-12-18 (T-13), open to change at the weekly review.
+- **D-35** How backup import and the backup hint behave where FR-10 leaves room (Recommended, T-14, 2026-12-18). How:
+  - Restore is in Settings under Backup: choosing a file checks it at once, then asks before anything changes ("Restore this backup" or "Keep things as they are").
+  - A file is checked for its shape: the app name, the format and schema versions, a readable export date, exactly the tables of its schema version, and rows with valid, unique primary keys. Fields inside rows are not checked one by one; the screens already read their own rows defensively. A refusal names one of four plain reasons (cannot be read, not a backup, damaged, from a newer version) and says nothing was changed.
+  - An older file is upgraded in a temporary database through the same `SCHEMA_VERSIONS` migrations, which is removed afterwards. The upgrade runs first, so a file that cannot be upgraded saves nothing and changes nothing.
+  - If the device holds any row, it is saved first as `gentle-day-before-restore-<day>.json`, named apart from the owner's own backups. On a new device that already noted today's open, this is a tiny file. Then every table is cleared and filled in one write transaction.
+  - After a restore, `lastBackupAt` is the later of the file's own value and its export date, because the file is a backup of what is now on the device. Today is noted as opened again (D-23).
+  - The hint shows on Today when the last backup is 30 or more days old. With no backup yet, the 30 days count from the first open, so a new install is left in peace. It records when it was shown as soon as it appears, so it comes at most once in 7 days, counted in the device's own days. It has a link to Settings and "Close the note", and shows no count of days.
+  Why: the safest reading of FR-10.b to FR-10.e with no schema change and no new dependency. State: accepted 2026-12-18 (T-14), open to change at the weekly review.
 - **A-1** Documents, code, commits and on-screen text are in English. Validate at this checkpoint. State: confirmed 2026-11-19
 - **A-2** Claude writes the starting library of at least 150 ideas during the build, and its quality is good enough. Validate in the library task: the owner reads 20 random ideas and keeps, edits or drops each. If more than 5 are dropped, the library gets another pass. State: confirmed 2026-11-20 (T-4): the owner reviewed 20 random ideas and reported 5 or fewer dropped. The owner can still edit or hide any idea in the app once T-10 ships
 - **A-3** The owner's phone runs a current Chrome on Android and installs the app to the home screen. Validate in the install task on the device. Changed 2026-12-03: validated in T-18, right after the deploy (D-20). State: confirmed 2026-12-03 in T-18 (owner-reported: Chrome on Android, installed to the home screen from Chrome's menu, opens standalone)
@@ -648,7 +656,7 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
   - independent check: not required (Lite)
 
 ### T-14 — Backup export and import
-- Status: todo
+- Status: done
 - Why: FR-10, NFR-5
 - Depends on: T-3, T-11, T-19
 - Do: import of the file T-19 exports, with validation, upgrade of older versions through the schema migrations (D-16), an automatic safety backup with T-19's export before replacing existing data, and all-or-nothing writing; the weekly backup hint, based on `lastBackupAt`, which T-19 already records.
@@ -656,7 +664,17 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
 - Verify: `npm test -- backup`; `npm run e2e -- backup`
 - Size: M · Model: deep
 - Changed 2026-12-03: the export (FR-10.a) moved to T-19 (D-22); this task keeps import, upgrades, the safety backup and the weekly hint, and now also depends on T-19. Previously it also built the export.
-- Evidence: —
+- Evidence (2026-12-18):
+  - FR-10.b verified: `src/data/backupImport.test.ts` seeds every table, exports through T-19's `exportBackup`, empties the database and restores the file; every table then equals what it held, with `lastBackupAt` set to the export date (D-35). With nothing on the device no safety file is made; with data, the safety file is saved before anything is replaced and holds the old rows. Restored rows are found through their indexes, and new rows get new numbers. `e2e/backup.spec.ts` exports on one browser profile and restores in a fresh one on desktop Chrome and Pixel 7. It sees the safety download, "Everything from the backup is back.", and the reflection in Journey, with no network request
+  - FR-10.c verified: 24 refused files (not JSON, cut off, other JSON, another app, newer format or schema, damaged versions, dates, tables, rows, keys, duplicates) each return their named reason. A failing safety save, a failing upgrade and a failing write in the last table each leave every table as it was. Component tests show the four plain messages with no Restore button and no banned word; an e2e test refuses a JSON file that is not a backup
+  - FR-10.d verified: the frozen first-format file `src/test/backupFormat1Sample.ts` restores into the current schema as the sample rows. With a throwaway schema version 2 (renamed field, new table), the same file restores through the real migrations, with the index working and no temporary database left
+  - FR-10.e verified: `src/shell/backupHint.test.tsx` tests the 30-day and 7-day rules, the first open standing in for a missing backup, unreadable dates, and on screen: the link to Settings, calm words with no number, dismissal, and no return on the next open in the same week
+  - FR-10.a still holds: T-19's tests pass, and a restored database exports the same rows again
+  - mutation checks, each restored: the replace outside a transaction, no upgrade of older files, no safety file, the hint never noting when it was shown, and duplicate keys not checked each make 1 to 4 named tests fail. The tests were run first and failed because the modules did not exist yet
+  - `npm run check` (350 tests), `npm run e2e` (40) and `npm run e2e -- backup` (6) pass. `npm run e2e:upgrade` not run (no schema change; CI runs it before a deploy). No new dependencies
+  - looked at by hand: screenshots of the built app at Pixel 7 size, light and dark, of the hint on Today and the restore step in Settings. The file chooser keeps the browser's own look
+  - unverified on the phone: choosing a file from Downloads in the installed app, and the hint after 30 days. T-17's check covers a restore on a desktop browser
+  - independent check: not required (Lite)
 
 ### T-15 — Calm-language, privacy and accessibility checks
 - Status: todo

@@ -91,3 +91,77 @@ test('FR-10.a exports a backup from Settings with the seeded data and no network
   await expect(page.getByText(/^Last backup: /)).toBeVisible()
   expect(requests.filter((url) => /^https?:/.test(url))).toEqual([])
 })
+
+test('FR-10.b a backup restores on a new device, after a safety file of what was there, with no network request (NFR-2.a)', async ({
+  page,
+  browser,
+}) => {
+  await page.goto('./#/settings')
+  await expect(page.getByText('No backup has been made yet.')).toBeVisible()
+  await seedRows(page)
+  const exported = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Export a backup' }).click()
+  const backupPath = await (await exported).path()
+
+  // A new browser profile stands in for a new device: same address and screen, empty storage.
+  const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } =
+    test.info().project.use
+  const device = await browser.newContext({
+    viewport,
+    userAgent,
+    deviceScaleFactor,
+    isMobile,
+    hasTouch,
+  })
+  try {
+    const fresh = await device.newPage()
+    await fresh.goto(new URL('./#/settings', page.url()).href)
+    await expect(fresh.getByText('No backup has been made yet.')).toBeVisible()
+    await waitForServiceWorker(fresh)
+    const requests: string[] = []
+    device.on('request', (request) => {
+      requests.push(request.url())
+    })
+
+    await fresh.getByLabel('Restore from a backup').setInputFiles(backupPath)
+    await expect(fresh.getByText(/^This backup is from /)).toBeVisible()
+    // The new device already noted today as opened, so that is saved to a safety file first.
+    const safety = fresh.waitForEvent('download')
+    await fresh.getByRole('button', { name: 'Restore this backup' }).click()
+    expect((await safety).suggestedFilename()).toMatch(
+      /^gentle-day-before-restore-\d{4}-\d{2}-\d{2}\.json$/,
+    )
+    await expect(
+      fresh.getByText('Everything from the backup is back.'),
+    ).toBeVisible()
+    await expect(fresh.getByText(/^Last backup: /)).toBeVisible()
+
+    await fresh.getByRole('link', { name: 'Journey' }).click()
+    await expect(fresh.getByText('The walk')).toBeVisible()
+    expect(requests.filter((url) => /^https?:/.test(url))).toEqual([])
+  } finally {
+    await device.close()
+  }
+})
+
+test('FR-10.c a file that is not a backup is refused with a clear message', async ({
+  page,
+}) => {
+  await page.goto('./#/settings')
+  await expect(page.getByText('No backup has been made yet.')).toBeVisible()
+
+  await page.getByLabel('Restore from a backup').setInputFiles({
+    name: 'notes.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from('{"shopping": ["bread"]}'),
+  })
+
+  await expect(
+    page.getByText(
+      'This file is not a Gentle Day backup. Nothing was changed.',
+    ),
+  ).toBeVisible()
+  await expect(
+    page.getByRole('button', { name: 'Restore this backup' }),
+  ).toBeHidden()
+})

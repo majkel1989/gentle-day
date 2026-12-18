@@ -9,9 +9,9 @@
 - **Lifecycle phase:** 6 Build and verify (phases 1 to 4 done in one Lite plan; phase 5 setup is optional)
 - **Stage:** build
 - **Phase:** n/a (Lite)
-- **Current task:** T-14 — Backup export and import (todo) · 17 of 20 tasks done
+- **Current task:** T-15 — Calm-language, privacy and accessibility checks (todo) · 18 of 20 tasks done
 - **Last release:** none yet
-- **Next action:** Owner: look at the sky in Journey on the phone, and try the Ideas place and the evening question if not done yet. Then build T-14 (backup import, deep tier) in a fresh session: /blueprint build. A task that adds a schema version adds its sample rows to `src/test/sampleRows.ts` and runs `npm run e2e:upgrade` before the push
+- **Next action:** Owner: approve the T-14 commit and, when you like, the push that deploys it. After the deploy, on the phone: export a backup, then in Settings choose that file under Restore and check the message and your data. Then build T-15 (standard tier) in a fresh session: /blueprint build. A task that adds a schema version adds its sample rows to `src/test/sampleRows.ts` and runs `npm run e2e:upgrade` before the push
 
 ## Blueprint
 
@@ -27,13 +27,15 @@ Other documents: decisions, assumptions and questions in `docs/blueprint.md` · 
 
 ## Waiting on the owner
 
-- Every push to `main` now deploys, so each push still needs your go-ahead. Export a backup on the phone from time to time and copy it off the phone, until T-14 adds the hint. Day 1 of the goal measures was 2026-12-03 (D-23). Export a backup on day 8, 2026-12-10, so the G-1 count over days 1 to 7 can be read. The goal checks fall on 2026-12-10 (1 week), 2026-12-17 (2 weeks, with G-1's calm rating), 2026-12-31 (4 weeks, G-2) and 2027-01-14 (6 weeks, G-2). After T-17: Q-4, whether an outside reminder is needed.
+- Every push to `main` now deploys, so each push still needs your go-ahead. Export a backup on the phone from time to time and copy it off the phone; from T-14 on, Today shows a gentle hint when the last backup is 30 days old. Day 1 of the goal measures was 2026-12-03 (D-23). Export a backup on day 8, 2026-12-10, so the G-1 count over days 1 to 7 can be read. The goal checks fall on 2026-12-10 (1 week), 2026-12-17 (2 weeks, with G-1's calm rating), 2026-12-31 (4 weeks, G-2) and 2027-01-14 (6 weeks, G-2). After T-17: Q-4, whether an outside reminder is needed.
 - From T-18 on, the weekly review (D-26): keep a short note on the phone of anything that feels off, and once a week turn it into change requests with `/brief change <request>`, one per run. Data at risk or an app that will not open goes to `/brief change` at once. From day 1 on, also rate how calm the week felt, from 1 to 5 (G-1). Day 1 was 2026-12-03, so the reviews fall on days 8, 15, 22, 29 and so on: 2026-12-10, 12-17, 12-24, 12-31 and every 7 days after, together with the goal checks. Each review leaves one line under Recent.
 - Optional: delete the merged local branches `task/t-16-deploy`, `task/t-19-backup`, `task/t-7-today` `task/t-20-upgrade-test` `task/t-6-interview`, `task/t-8-own-tasks`, `task/t-9-help-when-stuck` and `fix/t-20-upgrade-interview` when you like (`git branch -d <name>`).
 
 ## Recent
 
-- 2026-12-18 — T-13 done on branch `task/t-13-greeting`: a greeting on Today for the time of day, different each day, with a plain "welcome back" after a gap (D-34). `npm run check` (293 tests) and `npm run e2e` (36) pass. No schema change and no new dependencies
+- 2026-12-18 — T-14 done on branch `task/t-14-backup-import`, not yet committed: "Restore from a backup" in Settings checks the file, asks first, upgrades an older file through the migrations, saves what is on the device to `gentle-day-before-restore-<day>.json`, and replaces every table in one transaction; Today shows a gentle backup hint at most once a week when the last backup is 30 days old (D-35). `npm run check` (350 tests) and `npm run e2e` (40) pass. No schema change and no new dependencies. Not yet tried on the phone
+
+- 2026-12-18 — T-13 done, merged into `main`, pushed and deployed (run passed, the live `version.json` names `d526cf8`): a greeting on Today for the time of day, different each day, with a plain "welcome back" after a gap (D-34). `npm run check` (293 tests) and `npm run e2e` (36) pass. No schema change and no new dependencies
 
 - 2026-12-18 — T-12 done, merged into `main`, pushed and deployed (run passed, the live `version.json` names `b003eb6`): the night sky at the top of Journey, one star for each idea tried on a day, a constellation per area, a text description and a soft twinkle that "reduce motion" turns off (D-33). `npm run check` (282 tests) and `npm run e2e` (36) pass. No schema change and no new dependencies
 

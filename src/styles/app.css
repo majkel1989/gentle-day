@@ -124,6 +124,55 @@ p {
   margin: var(--space-3) 0;
 }
 
+/* Restoring a backup (FR-10.b to FR-10.d). */
+.backup-section h4 {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.file-choice {
+  display: block;
+  margin: var(--space-3) 0 var(--space-2);
+}
+
+.file-input {
+  max-width: 100%;
+  min-height: var(--touch-target);
+  font: inherit;
+}
+
+.restore-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.restore-confirm p {
+  flex-basis: 100%;
+}
+
+/* The gentle backup hint on Today (FR-10.e), with the same quiet look as the update note. */
+.backup-hint {
+  margin: var(--space-3) 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-accent-soft);
+  border-radius: var(--radius);
+}
+
+.backup-hint h3 {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.backup-hint-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+}
+
 /* A link that looks like a quiet button. */
 .link-button {
   display: inline-flex;
