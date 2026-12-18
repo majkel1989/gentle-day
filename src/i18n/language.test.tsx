@@ -179,10 +179,12 @@ describe('choosing the language (FR-11.a)', () => {
     expect(chooseLanguage('pl', 'pl-PL', [ENGLISH])).toBe(ENGLISH)
   })
 
-  it('FR-11.a offers only English for now, whatever the device or a stored choice says', async () => {
-    expect(OFFERED_LANGUAGES).toEqual([ENGLISH])
+  it('FR-11.a, FR-11.b offers English and Polish, and a Polish device opens in Polish with the choice in Settings', async () => {
+    expect(OFFERED_LANGUAGES.map((language) => language.code)).toEqual([
+      'en',
+      'pl',
+    ])
     deviceLanguages('pl-PL')
-    await setSetting('language', 'pl')
     window.location.hash = '#/settings'
     render(
       <LanguageProvider>
@@ -190,12 +192,12 @@ describe('choosing the language (FR-11.a)', () => {
       </LanguageProvider>,
     )
 
-    // At once, with nothing to wait for.
     expect(
-      screen.getByRole('heading', { level: 2, name: 'Settings' }),
+      await screen.findByRole('heading', { level: 2, name: 'Ustawienia' }),
     ).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'Language' })).toBeNull()
-    expect(document.documentElement).toHaveAttribute('lang', 'en')
+    expect(screen.getByRole('heading', { name: 'Język' })).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'English' })).toBeInTheDocument()
+    expect(document.documentElement).toHaveAttribute('lang', 'pl')
   })
 
   it('FR-11.a shows nothing until the choice is read, then only that language', async () => {

@@ -37,12 +37,11 @@ export const POLISH: Language = {
   ideas: PL_IDEAS,
 }
 
-/**
- * The languages the app offers. Polish joins when it is complete and reviewed (D-36, T-23). Until
- * then only the `polish-preview` build offers it, for the end-to-end checks; nothing deploys that.
- */
-export const OFFERED_LANGUAGES: readonly [Language, ...Language[]] =
-  import.meta.env.MODE === 'polish-preview' ? [ENGLISH, POLISH] : [ENGLISH]
+/** The languages the app offers. Polish joined after the owner's review (D-36, T-23). */
+export const OFFERED_LANGUAGES: readonly [Language, ...Language[]] = [
+  ENGLISH,
+  POLISH,
+]
 
 /**
  * The owner's choice when it is offered; otherwise the device's preferred language when that is

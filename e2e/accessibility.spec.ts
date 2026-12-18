@@ -2,9 +2,6 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { openSeeded } from './seed.ts'
 
-// The `polish-preview` build, which offers Polish before the app does (playwright.config.ts).
-const POLISH_URL = 'http://localhost:4174/gentle-day/'
-
 /** The words the checks look for, so each screen opens the same way in both languages. */
 const ENGLISH = {
   today: 'Today',
@@ -189,7 +186,7 @@ const LANGUAGES = [
     lang: 'pl',
     words: POLISH,
     // A Polish device, so the app opens in Polish with nothing chosen (FR-11.a).
-    settings: { baseURL: POLISH_URL, locale: 'pl-PL' },
+    settings: { locale: 'pl-PL' },
   },
 ] as const
 

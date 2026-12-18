@@ -1,10 +1,5 @@
 import { expect, test } from '@playwright/test'
 
-// The `polish-preview` build, which offers Polish before the app does (playwright.config.ts).
-const POLISH_URL = 'http://localhost:4174/gentle-day/'
-
-test.use({ baseURL: POLISH_URL })
-
 test.describe('a Polish browser', () => {
   test.use({ locale: 'pl-PL' })
 

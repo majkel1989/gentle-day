@@ -773,21 +773,21 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
   - note: the `polish-preview` build mode offers Polish for the end-to-end checks, served from `dist-polish` on port 4174. The normal build holds no Polish text (checked in `dist/`)
 
 ### T-23 — Polish ideas, owner review and turning Polish on
-- Status: in progress (2026-12-18): waiting for the owner's review of the Polish
+- Status: in progress (2026-12-18): Polish is on; waiting for the deploy and the owner's check on the phone
 - Why: FR-11, FR-2, NFR-6, D-36
 - Depends on: T-22
 - Do: the Polish title, tiny first step and door of every built-in idea, keyed by ID, with a test that each ID has them and that they pass the Polish banned list. A script writes the review file (every Polish line and idea beside the English) outside `docs/`, ignored by git. Owner: read it in one sitting and report changes; apply them. Then add Polish to the offered languages, so a Polish device opens in Polish and Settings shows the choice.
-- Done when: [x] every built-in idea has Polish text (test); [x] an edited built-in idea shows the owner's fields in both languages and Polish in the untouched ones (FR-11.d); [x] own ideas, tasks and reflections show as typed in both languages; saved, hidden, picked and tried ideas match (FR-11.d); [ ] the owner reviewed the Polish and their changes are in; [ ] with a `pl-PL` browser the app opens in Polish, with any other it opens in English, and Settings switches both ways (FR-11.a, FR-11.b, end-to-end on desktop Chrome and Pixel 7); [x] a backup made in Polish restores in English and back; [ ] `npm run e2e:upgrade` passes; [ ] on the phone: the app opens in Polish (owner-reported)
+- Done when: [x] every built-in idea has Polish text (test); [x] an edited built-in idea shows the owner's fields in both languages and Polish in the untouched ones (FR-11.d); [x] own ideas, tasks and reflections show as typed in both languages; saved, hidden, picked and tried ideas match (FR-11.d); [x] the owner reviewed the Polish and their changes are in; [x] with a `pl-PL` browser the app opens in Polish, with any other it opens in English, and Settings switches both ways (FR-11.a, FR-11.b, end-to-end on desktop Chrome and Pixel 7); [x] a backup made in Polish restores in English and back; [x] `npm run e2e:upgrade` passes; [ ] on the phone: the app opens in Polish (owner-reported)
 - Verify: `npm run check`; `npm run e2e`; `npm run e2e:upgrade`; the owner's review and phone check
 - Size: L · Model: standard
 - Evidence:
   - every built-in idea has Polish text: verified (`src/library/pl.ts`, 162 ideas; `src/library/pl.test.ts` checks every ID, the length limits, the Polish banned list and no gendered address)
   - an edited idea, own text, and saved, hidden, picked and tried ideas in both languages: verified (`src/i18n/polish.test.tsx`)
   - a backup made in Polish restores in an English app and back with every row the same: verified (same file)
-  - the owner reviewed the Polish: unverified, waiting on the owner (`npm run review:polish` writes `polish-review.md`, ignored by git)
+  - the owner reviewed the Polish: owner-reported 2026-12-18, no changes, after the native-wording pass below (`npm run review:polish` writes `polish-review.md`, ignored by git)
   - native-wording pass (2026-12-18, at the owner's request): two Polish editors and a judge per part read every line against the English; about 235 lines reworded in `src/i18n/catalogs/pl.ts` and `src/library/pl.ts` (the translated "Może prowadzić do" opening of the door lines is gone, short confirmations read "Dodano", "Zapisano"). `npm run check` (421 tests) and `npm run e2e` (112, 2 skipped) pass; `npm run e2e:upgrade` not run again (text only, no schema change). The review file was written again
-  - a `pl-PL` browser opens in Polish, others in English, Settings switches both ways: unverified for the normal build; passes on the `polish-preview` build, desktop Chrome and Pixel 7 (`e2e/language.spec.ts`). Moves to the normal build when Polish is turned on
-  - upgrade keeps every row: passed (`npm run e2e:upgrade` from live `de58f35`, 4 of 4); run again after Polish is turned on
+  - a `pl-PL` browser opens in Polish, others in English, Settings switches both ways: verified on the normal build, desktop Chrome and Pixel 7 (`e2e/language.spec.ts`; `OFFERED_LANGUAGES` now holds both, and the `polish-preview` build is gone, so the Polish accessibility checks run on the normal build too). `npm run check` (421 tests) and `npm run e2e` (112, 2 skipped) pass
+  - upgrade keeps every row: verified with Polish on (`npm run e2e:upgrade` from live `de58f35`, 4 of 4)
   - on the phone the app opens in Polish: unverified, owner check after the deploy
   - checks run: `npm run check` (421 tests passed); `npm run e2e` (110 passed, 2 skipped, 2 failed on a mistake in the new test, which then passed with `npm run e2e -- language`, 8 of 8)
   - independent check: not required (Lite)

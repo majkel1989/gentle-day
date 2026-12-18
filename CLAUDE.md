@@ -7,7 +7,7 @@ tasks are in `docs/blueprint.md`, which wins over `docs/idea-brief.md`.
 
 - `npm run check`: format check, lint, type check, unit and component tests. Run it before saying a task is done.
 - `npm run e2e`: builds, serves with `vite preview` at http://localhost:4173/gentle-day/ and runs Playwright (desktop Chrome and Pixel 7).
-  A second build, `dist-polish`, offers Polish on port 4174 for the accessibility checks in Polish.
+  The Polish checks use the same build with a `pl-PL` browser.
   Filter with `npm run e2e -- <name>`. Needs `npx playwright install chromium` once per machine.
 - `npm run e2e:upgrade`: the upgrade test (NFR-5.c, D-25). Rebuilds the live commit from the live `version.json`, saves
   data with it, updates to the working tree's build on one origin and checks every row survived. `-- --from <commit>`
