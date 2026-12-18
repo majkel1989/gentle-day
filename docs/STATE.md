@@ -33,6 +33,8 @@ Other documents: decisions, assumptions and questions in `docs/blueprint.md` · 
 
 ## Recent
 
+- 2026-12-18 — Two-week check and weekly review (due 2026-12-17, owner-reported): calm rating 4 out of 5 over the two weeks, so G-1's calm measure (4 or higher) is met. With the first-week count from T-17, both owner-read measures of G-1 are met. The wording of "I'm stuck" came up and was changed in 1.1.1 (T-27). Next review 2026-12-24
+
 - 2026-12-18 — Release 1.1.1 at the owner's request: the new "Start here" button (T-27), nothing else. `npm run check` (427 tests), `npm run e2e` (122, 2 skipped) and `npm run e2e:upgrade` (4) pass. No schema change. The tag `v1.1.1` is set after the live app is checked, and its message holds the result
 
 - 2026-12-18 — T-27 done on branch `task/t-27-start-here`, merged into `main` and pushed at the owner's request (released as 1.1.1): the "I'm stuck" button now reads "Start here" ("Zacznij tu") and shows just the smallest step (FR-6.a, D-39, the owner's choice). `npm run check` (427 tests) and `npm run e2e` (122, 2 skipped) pass. No schema change and no new dependencies
