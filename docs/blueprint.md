@@ -785,6 +785,7 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
   - an edited idea, own text, and saved, hidden, picked and tried ideas in both languages: verified (`src/i18n/polish.test.tsx`)
   - a backup made in Polish restores in an English app and back with every row the same: verified (same file)
   - the owner reviewed the Polish: unverified, waiting on the owner (`npm run review:polish` writes `polish-review.md`, ignored by git)
+  - native-wording pass (2026-12-18, at the owner's request): two Polish editors and a judge per part read every line against the English; about 235 lines reworded in `src/i18n/catalogs/pl.ts` and `src/library/pl.ts` (the translated "Może prowadzić do" opening of the door lines is gone, short confirmations read "Dodano", "Zapisano"). `npm run check` (421 tests) and `npm run e2e` (112, 2 skipped) pass; `npm run e2e:upgrade` not run again (text only, no schema change). The review file was written again
   - a `pl-PL` browser opens in Polish, others in English, Settings switches both ways: unverified for the normal build; passes on the `polish-preview` build, desktop Chrome and Pixel 7 (`e2e/language.spec.ts`). Moves to the normal build when Polish is turned on
   - upgrade keeps every row: passed (`npm run e2e:upgrade` from live `de58f35`, 4 of 4); run again after Polish is turned on
   - on the phone the app opens in Polish: unverified, owner check after the deploy

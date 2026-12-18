@@ -33,6 +33,8 @@ Other documents: decisions, assumptions and questions in `docs/blueprint.md` · 
 
 ## Recent
 
+- 2026-12-18 — T-23, native-wording pass on branch `task/t-23-polish`, not committed: every Polish line was read again by Polish editors against the English and about 235 lines were reworded so they read as written in Polish, not translated (screens and all ideas). `polish-review.md` was written again for the owner's review. `npm run check` (421 tests) and `npm run e2e` (112, 2 skipped) pass. No schema change and no new dependencies
+
 - 2026-12-18 — T-23 first part, on branch `task/t-23-polish`: Polish words for all 162 ideas (`src/library/pl.ts`), the review file script (`npm run review:polish`) and tests for FR-11.d, the backup round trip and the language switch. Polish is still not offered; it is turned on after the owner's review. `npm run check` (421 tests), `npm run e2e` and `npm run e2e:upgrade` (4) pass. No schema change and no new dependencies
 
 - 2026-12-18 — T-22 done: every screen has Polish text (`src/i18n/catalogs/pl.ts`), with Polish dates, plurals and a banned-word list for inflected forms. Polish is not offered yet, and built-in ideas stay English until T-23. The accessibility checks run in both languages through a `polish-preview` build. `npm run check` (411 tests) and `npm run e2e` (104, 2 skipped) pass. No schema change and no new dependencies
