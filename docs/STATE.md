@@ -6,12 +6,12 @@
 
 ## Now
 
-- **Lifecycle phase:** 6 Build and verify (phases 1 to 4 done in one Lite plan; phase 5 setup is optional)
-- **Stage:** build
+- **Lifecycle phase:** 8 Operate and evolve (phases 1 to 4 done in one Lite plan; phase 5 setup is optional)
+- **Stage:** maintain
 - **Phase:** n/a (Lite)
 - **Current task:** none · 24 of 24 tasks done
-- **Last release:** none yet
-- **Next action:** Owner: keep the weekly review (D-26) and the goal checks on 2026-12-31 (4 weeks, G-2) and 2027-01-14 (6 weeks, G-2); bring anything that feels off with `/brief change <request>`. Optional next stages: `/blueprint check` to close the build, then `/blueprint techdoc` and `/blueprint guide`. A task that adds a schema version adds its sample rows to `src/test/sampleRows.ts` and runs `npm run e2e:upgrade` before the push
+- **Last release:** 1.0.0, 2026-12-18 (tag `v1.0.0`)
+- **Next action:** Owner: keep the weekly review (D-26) and the goal checks on 2026-12-31 (4 weeks, G-2) and 2027-01-14 (6 weeks, G-2); bring anything that feels off with `/brief change <request>`. Optional: `/brief change` to update the development tools (`npm audit`), and for a calm screen when a page crashes. A task that adds a schema version adds its sample rows to `src/test/sampleRows.ts` and runs `npm run e2e:upgrade` before the push
 
 ## Blueprint
 
@@ -20,10 +20,10 @@
 | start | approved | docs/profile.md | 2026-11-19 |
 | plan | approved | docs/blueprint.md | 2026-11-19 |
 | setup | not started (optional on Lite; T-1 wrote a short CLAUDE.md with the commands) | CLAUDE.md · .claude/ · docs/engineering.md | — |
-| techdoc | not started (optional until the first build is stable) | docs/technical.md | — |
-| guide | not started (optional until the product can be used end to end) | docs/user-guide.md | — |
+| techdoc | approved | docs/technical.md | 2026-12-18 |
+| guide | approved | docs/user-guide.md | 2026-12-18 |
 
-Other documents: decisions, assumptions and questions in `docs/blueprint.md` · owner's input `docs/idea-brief.md` (Brief skill; approved Blueprint documents win over it) · owner guide `docs/owner-guide.md` (not written yet)
+Other documents: decisions, assumptions and questions in `docs/blueprint.md` · owner's input `docs/idea-brief.md` (Brief skill; approved Blueprint documents win over it) · owner guide `docs/owner-guide.md` · release notes `CHANGELOG.md`
 
 ## Waiting on the owner
 
@@ -32,6 +32,8 @@ Other documents: decisions, assumptions and questions in `docs/blueprint.md` · 
 - Optional: delete the merged local branches `task/t-16-deploy`, `task/t-19-backup`, `task/t-7-today` `task/t-20-upgrade-test` `task/t-6-interview`, `task/t-8-own-tasks`, `task/t-9-help-when-stuck` and `fix/t-20-upgrade-interview` when you like (`git branch -d <name>`).
 
 ## Recent
+
+- 2026-12-18 — Release 1.0.0, approved by the owner, merged into `main` from `release/1.0.0` and pushed: the version, `CHANGELOG.md`, the user guide, the owner guide, the technical documentation and a corrected README. No app code changed. The gate report is at the end of `docs/blueprint.md`, and the numbering rule is D-37. `npm run check`, `npm run e2e` (112, 2 skipped) and `npm run e2e:upgrade` (4, from live `c51db75`) pass. The tag `v1.0.0` is set after the live app is checked, and its message holds the result
 
 - 2026-12-18 — T-17 done (owner-reported): opening the app to having picked something takes under 2 minutes (FR-4.e); the app was opened on 5 or 6 of days 1 to 7 (G-1 first-week measure met); Settings still shows the storage as kept safe after 15 days (A-4 confirmed); Q-4 answered: the greeting is enough, no outside reminder. All 24 tasks are done
 
