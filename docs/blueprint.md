@@ -696,13 +696,14 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
   - independent check: not required (Lite)
 
 ### T-17 — Install on the phone and first-week trial
-- Status: todo
+- Status: in progress
 - Why: NFR-1, NFR-4, G-1, G-3, A-4, Q-4
 - Depends on: T-15, T-18
 - Do: Owner: use the installed app, which each deploy keeps up to date, for a week once T-15 is done, and report. Record the offline check of the whole app, the persistent-storage status after the week, the time from tap to today, the time to choose on the first day, and the G-1 first-week measure, read from the opened days of days 1 to 7 in a backup file (D-23).
 - Done when: NFR-1.b holds on the device for the whole app; NFR-4.a and FR-4.e are measured; A-4 is confirmed or corrected after a week of use; the G-1 first-week measure, counted over days 1 to 7, is recorded; Q-4 is answered
 - Verify: the owner's report, recorded as evidence
 - Size: S · Model: standard
+- Progress (2026-12-18, owner-reported as "All passed" for that day's checks; no figures given): NFR-1.b on the device for the whole app (airplane mode); NFR-4.a, Today in under 2 seconds; A-4, storage still shown as kept safe (the week-later check is open); a backup exported and restored on the phone and in a desktop browser; the G-1 first-week check passed, the opened dates and count not yet given. Open: FR-4.e (timed the next morning), A-4 and Q-4 (2026-12-25), the G-1 count.
 - Changed 2026-12-03: the install, NFR-1.a on the device and the first checks of A-3 and A-4 moved to T-18 (D-20); this task keeps the first-week trial.
 - Changed 2026-12-03: the G-1 measure covers days 1 to 7, counted from the first open recorded by T-7, not the trial week, and is read from the stored opened days (D-23). Previously: "the days opened" during the trial week.
 - Evidence: —

@@ -9,9 +9,9 @@
 - **Lifecycle phase:** 6 Build and verify (phases 1 to 4 done in one Lite plan; phase 5 setup is optional)
 - **Stage:** build
 - **Phase:** n/a (Lite)
-- **Current task:** T-17 — Install on the phone and first-week trial (todo, owner task) · 19 of 20 tasks done
+- **Current task:** T-17 — Install on the phone and first-week trial (in progress, owner task, waiting for the owner's report) · 19 of 20 tasks done
 - **Last release:** none yet
-- **Next action:** Owner: when you like, approve merging `task/t-15-checks` and pushing it (T-15 and the Settings line). Then on the phone: export a backup, choose that file under Restore in Settings, and check the message and your data. Then run /blueprint build to report T-17 (the first-week trial). A task that adds a schema version adds its sample rows to `src/test/sampleRows.ts` and runs `npm run e2e:upgrade` before the push
+- **Next action:** Owner: time one morning from opening the app to having picked something (FR-4.e) and give the opened dates from 2026-12-03 to 12-09 (G-1 count); on 2026-12-25 check the storage message again (A-4) and decide on an outside reminder (Q-4). Report with `/blueprint build`. The other T-17 checks passed on 2026-12-18 (owner-reported). A task that adds a schema version adds its sample rows to `src/test/sampleRows.ts` and runs `npm run e2e:upgrade` before the push
 
 ## Blueprint
 
@@ -32,6 +32,8 @@ Other documents: decisions, assumptions and questions in `docs/blueprint.md` · 
 - Optional: delete the merged local branches `task/t-16-deploy`, `task/t-19-backup`, `task/t-7-today` `task/t-20-upgrade-test` `task/t-6-interview`, `task/t-8-own-tasks`, `task/t-9-help-when-stuck` and `fix/t-20-upgrade-interview` when you like (`git branch -d <name>`).
 
 ## Recent
+
+- 2026-12-18 — T-15 and the Settings line merged into `main` through pull request 1 and deployed (run passed, the live `version.json` names `bf08aee`)
 
 - 2026-12-18 — Change (small tweak), on the same branch: Settings no longer opens with the placeholder "Settings will appear here."; the line is gone and the other places keep theirs. `npm run check` (359 tests) and `npm run e2e` (73, 1 skipped) pass. No requirement or schema change
 
