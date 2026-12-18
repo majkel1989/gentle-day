@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from 'react'
 import { formatDay } from '../content/formatDay.ts'
+import { NightSky } from '../sky/NightSky.tsx'
 import { deleteReflection, saveReflection } from '../data/journey.ts'
 import {
   loadJourney,
@@ -107,10 +108,15 @@ export function JourneyPage() {
     return <p className="today-message">{TEXT.notRead}</p>
   }
   if (journey === undefined) return null
-  const { days, saved, summary } = journey
+  const { days, saved, summary, stars } = journey
 
   return (
     <div className="today">
+      <section className="today-section" aria-labelledby="sky-heading">
+        <h3 id="sky-heading">Your sky</h3>
+        <NightSky stars={stars} />
+      </section>
+
       <section className="today-section" aria-labelledby="history-heading">
         <h3 id="history-heading">Looking back</h3>
         {days.length === 0 ? (

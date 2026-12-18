@@ -9,9 +9,9 @@
 - **Lifecycle phase:** 6 Build and verify (phases 1 to 4 done in one Lite plan; phase 5 setup is optional)
 - **Stage:** build
 - **Phase:** n/a (Lite)
-- **Current task:** T-12 — Growth picture (todo) · 15 of 20 tasks done
+- **Current task:** T-13 — Gentle greeting (todo) · 16 of 20 tasks done
 - **Last release:** none yet
-- **Next action:** Owner: try the Ideas place on the phone once it has deployed. Say when to merge `task/t-11-journey` into `main` and push it (a push deploys). Then build T-12 (growth picture) in a fresh session: /blueprint build. A task that adds a schema version adds its sample rows to `src/test/sampleRows.ts` and runs `npm run e2e:upgrade` before the push
+- **Next action:** Owner: once it has deployed, look at the sky in Journey on the phone, and try the Ideas place and the evening question if not done yet. Then build T-13 (gentle greeting) in a fresh session: /blueprint build. A task that adds a schema version adds its sample rows to `src/test/sampleRows.ts` and runs `npm run e2e:upgrade` before the push
 
 ## Blueprint
 
@@ -33,7 +33,9 @@ Other documents: decisions, assumptions and questions in `docs/blueprint.md` · 
 
 ## Recent
 
-- 2026-12-18 — T-11 done, committed on branch `task/t-11-journey`, not merged or pushed: an optional evening question on Today from 16:00, and the Journey place with a history of tried things and reflections (edit, delete), saved ideas and a closed "Your journey so far" for G-2 (D-32). G-1 is still read from a backup file. `npm run check` (269 tests) and `npm run e2e` (34) pass. No schema change and no new dependencies
+- 2026-12-18 — T-12 done, built on branch `task/t-12-sky`, merged into `main`: the night sky at the top of Journey, one star for each idea tried on a day, a constellation per area, a text description and a soft twinkle that "reduce motion" turns off (D-33). `npm run check` (282 tests) and `npm run e2e` (36) pass. No schema change and no new dependencies
+
+- 2026-12-18 — T-11 done, merged into `main`, pushed and deployed (run passed, the live `version.json` names `b1be38e`): an optional evening question on Today from 16:00, and the Journey place with a history of tried things and reflections (edit, delete), saved ideas and a closed "Your journey so far" for G-2 (D-32). G-1 is still read from a backup file. `npm run check` (269 tests) and `npm run e2e` (34) pass. No schema change and no new dependencies
 
 - 2026-12-18 — T-10 done, built on branch `task/t-10-library`, merged into `main`: the Ideas place with filters, save, hide, own ideas with drafts, and editing any idea (D-31). `npm run check` (257 tests) and `npm run e2e` (32) pass. No schema change and no new dependencies
 

@@ -285,6 +285,10 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
   - Journey lists only days with something tried or written, 14 at a time, and then the names of the ideas saved for later. A deleted own thing shows as "Something of your own", because its row is gone.
   - "Your journey so far" is closed until asked for and covers G-2 only: the different ideas and areas of days 1 to 28, and what was tried in two or more weeks of days 1 to 42, with no target beside them. It shows nothing about opened days (D-23), so G-1 is read from a backup file.
   Why: the calmest reading of FR-9 and A-6 with no schema change. Alternatives: showing the days opened in the first week (a daily count, and against D-23), a reflection for past days (not asked for). State: accepted 2026-12-18 (T-11), open to change at the weekly review.
+- **D-33** How the night sky behaves where FR-7 leaves room (Recommended, T-12, 2026-12-18). How:
+  - A star is one idea tried on one day, so trying the same idea on another day adds a star. Own tasks and routines have no area and add none.
+  - A star's place depends only on its area and its number within that area, so stars never move. Editing a tried idea's area moves its star to that constellation.
+  - The sky is at the top of Journey and is night in both appearances. A few stars twinkle softly, and none when "reduce motion" is on.
 - **A-1** Documents, code, commits and on-screen text are in English. Validate at this checkpoint. State: confirmed 2026-11-19
 - **A-2** Claude writes the starting library of at least 150 ideas during the build, and its quality is good enough. Validate in the library task: the owner reads 20 random ideas and keeps, edits or drops each. If more than 5 are dropped, the library gets another pass. State: confirmed 2026-11-20 (T-4): the owner reviewed 20 random ideas and reported 5 or fewer dropped. The owner can still edit or hide any idea in the app once T-10 ships
 - **A-3** The owner's phone runs a current Chrome on Android and installs the app to the home screen. Validate in the install task on the device. Changed 2026-12-03: validated in T-18, right after the deploy (D-20). State: confirmed 2026-12-03 in T-18 (owner-reported: Chrome on Android, installed to the home screen from Chrome's menu, opens standalone)
@@ -602,14 +606,22 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
   - independent check: not required (Lite)
 
 ### T-12 — Growth picture
-- Status: todo
+- Status: done
 - Why: FR-7, D-11
 - Depends on: T-11
 - Do: an SVG night sky drawn deterministically from tried ideas, one star style and constellation per area, placed so it grows calmly; a text description; reduced motion (only a gentle twinkle when motion is allowed).
-- Done when: FR-7.a, FR-7.b, FR-7.c and FR-7.d hold in tests (same input gives the same picture; no removal path exists)
+- Done when: [x] FR-7.a, [x] FR-7.b, [x] FR-7.c and [x] FR-7.d hold in tests (same input gives the same picture; no removal path exists)
 - Verify: `npm test -- sky`; look at it with 0, 10 and 300 tried items
 - Size: M · Model: standard
-- Evidence: —
+- Evidence (2026-12-18):
+  - FR-7.a verified: `src/sky/sky.test.tsx` (one star per try, nine shapes and colours, areas apart)
+  - FR-7.b verified: the same file (300 added stars move none; a skip, a long gap and deleting a tried own idea change nothing; a source scan finds no code that changes the idea log)
+  - FR-7.c verified: the same rows written in another order draw the same markup. A real restore on a second device waits for T-14
+  - FR-7.d verified: description tests for 0, 1 and 12 stars; e2e `journey.spec.ts` sees the twinkle only without "reduce motion"
+  - `npm run check` (282 tests) and `npm run e2e` (36) pass; `npm test -- sky` is part of the first
+  - looked at by hand: screenshots of the built app at Pixel 7 size with 0, 10 and 300 tries
+  - unverified on the phone
+  - independent check: not required (Lite)
 
 ### T-13 — Gentle greeting
 - Status: todo

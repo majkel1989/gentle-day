@@ -14,8 +14,7 @@ export const PLACES = [
   {
     id: 'journey',
     label: 'Journey',
-    intro:
-      'A calm look back at what you tried. Your night sky will join it later.',
+    intro: 'Your night sky, and a calm look back at what you tried.',
   },
   {
     id: 'settings',

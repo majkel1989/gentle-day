@@ -15,7 +15,7 @@ import { LIBRARY, type AreaId } from '../library/index.ts'
 export interface HistoryDay {
   day: DayKey
   /** The things tried that day. */
-  tried: { key: string; title: string }[]
+  tried: { key: string; title: string; ideaId?: string }[]
   reflection: Reflection | undefined
 }
 
@@ -37,6 +37,8 @@ export interface Journey {
   saved: string[]
   /** Nothing until there is something to sum up. */
   summary: JourneySummary | undefined
+  /** One entry for each idea tried on a day, by its area: the stars of the sky (FR-7). */
+  stars: (AreaId | undefined)[]
 }
 
 interface Try {
@@ -100,7 +102,11 @@ export async function loadJourney(): Promise<Journey> {
     const { tried } = historyOf(day)
     const key = keyOf(ref)
     if (!tried.some((item) => item.key === key)) {
-      tried.push({ key, title: titleOf(ref) })
+      tried.push({
+        key,
+        title: titleOf(ref),
+        ...(ref.kind === 'idea' && { ideaId: ref.ideaId }),
+      })
     }
   }
   for (const reflection of reflections) {
@@ -116,7 +122,15 @@ export async function loadJourney(): Promise<Journey> {
     return shown && title !== undefined ? [title] : []
   })
 
+  // Own things have no area, so only ideas become stars.
+  const stars = [...byDay.values()].flatMap(({ tried }) =>
+    tried.flatMap(({ ideaId }) =>
+      ideaId === undefined ? [] : [ideas.get(ideaId)?.area],
+    ),
+  )
+
   return {
+    stars,
     days: [...byDay.values()].sort((a, b) => b.day.localeCompare(a.day)),
     saved,
     summary: summarise(

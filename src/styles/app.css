@@ -510,3 +510,126 @@ p {
     overflow: hidden;
   }
 }
+
+/*
+ * The night sky (FR-7). It is night in both appearances, so its colours do not follow the theme,
+ * and none of them is a red or warning colour (NFR-6.b).
+ */
+.sky {
+  margin: 0;
+}
+
+.sky > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #13162a;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.sky figcaption {
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.sky-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+
+.sky-legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.sky-legend svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  padding: 0.2rem;
+  background: #13162a;
+  border-radius: 50%;
+}
+
+.star-body {
+  fill: #ffdfa8;
+  stroke: #ffdfa8;
+}
+
+.star-mind {
+  fill: #c9b6f5;
+  stroke: #c9b6f5;
+}
+
+.star-creativity {
+  fill: #f3bade;
+  stroke: #f3bade;
+}
+
+.star-learning {
+  fill: #a8bbef;
+  stroke: #a8bbef;
+}
+
+.star-skills {
+  fill: #9fe0d8;
+  stroke: #9fe0d8;
+}
+
+.star-nature {
+  fill: #b8e2a6;
+  stroke: #b8e2a6;
+}
+
+.star-home {
+  fill: #f1e8b4;
+  stroke: #f1e8b4;
+}
+
+.star-social {
+  fill: #f6cbb4;
+  stroke: #f6cbb4;
+}
+
+.star-career {
+  fill: #f4f2fb;
+  stroke: #f4f2fb;
+}
+
+.star-other {
+  fill: #b6b3c6;
+  stroke: #b6b3c6;
+}
+
+.star,
+.sky-legend path {
+  stroke: none;
+}
+
+.star-line {
+  stroke-width: 0.5;
+  opacity: 0.3;
+}
+
+/* A gentle twinkle for a few stars, only when movement is welcome (NFR-3.c). */
+@media (prefers-reduced-motion: no-preference) {
+  .star:nth-of-type(5n + 1) {
+    animation: gd-twinkle 6s ease-in-out infinite;
+  }
+
+  .star:nth-of-type(10n + 6) {
+    animation-delay: -3s;
+  }
+}
+
+@keyframes gd-twinkle {
+  50% {
+    opacity: 0.65;
+  }
+}
