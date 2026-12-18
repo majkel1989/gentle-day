@@ -31,7 +31,16 @@ export const INTERVIEW_PLACE = {
     'All optional. Your answers help the ideas fit you, and you can change them any time in Settings.',
 } as const
 
-export type Place = (typeof PLACES)[number] | typeof INTERVIEW_PLACE
+/** Own tasks and routines (FR-5): reached from Today, not from the bar. */
+export const TASKS_PLACE = {
+  id: 'tasks',
+  label: 'Your own things',
+  intro:
+    'One-off tasks and small routines. On their day, Today offers them to you.',
+} as const
+
+export type Place =
+  (typeof PLACES)[number] | typeof INTERVIEW_PLACE | typeof TASKS_PLACE
 
 const [DEFAULT_PLACE] = PLACES
 
@@ -42,8 +51,9 @@ export function hrefFor(place: Place): string {
 /** The place named in the address, such as `#/ideas`; Today for anything else. */
 export function placeFromHash(hash: string): Place {
   return (
-    [...PLACES, INTERVIEW_PLACE].find((place) => hrefFor(place) === hash) ??
-    DEFAULT_PLACE
+    [...PLACES, INTERVIEW_PLACE, TASKS_PLACE].find(
+      (place) => hrefFor(place) === hash,
+    ) ?? DEFAULT_PLACE
   )
 }
 

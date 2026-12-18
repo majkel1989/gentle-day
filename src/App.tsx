@@ -9,6 +9,7 @@ import {
   placeFromHash,
   useCurrentPlace,
 } from './shell/places.ts'
+import { TasksPage } from './tasks/TasksPage.tsx'
 import { BackupSection } from './shell/BackupSection.tsx'
 import { StorageNote } from './shell/StorageNote.tsx'
 import { TodayPage } from './today/TodayPage.tsx'
@@ -102,6 +103,7 @@ function App({ updated }: AppProps) {
         <p className="place-intro">{place.intro}</p>
         {place.id === 'today' && <TodayPage day={day} />}
         {place.id === 'interview' && <InterviewPage />}
+        {place.id === 'tasks' && <TasksPage day={day} />}
         {place.id === 'settings' && (
           <>
             <InterviewSection />

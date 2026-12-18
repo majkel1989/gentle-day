@@ -258,6 +258,13 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
   - Closed halfway, the next open at Today carries on from the next question, until it is finished or skipped (FR-1.b). Settings has "Change your answers", which resumes a half-finished interview or opens a finished one at the start with the answers chosen (FR-1.c). Skipping from there keeps a finished interview finished.
   - How the offer ended is the settings key `interviewOffer` (`finished` or `skipped`). Answers stay in the `interviewAnswers` table. No schema change.
   Why: the calmest reading of FR-1 that needs no schema change and keeps every other place reachable. Alternatives: offering it once only and resuming from Settings (gentler, but a half-finished interview is easily forgotten), a dialog over Today (harder to make accessible on a phone), avoiding long or high-energy ideas too (more engine work, and the energy and time answers already lean away from them). State: accepted 2026-12-16 (T-6).
+- **D-29** How own tasks and routines behave where FR-5 leaves room (Recommended, T-8, 2026-12-18). How:
+  - Things due today are offered under "Your own things" on Today with "Add to today". Once picked they count toward the three, like ideas (FR-4: picked "from suggestions or their own").
+  - They are added and changed on their own page, `#/tasks`, linked from Today and not in the places bar.
+  - A one-off task left undone does not appear on later days. It stays on that page with its date and no mark, so it can be given a new day. A done one-off is no longer listed, and its row is kept for the history.
+  - The first step is optional. Without one, a pick is not offered shrinking; T-9 asks for one when the owner is stuck. For an own thing, "Park it for later" and "Let it go" both take it off today and keep it.
+  - Deleting takes a second tap and also lets go an open pick of it, so no unseen place counts toward the three.
+  Why: the calmest reading of FR-4 and FR-5 with no schema change and no pile. Alternatives: due things placed on the list by themselves (more than three could be due, and they would push out what the owner chose), managing them inside Settings (further from where they are used). State: accepted 2026-12-18 (T-8), open to change at the weekly review.
 - **A-1** Documents, code, commits and on-screen text are in English. Validate at this checkpoint. State: confirmed 2026-11-19
 - **A-2** Claude writes the starting library of at least 150 ideas during the build, and its quality is good enough. Validate in the library task: the owner reads 20 random ideas and keeps, edits or drops each. If more than 5 are dropped, the library gets another pass. State: confirmed 2026-11-20 (T-4): the owner reviewed 20 random ideas and reported 5 or fewer dropped. The owner can still edit or hide any idea in the app once T-10 ships
 - **A-3** The owner's phone runs a current Chrome on Android and installs the app to the home screen. Validate in the install task on the device. Changed 2026-12-03: validated in T-18, right after the deploy (D-20). State: confirmed 2026-12-03 in T-18 (owner-reported: Chrome on Android, installed to the home screen from Chrome's menu, opens standalone)
@@ -506,14 +513,21 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
   - independent check: not required (Lite)
 
 ### T-8 — Own tasks and routines
-- Status: todo
+- Status: done
 - Why: FR-5
 - Depends on: T-7
 - Do: add, edit, pause and delete one-off tasks and weekday routines; show them on the matching today page without piling up missed days.
-- Done when: FR-5.a, FR-5.b and FR-5.c hold in tests
+- Done when: [x] FR-5.a, [x] FR-5.b and [x] FR-5.c hold in tests
 - Verify: `npm test -- tasks`
 - Size: S · Model: standard
-- Evidence: —
+- Evidence (2026-12-18):
+  - FR-5.a verified by `src/tasks/` tests: a one-off task added for today or a later day is offered on Today on that day only; a past day is refused with a kind note
+  - FR-5.b verified: a routine is offered once on each of its weekdays, a pick left open a week earlier does not show, and a routine with no weekdays is refused
+  - FR-5.c verified: edit, pause and resume, and delete (second tap) work; delete also takes the thing off a day where it is open
+  - checks run: `npm test -- tasks` (3 files, 23 tests passed), `npm run check` (Prettier, ESLint, `tsc -b`, Vitest: 25 files, 221 tests passed) and `npm run e2e` (30 passed). `npm run e2e:upgrade` not run here (no schema change; CI runs it before a deploy). No new dependencies
+  - looked at by hand: the dev build at phone size (375×812, dark theme): a thing added on the new page is offered on Today under "Your own things"
+  - test-first: the new tests failed on the missing modules and section before any implementation, and the once-done routine case failed before its fix
+  - independent check: not required (Lite)
 
 ### T-9 — Help when stuck
 - Status: todo

@@ -12,11 +12,12 @@ import {
   addPickIfRoom,
   carryPick,
   listPicks,
+  listTasks,
   markPickDone,
   parkPick,
   updatePick,
 } from '../data/today.ts'
-import type { DayKey, DayPick } from '../data/types.ts'
+import type { DayKey, DayPick, Task } from '../data/types.ts'
 import { addDays } from '../engine/days.ts'
 import {
   ideasToSuggest,
@@ -28,6 +29,7 @@ import { pickSuggestions } from '../engine/suggestions.ts'
 import { pickSurprise, rememberSurprise } from '../engine/surprise.ts'
 import { preferencesFromAnswers } from '../interview/questions.ts'
 import { LIBRARY } from '../library/index.ts'
+import { tasksDueOn } from '../tasks/due.ts'
 
 /** After this many requests for other ideas in a day, Today says a rest day is fine too (FR-4.b). */
 export const REFRESHES_BEFORE_REST_NOTE = 5
@@ -41,10 +43,12 @@ export interface TodaySurprise {
   saved: boolean
 }
 
-/** A pick shown on Today, with its idea. */
+/** A pick shown on Today, with the words of its idea or own thing. */
 export interface TodayItem {
   pick: DayPick
-  idea: Idea
+  title: string
+  /** An own thing may have none; then it cannot be shrunk (FR-4.c). */
+  tinyStep: string | undefined
 }
 
 export interface TodayView {
@@ -53,6 +57,8 @@ export interface TodayView {
   /** Today's open and done picks, in the order they were added. */
   items: TodayItem[]
   suggestions: Idea[]
+  /** Today's own tasks and routines that are not picked yet (FR-5). */
+  ownDue: Task[]
   refreshes: number
 }
 
@@ -79,19 +85,24 @@ function surpriseState(
   return skippedIds.has(idea.id) ? 'set-aside' : 'offered'
 }
 
+function pickedTaskId(pick: DayPick): number | undefined {
+  return pick.ref.kind === 'task' ? pick.ref.taskId : undefined
+}
+
 /**
  * Everything Today shows for a day. The first time a day's surprise is chosen it is stored, so the day
  * keeps it (FR-3.a, D-17). Open picks of earlier days stay where they were and never pile up on today
- * (FR-4). Own tasks come to Today with T-8.
+ * (FR-4). Own things due that day are offered, and count toward the three once picked (FR-5, D-29).
  */
 export async function loadToday(day: DayKey): Promise<TodayView> {
-  const [edits, ownIdeas, states, log, picks, shown, refreshes, energy] =
+  const [edits, ownIdeas, states, log, picks, tasks, shown, refreshes, energy] =
     await Promise.all([
       listIdeaEdits(),
       listOwnIdeas(),
       listIdeaStates(),
       listIdeaLog(),
       listPicks(day),
+      listTasks(),
       getSetting('surprisesShown'),
       getSetting('suggestionRefreshes'),
       getSetting('energyToday'),
@@ -119,12 +130,22 @@ export async function loadToday(day: DayKey): Promise<TodayView> {
   }
 
   const ideaById = new Map(ideas.map((idea) => [idea.id, idea]))
-  const items = picks.flatMap((pick) => {
-    const idea = ideaById.get(pickedIdeaId(pick) ?? '')
-    return idea !== undefined && SHOWN_ON_TODAY.has(pick.status)
-      ? [{ pick, idea }]
-      : []
+  const taskById = new Map(tasks.map((task) => [task.id, task]))
+  const items = picks.flatMap((pick): TodayItem[] => {
+    if (!SHOWN_ON_TODAY.has(pick.status)) return []
+    const source =
+      pick.ref.kind === 'idea'
+        ? ideaById.get(pick.ref.ideaId)
+        : taskById.get(pick.ref.taskId)
+    return source === undefined
+      ? []
+      : [{ pick, title: source.title, tinyStep: source.tinyStep }]
   })
+  // Anything already picked today, whatever became of it, is not offered again that day.
+  const pickedTaskIds = new Set(picks.map(pickedTaskId))
+  const ownDue = tasksDueOn(tasks, day).filter(
+    (task) => !pickedTaskIds.has(task.id),
+  )
   const pickedIds = picks.flatMap((pick) => pickedIdeaId(pick) ?? [])
   const refresh = refreshes?.day === day ? refreshes.count : 0
   const suggestions = pickSuggestions({
@@ -148,6 +169,7 @@ export async function loadToday(day: DayKey): Promise<TodayView> {
     },
     items,
     suggestions,
+    ownDue,
     refreshes: refresh,
   }
 }
@@ -158,6 +180,15 @@ export async function addIdeaToDay(
   ideaId: string,
 ): Promise<boolean> {
   const pick = await addPickIfRoom({ day, ref: { kind: 'idea', ideaId } })
+  return pick !== undefined
+}
+
+/** Picks an own thing for a day, under the same limit of three (FR-4.a). */
+export async function addTaskToDay(
+  day: DayKey,
+  taskId: number,
+): Promise<boolean> {
+  const pick = await addPickIfRoom({ day, ref: { kind: 'task', taskId } })
   return pick !== undefined
 }
 

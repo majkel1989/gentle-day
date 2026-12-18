@@ -2,16 +2,16 @@
 
 - **Project:** Gentle day planner ("Gentle Day") — a calm, private, installable day planner that suggests small things to try, for one person
 - **Track:** Lite · Blueprint method 1
-- **Updated:** 2026-12-16
+- **Updated:** 2026-12-18
 
 ## Now
 
 - **Lifecycle phase:** 6 Build and verify (phases 1 to 4 done in one Lite plan; phase 5 setup is optional)
 - **Stage:** build
 - **Phase:** n/a (Lite)
-- **Current task:** T-8 — Own tasks and routines (todo) · 11 of 20 tasks done
+- **Current task:** T-9 — Help when stuck (todo) · 12 of 20 tasks done
 - **Last release:** none yet
-- **Next action:** Owner: approve the T-6 commit, then push it when you are ready (it deploys; the upgrade test runs first). Then build T-8 (own tasks and routines) in a fresh session: /blueprint build. A task that adds a schema version adds its sample rows to `src/test/sampleRows.ts` and runs `npm run e2e:upgrade` before the push
+- **Next action:** Owner: approve the T-8 commit, then push it when you are ready (it deploys; the upgrade test runs first). Then build T-9 (help when stuck) in a fresh session: /blueprint build. A task that adds a schema version adds its sample rows to `src/test/sampleRows.ts` and runs `npm run e2e:upgrade` before the push
 
 ## Blueprint
 
@@ -29,9 +29,13 @@ Other documents: decisions, assumptions and questions in `docs/blueprint.md` · 
 
 - Every push to `main` now deploys, so each push still needs your go-ahead. Export a backup on the phone from time to time and copy it off the phone, until T-14 adds the hint. Day 1 of the goal measures was 2026-12-03 (D-23). Export a backup on day 8, 2026-12-10, so the G-1 count over days 1 to 7 can be read. The goal checks fall on 2026-12-10 (1 week), 2026-12-17 (2 weeks, with G-1's calm rating), 2026-12-31 (4 weeks, G-2) and 2027-01-14 (6 weeks, G-2). After T-17: Q-4, whether an outside reminder is needed.
 - From T-18 on, the weekly review (D-26): keep a short note on the phone of anything that feels off, and once a week turn it into change requests with `/brief change <request>`, one per run. Data at risk or an app that will not open goes to `/brief change` at once. From day 1 on, also rate how calm the week felt, from 1 to 5 (G-1). Day 1 was 2026-12-03, so the reviews fall on days 8, 15, 22, 29 and so on: 2026-12-10, 12-17, 12-24, 12-31 and every 7 days after, together with the goal checks. Each review leaves one line under Recent.
-- Optional: delete the merged local branches `task/t-16-deploy`, `task/t-19-backup`, `task/t-7-today` and `task/t-20-upgrade-test` when you like (`git branch -d <name>`).
+- Optional: delete the merged local branches `task/t-16-deploy`, `task/t-19-backup`, `task/t-7-today` `task/t-20-upgrade-test` and `task/t-6-interview` when you like (`git branch -d <name>`).
 
 ## Recent
+
+- 2026-12-18 — T-8 built on branch `task/t-8-own-tasks`, not committed: own one-off tasks and weekday routines on a new page reached from Today, with edit, pause and delete. Things due today are offered on Today and count toward the three once picked (D-29). `npm run check` (221 tests) and `npm run e2e` (30) pass. No schema change and no new dependencies
+
+- 2026-12-16 — T-6 done: merged into `main` (fast-forward) and pushed. The deploy run passed (build 1m41s, deploy 16 s): `npm run check` 198 tests, `npm run e2e` 28, and the upgrade step tested the live T-20 build against T-6 (4 of 4, 17 s). The live `version.json` names the T-6 commit. The phone gets the questions once on its next open after the update
 
 - 2026-12-16 — T-6 built on branch `task/t-6-interview`, not committed: the optional interview of five questions (what you enjoy, usual energy, free time, areas to explore, anything to leave out), each skippable and saved at once. Until it is finished or skipped, an open at Today carries on with it, so the phone is offered it once after this update; one tap goes to Today. Settings has "Change your answers". Today now leans its suggestions on the answers and leaves out the areas marked, through the engine's `Preferences`. D-28 records the choices; A-8 confirmed (areas only). New settings key `interviewOffer`, no schema change. `npm run check` (198 tests), `npm run e2e` (28) and `npm run e2e:upgrade` (4, from the live T-20 build) pass. No new dependencies
 

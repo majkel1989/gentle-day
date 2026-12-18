@@ -16,6 +16,11 @@ function utcMs(day: DayKey): number {
   return Date.UTC(year, month - 1, date)
 }
 
+/** The weekday of a day as `Date.getDay()` gives it: 0 is Sunday. */
+export function weekdayOf(day: DayKey): number {
+  return new Date(utcMs(day)).getUTCDay()
+}
+
 /** Whole days from `from` to `to`; negative when `to` comes first. */
 export function daysBetween(from: DayKey, to: DayKey): number {
   return Math.round((utcMs(to) - utcMs(from)) / MS_PER_DAY)

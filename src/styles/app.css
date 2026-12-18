@@ -292,6 +292,52 @@ p {
   margin-top: var(--space-2);
 }
 
+/* Own tasks and routines (FR-5). */
+.task-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.task-form label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.task-form input:not([type='radio'], [type='checkbox']) {
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.task-form fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.task-form legend {
+  margin-bottom: var(--space-2);
+}
+
+.task-form .interview-choice {
+  flex-direction: row;
+  gap: var(--space-3);
+}
+
+.task-form .card-actions {
+  margin-top: 0;
+}
+
 /* Stays in the page while empty, so screen readers announce what appears in it. */
 .today-message:empty {
   margin: 0;

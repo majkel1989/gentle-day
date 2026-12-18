@@ -126,6 +126,34 @@ export async function updateTask(
   await db.tasks.update(id, changes)
 }
 
-export function removeTask(id: number): Promise<void> {
-  return db.tasks.delete(id)
+/** Writes the whole row, so a field taken out of it, such as the first step, goes too (FR-5.c). */
+export async function replaceTask(task: Task): Promise<void> {
+  await db.tasks.put(task)
+}
+
+/** Deletes an own thing and takes it off any day where it is still open, so no unseen place stays. */
+export async function removeTask(id: number): Promise<void> {
+  await db.transaction('rw', db.tasks, db.picks, async () => {
+    await db.tasks.delete(id)
+    await db.picks
+      .filter(
+        (pick) =>
+          pick.status === 'open' &&
+          pick.ref.kind === 'task' &&
+          pick.ref.taskId === id,
+      )
+      .modify({ status: 'let-go' })
+  })
+}
+
+/** For each own thing marked done, the latest day it was done. */
+export async function lastDoneDayByTask(): Promise<Map<number, DayKey>> {
+  const done = await db.picks.filter((pick) => pick.status === 'done').toArray()
+  const lastDone = new Map<number, DayKey>()
+  for (const { ref, day } of done) {
+    if (ref.kind !== 'task') continue
+    const known = lastDone.get(ref.taskId)
+    if (known === undefined || day > known) lastDone.set(ref.taskId, day)
+  }
+  return lastDone
 }

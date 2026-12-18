@@ -1,9 +1,12 @@
 import { useEffect, useId, useState } from 'react'
-import type { DayKey } from '../data/types.ts'
+import { formatDay } from '../content/formatDay.ts'
+import type { DayKey, Task } from '../data/types.ts'
 import type { Idea } from '../engine/ideas.ts'
 import { AREAS } from '../library/index.ts'
+import { hrefFor, TASKS_PLACE } from '../shell/places.ts'
 import {
   addIdeaToDay,
+  addTaskToDay,
   loadToday,
   pickActions,
   REFRESHES_BEFORE_REST_NOTE,
@@ -17,13 +20,6 @@ import {
 
 /** From this many moves to the next day on, a pick gets a gentle offer of something lighter (FR-4.d). */
 const OFFER_AFTER_CARRIES = 3
-
-// On-screen text is English (A-1), so the date is too, whatever the device language.
-const DATE_FORMAT = new Intl.DateTimeFormat('en-GB', {
-  weekday: 'long',
-  day: 'numeric',
-  month: 'long',
-})
 
 const AREA_LABEL = new Map<string, string>(
   AREAS.map((area) => [area.id, area.label]),
@@ -53,17 +49,12 @@ const PICK_MESSAGES: Record<PickAction, string> = {
   park: 'Parked for later.',
 }
 
-type Section = 'surprise' | 'picks' | 'ideas'
+type Section = 'surprise' | 'picks' | 'own' | 'ideas'
 
 interface Message {
   day: DayKey
   section: Section
   text: string
-}
-
-function formatDay(day: DayKey): string {
-  const [year = 0, month = 1, date = 1] = day.split('-').map(Number)
-  return DATE_FORMAT.format(new Date(year, month - 1, date))
 }
 
 function ideaDetails(idea: Idea): string {
@@ -89,7 +80,8 @@ interface PickCardProps {
 
 function PickCard({ item, busy, onAction }: PickCardProps) {
   const titleId = useId()
-  const { pick, idea } = item
+  const { pick, title, tinyStep } = item
+  const canShrink = !pick.shrunk && tinyStep !== undefined
   const offer = pick.carriedCount >= OFFER_AFTER_CARRIES
 
   function actionButton(action: PickAction, label: string) {
@@ -109,12 +101,14 @@ function PickCard({ item, busy, onAction }: PickCardProps) {
 
   return (
     <li className="card" aria-labelledby={titleId}>
-      <h4 id={titleId}>{pick.shrunk ? idea.tinyStep : idea.title}</h4>
-      <p className="card-detail">
-        {pick.shrunk
-          ? `A small start on: ${idea.title}`
-          : `First step: ${idea.tinyStep}`}
-      </p>
+      <h4 id={titleId}>{pick.shrunk ? (tinyStep ?? title) : title}</h4>
+      {tinyStep !== undefined && (
+        <p className="card-detail">
+          {pick.shrunk
+            ? `A small start on: ${title}`
+            : `First step: ${tinyStep}`}
+        </p>
+      )}
       {pick.status === 'done' ? (
         <p className="pick-done">Done</p>
       ) : (
@@ -123,7 +117,7 @@ function PickCard({ item, busy, onAction }: PickCardProps) {
             <div className="pick-offer">
               <p>{TEXT.offer}</p>
               <div className="card-actions">
-                {!pick.shrunk &&
+                {canShrink &&
                   actionButton('shrink', 'Shrink to the first step')}
                 {actionButton('park', 'Park it for later')}
                 {actionButton('letGo', 'Let it go')}
@@ -147,7 +141,7 @@ function PickCard({ item, busy, onAction }: PickCardProps) {
               <div className="card-actions">
                 {actionButton('carry', 'Carry to tomorrow')}
                 {!offer &&
-                  !pick.shrunk &&
+                  canShrink &&
                   actionButton('shrink', 'Shrink to the first step')}
                 {!offer && actionButton('letGo', 'Let it go')}
               </div>
@@ -187,10 +181,41 @@ function SuggestionCard({
   )
 }
 
+function OwnCard({
+  task,
+  busy,
+  onAdd,
+}: {
+  task: Task
+  busy: boolean
+  onAdd: () => void
+}) {
+  const titleId = useId()
+  return (
+    <li className="card" aria-labelledby={titleId}>
+      <h4 id={titleId}>{task.title}</h4>
+      {task.tinyStep !== undefined && (
+        <p className="card-detail">{`First step: ${task.tinyStep}`}</p>
+      )}
+      <div className="card-actions">
+        <button
+          type="button"
+          className="quiet-button"
+          aria-describedby={titleId}
+          disabled={busy}
+          onClick={onAdd}
+        >
+          Add to today
+        </button>
+      </div>
+    </li>
+  )
+}
+
 /**
  * Today: the day's surprise to try, save or skip (FR-3), a few suggestions with other ideas on request
  * (FR-4.b), and up to three picked things to do, carry, shrink or let go, with no pile from other days
- * (FR-4). Nothing here counts what was not done (NFR-6).
+ * (FR-4). Today's own tasks and routines can be picked too (FR-5). Nothing here counts what was not done (NFR-6).
  */
 export function TodayPage({ day }: { day: DayKey }) {
   const [view, setView] = useState<
@@ -329,6 +354,32 @@ export function TodayPage({ day }: { day: DayKey }) {
               </ul>
             )}
             {messageFor('picks')}
+          </section>
+
+          <section className="today-section" aria-labelledby="own-heading">
+            <h3 id="own-heading">Your own things</h3>
+            {data.ownDue.length > 0 && (
+              <ul className="card-list">
+                {data.ownDue.map((task) => (
+                  <OwnCard
+                    key={task.id}
+                    task={task}
+                    busy={busy}
+                    onAdd={() => {
+                      void run('own', async () =>
+                        (await addTaskToDay(day, task.id))
+                          ? 'Added to today.'
+                          : TEXT.full,
+                      )
+                    }}
+                  />
+                ))}
+              </ul>
+            )}
+            <a className="quiet-button link-button" href={hrefFor(TASKS_PLACE)}>
+              Add or change your own things
+            </a>
+            {messageFor('own')}
           </section>
 
           <section className="today-section" aria-labelledby="ideas-heading">
