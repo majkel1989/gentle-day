@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client'
 import App from './App.tsx'
 import { requestPersistentStorage } from './data/storage.ts'
 import { LanguageProvider } from './i18n/LanguageProvider.tsx'
+import { CrashScreen } from './shell/CrashScreen.tsx'
+import { ErrorBoundary } from './shell/ErrorBoundary.tsx'
 import { registerServiceWorker } from './shell/registerServiceWorker.ts'
 import { takeUpdateNotice } from './shell/updateNotice.ts'
 import './styles/tokens.css'
@@ -22,7 +24,16 @@ void requestPersistentStorage()
 createRoot(rootElement).render(
   <StrictMode>
     <LanguageProvider>
-      <App updated={updated} />
+      {/* Each page has its own inside App; this one is for the frame around them. */}
+      <ErrorBoundary
+        fallback={
+          <main className="place">
+            <CrashScreen />
+          </main>
+        }
+      >
+        <App updated={updated} />
+      </ErrorBoundary>
     </LanguageProvider>
   </StrictMode>,
 )

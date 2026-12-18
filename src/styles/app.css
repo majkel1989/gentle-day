@@ -203,6 +203,7 @@ legend {
 .interview-section,
 .storage-note,
 .backup-section,
+.crash-screen,
 .timer-card,
 .backup-hint {
   margin-top: var(--space-6);
@@ -212,6 +213,7 @@ legend {
 .interview-section h3,
 .storage-note h3,
 .backup-section h3,
+.crash-screen h3,
 .timer-card h3,
 .backup-hint h3 {
   margin: 0 0 var(--space-3);
@@ -227,7 +229,8 @@ legend {
 
 .interview-section p,
 .storage-note p,
-.backup-section p {
+.backup-section p,
+.crash-screen p {
   color: var(--color-text-muted);
 }
 

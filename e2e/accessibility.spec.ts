@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { openSeeded } from './seed.ts'
+import { addDamagedTask, openSeeded } from './seed.ts'
 
 /** The words the checks look for, so each screen opens the same way in both languages. */
 const ENGLISH = {
@@ -23,6 +23,7 @@ const ENGLISH = {
   restore: 'Restore this backup',
   firstQuestion: 'Question 1 of 5',
   edit: 'Edit',
+  crash: 'This page could not be shown just now',
   noBackup: 'No backup has been made yet.',
 }
 
@@ -46,6 +47,7 @@ const POLISH: typeof ENGLISH = {
   restore: 'Przywróć tę kopię',
   firstQuestion: 'Pytanie 1 z 5',
   edit: 'Edytuj',
+  crash: 'Nie da się teraz pokazać tej strony',
   noBackup: 'Nie ma jeszcze żadnej kopii zapasowej.',
 }
 
@@ -166,6 +168,19 @@ const screensIn = (words: typeof ENGLISH): readonly Screen[] => [
         .click()
     },
   },
+  {
+    // Last, because the damaged row stays for the rest of the test.
+    name: 'A page that could not be drawn',
+    open: async (page) => {
+      await addDamagedTask(page)
+      // Away first, so the page is drawn again with the new row.
+      await visit(page, 'settings', words.settings)
+      await visit(page, 'tasks', words.tasks)
+      await expect(
+        page.getByRole('heading', { name: words.crash }),
+      ).toBeVisible()
+    },
+  },
 ]
 
 /** Lets the screen finish fading in, so colours are read at full strength. */
@@ -233,7 +248,7 @@ for (const { lang, words, settings } of LANGUAGES) {
         testInfo.project.name !== 'desktop-chrome',
         'The keyboard is the computer (NFR-3.b).',
       )
-      // Seven screens in turn take longer than one.
+      // Eight screens in turn take longer than one.
       test.slow()
       await openSeeded(page, words.noBackup)
 

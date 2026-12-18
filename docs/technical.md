@@ -1,6 +1,6 @@
 # Gentle Day — technical documentation
 
-Status: approved 2026-12-18 · Updated: 2026-12-18 · Describes version: 1.0.0
+Status: approved 2026-12-18 · Updated: 2026-12-18 · Describes version: 1.1.0
 
 ## In short
 
@@ -31,7 +31,7 @@ Screens read and write through `data/` and never touch Dexie themselves. `engine
 | `i18n/` | Message catalogs (`catalogs/en.ts`, `catalogs/pl.ts`), plurals, language choice |
 | `ideas/`, `tasks/`, `interview/`, `journey/` | The other screens |
 | `stuck/`, `sky/`, `greeting/` | "I'm stuck" and the timer, the constellation, the greeting |
-| `shell/` | Routes, service worker, update note, backup screens |
+| `shell/` | Routes, service worker, update note, backup screens, crash screen |
 | `content/` | Banned words per language, date formats |
 | `styles/` | Colour, spacing and motion tokens, and the shared rules |
 | `test/` | Migration harness, sample rows, frozen backup sample |
@@ -45,6 +45,8 @@ Screens read and write through `data/` and never touch Dexie themselves. `engine
 3. `App` picks the screen from the address hash. Until the interview is finished or skipped, opening at Today goes there first.
 4. `useDayKey` records the day as opened. The app looks at the clock on start, on return to the front and once a minute, so the page moves to a new day after midnight.
 5. `loadToday` reads the rows, asks the engine, and stores the day's surprise the first time.
+
+If a page throws while drawing, the `ErrorBoundary` around it in `App` shows `CrashScreen` instead, and the menu keeps working. A second one in `main.tsx` covers the frame around the pages (D-38).
 
 Rules that are easy to break:
 
@@ -110,14 +112,14 @@ There are no accounts, secrets, analytics or requests to other hosts. `e2e/priva
 | `src/ideas/`, `src/library/` | FR-2 | D-31 |
 | `src/interview/` | FR-1 | D-28 |
 | `src/journey/`, `src/sky/`, `src/greeting/` | FR-7, FR-8, FR-9 | D-32, D-33, D-34 |
-| `src/data/`, `src/shell/` | FR-10, NFR-1, NFR-5 | D-4, D-14, D-16, D-35 |
+| `src/data/`, `src/shell/` | FR-10, NFR-1, NFR-5 | D-4, D-14, D-16, D-35, D-38 |
 | `src/i18n/` | FR-11 | D-36 |
 | `src/content/`, `src/styles/` | NFR-3, NFR-6 | — |
 | `e2e/upgrade/`, `.github/workflows/` | NFR-2, NFR-5 | D-24, D-25 |
 
 ## Known gaps and limits
 
-- There is no error boundary, so an error while drawing a screen leaves the page blank. The data is not affected.
+- The crash screen needs the language to be read and React to start. An error before that still leaves the page blank. The data is not affected.
 - Nothing announces security updates to dependencies or pinned actions. Dependabot is listed as Later in D-24.
 - On 2026-12-18 `npm audit --omit=dev` found 0 vulnerabilities, so the shipped app has none reported. The development tools have 4 moderate ones, all from the `glob` 11 that workbox-build uses. They cannot be triggered here, because it only lists `dist/` with our own fixed patterns, and they wait on a workbox-build release. Do not run `npm audit fix --force`: it would downgrade vite-plugin-pwa.
 - TypeScript stays on 6.0 until typescript-eslint supports 7 (A-5).

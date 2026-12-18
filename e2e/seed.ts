@@ -121,3 +121,37 @@ export async function openSeeded(
   await page.reload()
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 }
+
+/**
+ * Adds an own thing whose day is not a date, so the page that lists them cannot be drawn. A restored file
+ * can hold such a row, because only the shape of a backup is checked (D-35).
+ */
+export async function addDamagedTask(page: Page): Promise<void> {
+  await page.evaluate(async (name) => {
+    const database = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open(name)
+      request.onsuccess = () => {
+        resolve(request.result)
+      }
+      request.onerror = () => {
+        reject(request.error ?? new Error('could not open the database'))
+      }
+    })
+    const transaction = database.transaction('tasks', 'readwrite')
+    transaction.objectStore('tasks').put({
+      id: 99,
+      title: 'Damaged',
+      schedule: { kind: 'once', day: 'soon' },
+      paused: false,
+    })
+    await new Promise<void>((resolve, reject) => {
+      transaction.oncomplete = () => {
+        resolve()
+      }
+      transaction.onerror = () => {
+        reject(transaction.error ?? new Error('could not write the row'))
+      }
+    })
+    database.close()
+  }, DB_NAME)
+}

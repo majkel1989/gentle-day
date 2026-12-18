@@ -1,6 +1,6 @@
 # Gentle Day — user guide
 
-Status: approved 2026-12-18 · Updated: 2026-12-18 · For version: 1.0.0
+Status: approved 2026-12-18 · Updated: 2026-12-18 · For version: 1.1.0
 
 ## In short
 
@@ -94,6 +94,7 @@ When the last backup is 30 days old, Today shows a quiet reminder, at most once 
 | "This file is not a Gentle Day backup", "… could not be read as a backup" or "… is damaged" | The wrong file, or a broken one | Choose another backup file. Nothing was changed |
 | "This backup comes from a newer version of Gentle Day" | The app on this device is older | Open the app online, close it, open it again, then retry |
 | "Gentle Day was updated" | A new version took over | Nothing. Your data is still there |
+| "This page could not be shown just now" | The app met an error while showing that page | Press **Export a backup**, then **Reload**. If it stays, the other places still work; please report it |
 | A blank page | The app met an error it could not handle | Reload. Do not clear the site's data, because that deletes everything you saved |
 
 ## Good to know

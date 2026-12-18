@@ -388,6 +388,14 @@ export const en = {
     link: 'Export a backup in Settings',
   },
 
+  /** In place of a page that could not be drawn (NFR-5.d). */
+  crash: {
+    heading: 'This page could not be shown just now',
+    text: 'Your data is unchanged. You can export a backup to be on the safe side, then reload.',
+    saved: 'The backup is saved.',
+    reload: 'Reload',
+  },
+
   language: {
     heading: 'Language',
   },

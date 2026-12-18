@@ -17,6 +17,8 @@ import {
 import { TasksPage } from './tasks/TasksPage.tsx'
 import { BackupHint } from './shell/BackupHint.tsx'
 import { BackupSection } from './shell/BackupSection.tsx'
+import { CrashScreen } from './shell/CrashScreen.tsx'
+import { ErrorBoundary } from './shell/ErrorBoundary.tsx'
 import { StorageNote } from './shell/StorageNote.tsx'
 import { TodayPage } from './today/TodayPage.tsx'
 import { useDayKey } from './today/useDayKey.ts'
@@ -106,23 +108,26 @@ function App({ updated }: AppProps) {
         <h2 ref={headingRef} tabIndex={-1}>
           {text.label}
         </h2>
-        {place.id === 'today' && <Greeting day={day} />}
-        {'intro' in text && <p className="place-intro">{text.intro}</p>}
-        {place.id === 'today' && (
-          <TodayPage day={day} notice={<BackupHint />} />
-        )}
-        {place.id === 'ideas' && <IdeasPage />}
-        {place.id === 'journey' && <JourneyPage />}
-        {place.id === 'interview' && <InterviewPage />}
-        {place.id === 'tasks' && <TasksPage day={day} />}
-        {place.id === 'settings' && (
-          <>
-            <LanguageSection />
-            <InterviewSection />
-            <StorageNote />
-            <BackupSection />
-          </>
-        )}
+        {/* A page that breaks leaves the other places within reach. */}
+        <ErrorBoundary fallback={<CrashScreen />}>
+          {place.id === 'today' && <Greeting day={day} />}
+          {'intro' in text && <p className="place-intro">{text.intro}</p>}
+          {place.id === 'today' && (
+            <TodayPage day={day} notice={<BackupHint />} />
+          )}
+          {place.id === 'ideas' && <IdeasPage />}
+          {place.id === 'journey' && <JourneyPage />}
+          {place.id === 'interview' && <InterviewPage />}
+          {place.id === 'tasks' && <TasksPage day={day} />}
+          {place.id === 'settings' && (
+            <>
+              <LanguageSection />
+              <InterviewSection />
+              <StorageNote />
+              <BackupSection />
+            </>
+          )}
+        </ErrorBoundary>
       </main>
     </div>
   )

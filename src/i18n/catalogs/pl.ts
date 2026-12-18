@@ -398,6 +398,13 @@ export const pl: Messages = {
     link: 'Zapisz kopię w Ustawieniach',
   },
 
+  crash: {
+    heading: 'Nie da się teraz pokazać tej strony',
+    text: 'Z twoimi danymi nic się nie stało. Na wszelki wypadek możesz zapisać kopię zapasową, a potem wczytać stronę ponownie.',
+    saved: 'Kopia jest zapisana.',
+    reload: 'Wczytaj ponownie',
+  },
+
   language: {
     heading: 'Język',
   },

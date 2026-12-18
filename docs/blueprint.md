@@ -168,6 +168,7 @@ The measures for G-1 and G-2 are read from the app's local history, through the 
   - NFR-5.a The app asks the browser for persistent storage, and settings shows whether it was granted.
   - NFR-5.b Every database schema change has a migration with a test that upgrades data from the previous version without loss.
   - NFR-5.c Updating from the build that is live to a new build keeps every stored row. This is checked in a real browser before each deploy, from data saved by the live build on the same origin. Added 2026-12-03 (D-25): the NFR-5.b tests use a simulated database, and until T-14 a backup can be saved but not restored.
+  - NFR-5.d When a page cannot be drawn, the app says so calmly in its place and offers an export of all data and a reload, and the other places stay within reach. Added 2026-12-18 (D-38).
 
 ### NFR-6 — Calm language and no pressure
 - Statement: Wording and visuals never pressure, shame or count failures, and make no health or therapy claims.
@@ -327,6 +328,7 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
   - The home-screen name stays "Gentle Day" in both languages (D-12), because the installed app's manifest cannot follow the in-app choice.
   Why: the owner wants to read the app in their own language. Consequences: FR-11 is new; A-1 changes for on-screen text; NFR-3 and NFR-6 hold in both languages; no schema change and no new dependency; every later screen task writes its text in both languages. State: accepted 2026-12-18.
 - **D-37** Releases use semantic versions, starting at 1.0.0 (Recommended, chosen by the owner 2026-12-18). How: a major number when a backup or stored data from the version before can no longer be used as it is, a minor number for new behaviour, a patch number for fixes. The version is in `package.json`, the notes are in `CHANGELOG.md`, and each release commit gets a tag such as `v1.0.0`. Pushes to `main` still deploy between releases; a tag deploys nothing. Why 1.0.0: every planned task is done and the app has been in use on the phone since 2026-12-03. Alternative: 0.1.0, which says the app may still change in ways that break data, and NFR-5 rules that out. State: accepted 2026-12-18.
+- **D-38** How the app behaves when a page cannot be drawn (Recommended, T-26, 2026-12-18). How: each page has its own error boundary inside the frame, so the menu and the other places stay usable, and a second one covers the frame itself. Both show the same calm screen: "Export a backup" through the same export as Settings, and "Reload". It reads nothing until asked. Nothing is sent or stored about the error (NFR-2). Why: a blank installed app offers no way to save the data. Alternatives: one boundary around the whole app (simpler, but one broken page would block all the others on every reload), checking every field on restore (catches one cause only). State: accepted 2026-12-18 (T-26), open to change at the weekly review.
 - **A-1** Documents, code, commits and on-screen text are in English. Validate at this checkpoint. State: confirmed 2026-11-19. Changed 2026-12-18 (D-36): on-screen text is in Polish or English (FR-11); documents, code, commits and tests stay in English
 - **A-2** Claude writes the starting library of at least 150 ideas during the build, and its quality is good enough. Validate in the library task: the owner reads 20 random ideas and keeps, edits or drops each. If more than 5 are dropped, the library gets another pass. State: confirmed 2026-11-20 (T-4): the owner reviewed 20 random ideas and reported 5 or fewer dropped. The owner can still edit or hide any idea in the app once T-10 ships
 - **A-3** The owner's phone runs a current Chrome on Android and installs the app to the home screen. Validate in the install task on the device. Changed 2026-12-03: validated in T-18, right after the deploy (D-20). State: confirmed 2026-12-03 in T-18 (owner-reported: Chrome on Android, installed to the home screen from Chrome's menu, opens standalone)
@@ -834,6 +836,21 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
   - left: 4 moderate findings in one chain, vite-plugin-pwa 2.0.0 → workbox-build 7.4.1 → glob 11.1.0 → minimatch 10.2.6. Both packages at the top of the chain are at their newest release. Read in the code: workbox-build calls `globSync` on `dist/` with our own fixed patterns, with no abort signal, no `escape()` and no outside input, so the flaws cannot be triggered here. Forcing glob 15 under workbox-build was left out, because workbox-build does not support it
   - checks run after `npm ci`: `npm run check` (421 tests passed), `npm run e2e` (112 passed, 2 skipped), `npm run e2e:upgrade` from the live build (4 passed). The first end-to-end run had one failure, a crashed browser tab ("Target crashed") in the light Today check; that test then passed 10 of 10 and the full run passed
   - built app unchanged: verified. The main script equals the live one apart from the build time marker
+  - independent check: not required (Lite)
+
+### T-26 — A calm screen when a page crashes
+- Status: done (2026-12-18)
+- Why: NFR-5, NFR-6, D-38 (follow-up from the 1.0.0 gate report; owner's request 2026-12-18)
+- Do: an error boundary around each page and one around the frame, and one crash screen in both languages with a backup export and a reload. No schema change, no new dependency.
+- Done when: [x] NFR-5.d holds in component tests and in the built app; [x] the export holds every row, a damaged one too; [x] a failed export is said calmly and can be tried again; [x] the screen passes the accessibility checks in both languages, light and dark; [x] regression: all other end-to-end tests and the upgrade test pass
+- Verify: `npm run check`; `npm run e2e`; `npm run e2e:upgrade`
+- Size: S · Model: standard
+- Evidence:
+  - NFR-5.d verified: `src/shell/CrashScreen.test.tsx` (6 tests, written first) and `e2e/crash.spec.ts` on desktop Chrome and Pixel 7. The crash is a real one: an own thing whose stored day is not a date, which a restored file can hold
+  - accessibility verified: the crash screen joined the screens of `e2e/accessibility.spec.ts`, including keyboard reach and the large font size
+  - checks run: `npm run check` (427 tests passed), `npm run e2e` (122 passed, 2 skipped), `npm run e2e:upgrade` from the live build (4 passed)
+  - looked at in English light and Polish dark at phone size
+  - unverified: the boundary around the frame in `main.tsx` has no test of its own; it uses the same two components. The Polish wording was shown to the owner, who then approved the release (2026-12-18)
   - independent check: not required (Lite)
 
 ## Checks

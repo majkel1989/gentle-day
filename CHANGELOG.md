@@ -2,6 +2,12 @@
 
 What changed in Gentle Day, for the people who use it. Newest first.
 
+## 1.1.0 — 2026-12-18
+
+### Added
+
+- If a page cannot be shown, the app now says so calmly and offers a backup and a reload, instead of going blank. The other places stay within reach.
+
 ## 1.0.0 — 2026-12-18
 
 The first release.

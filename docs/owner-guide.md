@@ -34,7 +34,7 @@ To see which commit is live, open https://majkel1989.github.io/gentle-day/versio
 
 Revert the bad commit with `git revert <commit>` and push to `main`. The earlier code then goes through the same checks and reaches the phone as an update.
 
-One limit: once a release changes the database schema, older code cannot open the upgraded data. In that case fix forward with a new version. Version 1.0.0 uses schema version 1, the only one so far.
+One limit: once a release changes the database schema, older code cannot open the upgraded data. In that case fix forward with a new version. Versions 1.0.0 and 1.1.0 both use schema version 1, the only one so far.
 
 ## Versions
 
