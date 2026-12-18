@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { findBannedWords } from '../content/bannedWords.ts'
+import { en } from '../i18n/catalogs/en.ts'
 import { AREAS, LIBRARY } from './index.ts'
 
 const NINE_AREAS = [
@@ -33,7 +34,7 @@ describe('the built-in idea library', () => {
 
   it('FR-2.a gives every area a name to show', () => {
     for (const area of AREAS) {
-      expect(area.label.trim(), `label of ${area.id}`).not.toBe('')
+      expect(en.areas[area.id].trim(), `name of ${area.id}`).not.toBe('')
     }
   })
 

@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { useLanguage } from '../i18n/context.ts'
 import type { AreaId } from '../library/areas.ts'
 import { drawSky } from './sky.ts'
 
@@ -9,7 +10,8 @@ export function NightSky({
   stars: readonly (AreaId | undefined)[]
 }) {
   const captionId = useId()
-  const { width, height, constellations, description } = drawSky(stars)
+  const t = useLanguage().language.messages
+  const { width, height, constellations, description } = drawSky(stars, t)
 
   return (
     <figure className="sky">
@@ -46,7 +48,7 @@ export function NightSky({
         {description}
       </figcaption>
       {constellations.length > 0 && (
-        <ul className="sky-legend" aria-label="Constellations">
+        <ul className="sky-legend" aria-label={t.sky.legend}>
           {constellations.map((group) => (
             <li key={group.className}>
               <svg

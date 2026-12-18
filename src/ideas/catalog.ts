@@ -3,11 +3,7 @@ import type { Energy, IdeaFields } from '../data/types.ts'
 import { ideasToSuggest } from '../engine/ideas.ts'
 import type { AreaId, LibraryIdea } from '../library/index.ts'
 
-export const ENERGIES: readonly (readonly [Energy, string])[] = [
-  ['low', 'Low'],
-  ['medium', 'Medium'],
-  ['high', 'High'],
-]
+export const ENERGIES: readonly Energy[] = ['low', 'medium', 'high']
 
 /** One idea as the Ideas place lists it: built in or own, with what the owner did with it. */
 export interface IdeaEntry {

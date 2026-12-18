@@ -2,15 +2,15 @@ import { useEffect, useRef, useState } from 'react'
 import { getInterviewAnswers, saveInterviewAnswer } from '../data/interview.ts'
 import { getSetting, setSetting } from '../data/settings.ts'
 import type { SettingsValues } from '../data/types.ts'
-import { nextQuestionIndex, QUESTIONS, type Question } from './questions.ts'
+import { useLanguage } from '../i18n/context.ts'
+import {
+  nextQuestionIndex,
+  QUESTIONS,
+  questionsIn,
+  type Question,
+} from './questions.ts'
 
 const TODAY_HREF = '#/today'
-
-const TEXT = {
-  notRead:
-    'The questions could not be read just now. Your answers are unchanged, and Today works without them.',
-  notSaved: 'That could not be saved just now. Nothing changed.',
-} as const
 
 interface Loaded {
   answers: ReadonlyMap<string, readonly string[]>
@@ -43,6 +43,7 @@ function QuestionStep({
   const [selected, setSelected] = useState<readonly string[]>(initial)
   const fieldsetRef = useRef<HTMLFieldSetElement>(null)
   const isLast = position === QUESTIONS.length
+  const t = useLanguage().language.messages
 
   useEffect(() => {
     if (takeFocus) fieldsetRef.current?.focus()
@@ -72,7 +73,7 @@ function QuestionStep({
       }}
     >
       <p className="card-detail">
-        Question {position} of {QUESTIONS.length}
+        {t.interview.position(position, QUESTIONS.length)}
       </p>
       <fieldset ref={fieldsetRef} tabIndex={-1}>
         <legend>{question.text}</legend>
@@ -95,7 +96,7 @@ function QuestionStep({
       </fieldset>
       <div className="card-actions">
         <button type="submit" className="primary-button" disabled={busy}>
-          {isLast ? 'Finish' : 'Next'}
+          {isLast ? t.interview.finish : t.interview.next}
         </button>
         <button
           type="button"
@@ -105,7 +106,7 @@ function QuestionStep({
             onAnswer([])
           }}
         >
-          Skip this one
+          {t.interview.skipOne}
         </button>
         {onBack !== undefined && (
           <button
@@ -114,7 +115,7 @@ function QuestionStep({
             disabled={busy}
             onClick={onBack}
           >
-            Back
+            {t.interview.back}
           </button>
         )}
       </div>
@@ -131,6 +132,7 @@ export function InterviewPage() {
   const [loaded, setLoaded] = useState<Loaded | 'not-read' | undefined>()
   const [busy, setBusy] = useState(false)
   const [notSaved, setNotSaved] = useState(false)
+  const t = useLanguage().language.messages
 
   useEffect(() => {
     let current = true
@@ -211,26 +213,26 @@ export function InterviewPage() {
       disabled={busy}
       onClick={handleGoToToday}
     >
-      Skip, go to Today
+      {t.interview.skipAll}
     </button>
   )
 
   if (loaded === undefined) return null
   if (loaded === 'not-read') {
     return (
-      <section className="interview" aria-label="Questions">
-        <p role="status">{TEXT.notRead}</p>
+      <section className="interview" aria-label={t.interview.label}>
+        <p role="status">{t.interview.notRead}</p>
         {goToToday}
       </section>
     )
   }
 
   const state = loaded
-  const question = QUESTIONS.at(state.index)
+  const question = questionsIn(t).at(state.index)
   if (question === undefined) return null
 
   return (
-    <section className="interview" aria-label="Questions">
+    <section className="interview" aria-label={t.interview.label}>
       <QuestionStep
         key={question.id}
         question={question}
@@ -249,7 +251,7 @@ export function InterviewPage() {
               }
         }
       />
-      {notSaved && <p role="status">{TEXT.notSaved}</p>}
+      {notSaved && <p role="status">{t.common.notSaved}</p>}
       <div className="interview-leave">{goToToday}</div>
     </section>
   )

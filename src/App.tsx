@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { getSetting } from './data/settings.ts'
 import { Greeting } from './greeting/Greeting.tsx'
+import { useLanguage } from './i18n/context.ts'
+import { LanguageSection } from './i18n/LanguageSection.tsx'
 import { IdeasPage } from './ideas/IdeasPage.tsx'
 import { InterviewPage } from './interview/InterviewPage.tsx'
 import { InterviewSection } from './interview/InterviewSection.tsx'
@@ -31,6 +33,8 @@ function App({ updated }: AppProps) {
   const [showUpdateNote, setShowUpdateNote] = useState(updated)
   const headingRef = useRef<HTMLHeadingElement>(null)
   const shownPlaceId = useRef(place.id)
+  const t = useLanguage().language.messages
+  const text = t.places[place.id]
 
   // Until the interview was finished or skipped, an open at Today offers it first (FR-1.a). An install
   // in use before the interview existed is offered it once too (D-21). Replacing the address keeps the
@@ -63,12 +67,12 @@ function App({ updated }: AppProps) {
   return (
     <div className="shell">
       <header className="shell-header">
-        <h1>Gentle Day</h1>
+        <h1>{t.appName}</h1>
       </header>
 
       {/* First in the document so the keyboard order matches the computer layout;
           on the phone, CSS moves the places to the bottom. */}
-      <nav className="places" aria-label="Places">
+      <nav className="places" aria-label={t.shell.places}>
         <ul>
           {PLACES.map((item) => (
             <li key={item.id}>
@@ -76,7 +80,7 @@ function App({ updated }: AppProps) {
                 href={hrefFor(item)}
                 aria-current={item.id === place.id ? 'page' : undefined}
               >
-                {item.label}
+                {t.places[item.id].label}
               </a>
             </li>
           ))}
@@ -85,9 +89,7 @@ function App({ updated }: AppProps) {
 
       {showUpdateNote && (
         <div className="update-note">
-          <p role="status">
-            Gentle Day was updated. Everything you saved is still here.
-          </p>
+          <p role="status">{t.shell.updated}</p>
           <button
             type="button"
             className="quiet-button"
@@ -95,17 +97,17 @@ function App({ updated }: AppProps) {
               setShowUpdateNote(false)
             }}
           >
-            Close the note
+            {t.common.closeNote}
           </button>
         </div>
       )}
 
       <main className="place" key={place.id}>
         <h2 ref={headingRef} tabIndex={-1}>
-          {place.label}
+          {text.label}
         </h2>
         {place.id === 'today' && <Greeting day={day} />}
-        {'intro' in place && <p className="place-intro">{place.intro}</p>}
+        {'intro' in text && <p className="place-intro">{text.intro}</p>}
         {place.id === 'today' && <BackupHint />}
         {place.id === 'today' && <TodayPage day={day} />}
         {place.id === 'ideas' && <IdeasPage />}
@@ -114,6 +116,7 @@ function App({ updated }: AppProps) {
         {place.id === 'tasks' && <TasksPage day={day} />}
         {place.id === 'settings' && (
           <>
+            <LanguageSection />
             <InterviewSection />
             <StorageNote />
             <BackupSection />

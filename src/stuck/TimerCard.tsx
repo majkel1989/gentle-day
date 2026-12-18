@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FiveMinutes } from '../data/types.ts'
+import { useLanguage } from '../i18n/context.ts'
 import type { TodayTimer } from '../today/todayData.ts'
 import { isJustStarted, secondsLeft, timeText } from './time.ts'
 
@@ -21,6 +22,7 @@ export function TimerCard({
 }: TimerCardProps) {
   const [now, setNow] = useState(() => Date.now())
   const headingRef = useRef<HTMLHeadingElement>(null)
+  const t = useLanguage().language.messages
   const left = secondsLeft(record.startedAt, now)
   const counting = left > 0 && !record.keepGoing
   const ended = left === 0 && !record.keepGoing
@@ -44,17 +46,17 @@ export function TimerCard({
   return (
     <section className="timer-card" aria-labelledby="timer-heading">
       <h3 id="timer-heading" ref={headingRef} tabIndex={-1}>
-        Five minutes
+        {t.timer.heading}
       </h3>
       <p>{title}</p>
       {record.keepGoing ? (
-        <p>Carry on for as long as you like.</p>
+        <p>{t.timer.carryOn}</p>
       ) : (
         <p role="timer" className="timer-time">
           {timeText(left)}
         </p>
       )}
-      <p role="status">{ended ? "That's five minutes." : ''}</p>
+      <p role="status">{ended ? t.timer.ended : ''}</p>
       <div className="card-actions">
         {!counting && (
           <button
@@ -65,7 +67,7 @@ export function TimerCard({
               onStop(record)
             }}
           >
-            Stop here
+            {t.timer.stop}
           </button>
         )}
         {ended && (
@@ -77,7 +79,7 @@ export function TimerCard({
               onKeepGoing(record)
             }}
           >
-            Keep going
+            {t.timer.keepGoing}
           </button>
         )}
         <button
@@ -86,7 +88,7 @@ export function TimerCard({
           disabled={busy}
           onClick={onDrop}
         >
-          Not now
+          {t.timer.notNow}
         </button>
       </div>
     </section>

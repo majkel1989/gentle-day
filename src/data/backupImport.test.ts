@@ -36,6 +36,7 @@ async function seedEveryTable(): Promise<void> {
     key: 'energyToday',
     value: { day: '2026-12-09', level: 'low' },
   })
+  await db.settings.put({ key: 'language', value: 'pl' })
   await db.interviewAnswers.put({ questionId: 'energy', values: ['calm'] })
   await db.picks.bulkAdd([
     {

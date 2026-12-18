@@ -2,9 +2,11 @@ import { useEffect, useId, useState } from 'react'
 import { formatDay } from '../content/formatDay.ts'
 import type { DayKey, PickRef, Task } from '../data/types.ts'
 import type { Idea } from '../engine/ideas.ts'
+import { useLanguage, useLibrary } from '../i18n/context.ts'
+import type { Say } from '../i18n/languages.ts'
 import { TodayReflection } from '../journey/TodayReflection.tsx'
 import { useEvening } from '../journey/useEvening.ts'
-import { AREAS } from '../library/index.ts'
+import { LIBRARY } from '../library/index.ts'
 import { hrefFor, TASKS_PLACE } from '../shell/places.ts'
 import { StuckHelp } from '../stuck/StuckHelp.tsx'
 import { TimerCard } from '../stuck/TimerCard.tsx'
@@ -31,53 +33,25 @@ import {
 /** From this many moves to the next day on, a pick gets a gentle offer of something lighter (FR-4.d). */
 const OFFER_AFTER_CARRIES = 3
 
-const AREA_LABEL = new Map<string, string>(
-  AREAS.map((area) => [area.id, area.label]),
-)
-
-const TEXT = {
-  notRead:
-    'Today could not be read just now. Your data is unchanged. Opening the app again may help.',
-  notSaved: 'That could not be saved just now. Nothing changed.',
-  noSurprise: 'No surprise today: every idea is resting.',
-  setAside: 'Set aside for today. Another surprise comes tomorrow.',
-  onList: "It is on today's list.",
-  saved: 'Saved for later.',
-  nothingPicked:
-    'Nothing picked yet. One small thing is plenty, and a quiet day is fine too.',
-  noIdeas: 'No other ideas to suggest just now.',
-  restDay: 'A rest day is fine too. Nothing here has to happen today.',
-  full: 'Three at a time is plenty. Once one is done or let go, there is room for another.',
-  offer: 'This one keeps coming along. Something lighter is fine too.',
-  stopped: 'Stopped there. Five minutes is a real start.',
-} as const
-
-const PICK_MESSAGES: Record<PickAction, string> = {
-  done: 'Done. Nicely tried.',
-  carry: 'Moved to tomorrow.',
-  shrink: 'Made smaller: just the first step now.',
-  letGo: 'Let go. That is fine.',
-  park: 'Parked for later.',
-}
-
 type Section = 'timer' | 'surprise' | 'picks' | 'own' | 'ideas'
 
 interface Message {
   day: DayKey
   section: Section
-  text: string
-}
-
-function ideaDetails(idea: Idea): string {
-  const area = AREA_LABEL.get(idea.area) ?? idea.area
-  return `${area} · about ${String(idea.minutes)} minutes · ${idea.energy} energy`
+  say: Say
 }
 
 function IdeaText({ idea, titleId }: { idea: Idea; titleId: string }) {
+  const t = useLanguage().language.messages
+  const details = [
+    t.areas[idea.area],
+    t.common.aboutMinutes(idea.minutes),
+    t.energyDetails[idea.energy],
+  ].join(' · ')
   return (
     <>
       <h4 id={titleId}>{idea.title}</h4>
-      <p className="card-detail">{ideaDetails(idea)}</p>
+      <p className="card-detail">{details}</p>
       {idea.door !== undefined && <p className="card-door">{idea.door}</p>}
     </>
   )
@@ -99,6 +73,7 @@ function PickCard({
   onSaveStep,
 }: PickCardProps) {
   const titleId = useId()
+  const t = useLanguage().language.messages
   const { pick, title, tinyStep } = item
   const canShrink = !pick.shrunk && tinyStep !== undefined
   const offer = pick.carriedCount >= OFFER_AFTER_CARRIES
@@ -124,22 +99,21 @@ function PickCard({
       {tinyStep !== undefined && (
         <p className="card-detail">
           {pick.shrunk
-            ? `A small start on: ${title}`
-            : `First step: ${tinyStep}`}
+            ? t.today.smallStart(title)
+            : t.common.firstStep(tinyStep)}
         </p>
       )}
       {pick.status === 'done' ? (
-        <p className="pick-done">Done</p>
+        <p className="pick-done">{t.today.done}</p>
       ) : (
         <>
           {offer && (
             <div className="pick-offer">
-              <p>{TEXT.offer}</p>
+              <p>{t.today.offer}</p>
               <div className="card-actions">
-                {canShrink &&
-                  actionButton('shrink', 'Shrink to the first step')}
-                {actionButton('park', 'Park it for later')}
-                {actionButton('letGo', 'Let it go')}
+                {canShrink && actionButton('shrink', t.today.shrink)}
+                {actionButton('park', t.today.park)}
+                {actionButton('letGo', t.today.letGo)}
               </div>
             </div>
           )}
@@ -153,16 +127,14 @@ function PickCard({
                 onAction('done')
               }}
             >
-              Done
+              {t.today.done}
             </button>
             <details className="more-options">
-              <summary>Other options</summary>
+              <summary>{t.today.otherOptions}</summary>
               <div className="card-actions">
-                {actionButton('carry', 'Carry to tomorrow')}
-                {!offer &&
-                  canShrink &&
-                  actionButton('shrink', 'Shrink to the first step')}
-                {!offer && actionButton('letGo', 'Let it go')}
+                {actionButton('carry', t.today.carry)}
+                {!offer && canShrink && actionButton('shrink', t.today.shrink)}
+                {!offer && actionButton('letGo', t.today.letGo)}
               </div>
             </details>
           </div>
@@ -194,6 +166,7 @@ function SuggestionCard({
   onStart: () => void
 }) {
   const titleId = useId()
+  const t = useLanguage().language.messages
   return (
     <li className="card" aria-labelledby={titleId}>
       <IdeaText idea={idea} titleId={titleId} />
@@ -205,7 +178,7 @@ function SuggestionCard({
           disabled={busy}
           onClick={onAdd}
         >
-          Add to today
+          {t.today.addToToday}
         </button>
       </div>
       <StuckHelp
@@ -232,11 +205,12 @@ function OwnCard({
   onSaveStep: (step: string) => void
 }) {
   const titleId = useId()
+  const t = useLanguage().language.messages
   return (
     <li className="card" aria-labelledby={titleId}>
       <h4 id={titleId}>{task.title}</h4>
       {task.tinyStep !== undefined && (
-        <p className="card-detail">{`First step: ${task.tinyStep}`}</p>
+        <p className="card-detail">{t.common.firstStep(task.tinyStep)}</p>
       )}
       <div className="card-actions">
         <button
@@ -246,7 +220,7 @@ function OwnCard({
           disabled={busy}
           onClick={onAdd}
         >
-          Add to today
+          {t.today.addToToday}
         </button>
       </div>
       <StuckHelp
@@ -275,10 +249,12 @@ export function TodayPage({ day }: { day: DayKey }) {
   const [message, setMessage] = useState<Message | undefined>(undefined)
   const surpriseTitleId = useId()
   const evening = useEvening()
+  const { messages: t, locale } = useLanguage().language
+  const library = useLibrary(LIBRARY)
 
   useEffect(() => {
     let current = true
-    loadToday(day).then(
+    loadToday(day, library).then(
       (data) => {
         if (current) setView({ day, data })
       },
@@ -290,7 +266,7 @@ export function TodayPage({ day }: { day: DayKey }) {
     return () => {
       current = false
     }
-  }, [day])
+  }, [day, library])
 
   /**
    * Runs one change, then reads the day again; buttons wait meanwhile, so a double tap does nothing
@@ -298,37 +274,37 @@ export function TodayPage({ day }: { day: DayKey }) {
    */
   async function run(
     section: Section,
-    change: () => Promise<string>,
+    change: () => Promise<Say | undefined>,
   ): Promise<void> {
     setBusy(true)
-    let text: string
+    let say: Say | undefined
     try {
-      text = await change()
+      say = await change()
     } catch (error) {
       console.error('Gentle Day: a change on Today could not be saved.', error)
-      text = TEXT.notSaved
+      say = (m) => m.common.notSaved
     }
     try {
-      setView({ day, data: await loadToday(day) })
+      setView({ day, data: await loadToday(day, library) })
     } catch (error) {
       console.error("Gentle Day: could not read today's page.", error)
       setView('not-read')
     }
-    setMessage(text === '' ? undefined : { day, section, text })
+    setMessage(say && { day, section, say })
     setBusy(false)
   }
 
   function start(section: Section, ref: PickRef): void {
     void run(section, async () => {
       await startFiveMinutes(day, ref)
-      return ''
+      return undefined
     })
   }
 
   function saveStep(section: Section, taskId: number, step: string): void {
     void run(section, async () => {
       await saveFirstStep(taskId, step)
-      return ''
+      return undefined
     })
   }
 
@@ -336,21 +312,21 @@ export function TodayPage({ day }: { day: DayKey }) {
     return (
       <p role="status" className="today-message">
         {message?.day === day && message.section === section
-          ? message.text
+          ? message.say(t)
           : ''}
       </p>
     )
   }
 
   if (view === 'not-read') {
-    return <p className="today-message">{TEXT.notRead}</p>
+    return <p className="today-message">{t.today.notRead}</p>
   }
   const data = view?.day === day ? view.data : undefined
   const surpriseId = data?.surprise?.idea.id
 
   return (
     <div className="today">
-      <p className="today-date">{formatDay(day)}</p>
+      <p className="today-date">{formatDay(day, locale)}</p>
       {data !== undefined && (
         <>
           {data.timer !== undefined && (
@@ -361,19 +337,19 @@ export function TodayPage({ day }: { day: DayKey }) {
               onStop={(record) => {
                 void run('timer', async () => {
                   await stopFiveMinutes(record)
-                  return TEXT.stopped
+                  return (m) => m.timer.stopped
                 })
               }}
               onKeepGoing={(record) => {
                 void run('timer', async () => {
                   await keepGoing(record)
-                  return ''
+                  return undefined
                 })
               }}
               onDrop={() => {
                 void run('timer', async () => {
                   await dropFiveMinutes()
-                  return ''
+                  return undefined
                 })
               }}
             />
@@ -384,9 +360,9 @@ export function TodayPage({ day }: { day: DayKey }) {
             className="today-section surprise-card"
             aria-labelledby="surprise-heading"
           >
-            <h3 id="surprise-heading">Today&apos;s surprise</h3>
-            {data.surprise === undefined && <p>{TEXT.noSurprise}</p>}
-            {data.surprise?.state === 'set-aside' && <p>{TEXT.setAside}</p>}
+            <h3 id="surprise-heading">{t.today.surpriseHeading}</h3>
+            {data.surprise === undefined && <p>{t.today.noSurprise}</p>}
+            {data.surprise?.state === 'set-aside' && <p>{t.today.setAside}</p>}
             {data.surprise !== undefined &&
               data.surprise.state !== 'set-aside' && (
                 <>
@@ -395,7 +371,7 @@ export function TodayPage({ day }: { day: DayKey }) {
                     titleId={surpriseTitleId}
                   />
                   {data.surprise.state === 'on-list' ? (
-                    <p>{TEXT.onList}</p>
+                    <p>{t.today.onList}</p>
                   ) : (
                     <SurpriseActions
                       ideaId={data.surprise.idea.id}
@@ -403,19 +379,21 @@ export function TodayPage({ day }: { day: DayKey }) {
                       busy={busy}
                       onTry={(ideaId) => {
                         void run('surprise', async () =>
-                          (await addIdeaToDay(day, ideaId)) ? '' : TEXT.full,
+                          (await addIdeaToDay(day, ideaId))
+                            ? undefined
+                            : (m) => m.today.full,
                         )
                       }}
                       onSave={(ideaId) => {
                         void run('surprise', async () => {
                           await saveIdeaForLater(ideaId)
-                          return ''
+                          return undefined
                         })
                       }}
                       onSkip={(ideaId) => {
                         void run('surprise', async () => {
                           await skipSurprise(day, ideaId)
-                          return ''
+                          return undefined
                         })
                       }}
                     />
@@ -441,9 +419,9 @@ export function TodayPage({ day }: { day: DayKey }) {
           </section>
 
           <section className="today-section" aria-labelledby="picks-heading">
-            <h3 id="picks-heading">Picked for today</h3>
+            <h3 id="picks-heading">{t.today.picksHeading}</h3>
             {data.items.length === 0 ? (
-              <p className="quiet-text">{TEXT.nothingPicked}</p>
+              <p className="quiet-text">{t.today.nothingPicked}</p>
             ) : (
               <ul className="card-list">
                 {data.items.map((item) => (
@@ -454,7 +432,7 @@ export function TodayPage({ day }: { day: DayKey }) {
                     onAction={(action) => {
                       void run('picks', async () => {
                         await pickActions[action](item.pick)
-                        return PICK_MESSAGES[action]
+                        return (m) => m.today.after[action]
                       })
                     }}
                     onStart={() => {
@@ -473,7 +451,7 @@ export function TodayPage({ day }: { day: DayKey }) {
           </section>
 
           <section className="today-section" aria-labelledby="own-heading">
-            <h3 id="own-heading">Your own things</h3>
+            <h3 id="own-heading">{t.today.ownHeading}</h3>
             {data.ownDue.length > 0 && (
               <ul className="card-list">
                 {data.ownDue.map((task) => (
@@ -484,8 +462,8 @@ export function TodayPage({ day }: { day: DayKey }) {
                     onAdd={() => {
                       void run('own', async () =>
                         (await addTaskToDay(day, task.id))
-                          ? 'Added to today.'
-                          : TEXT.full,
+                          ? (m) => m.today.addedToToday
+                          : (m) => m.today.full,
                       )
                     }}
                     onStart={() => {
@@ -499,13 +477,13 @@ export function TodayPage({ day }: { day: DayKey }) {
               </ul>
             )}
             <a className="quiet-button link-button" href={hrefFor(TASKS_PLACE)}>
-              Add or change your own things
+              {t.today.ownLink}
             </a>
             {messageFor('own')}
           </section>
 
           <section className="today-section" aria-labelledby="ideas-heading">
-            <h3 id="ideas-heading">A few ideas</h3>
+            <h3 id="ideas-heading">{t.today.ideasHeading}</h3>
             <label className="interview-choice low-energy">
               <input
                 type="checkbox"
@@ -515,14 +493,14 @@ export function TodayPage({ day }: { day: DayKey }) {
                   const low = event.target.checked
                   void run('ideas', async () => {
                     await setLowEnergy(day, low)
-                    return low ? 'Lighter ideas for today.' : ''
+                    return low ? (m) => m.today.lighter : undefined
                   })
                 }}
               />
-              Low energy today
+              {t.today.lowEnergy}
             </label>
             {data.suggestions.length === 0 ? (
-              <p className="quiet-text">{TEXT.noIdeas}</p>
+              <p className="quiet-text">{t.today.noIdeas}</p>
             ) : (
               <ul className="card-list">
                 {data.suggestions.map((idea) => (
@@ -533,8 +511,8 @@ export function TodayPage({ day }: { day: DayKey }) {
                     onAdd={() => {
                       void run('ideas', async () =>
                         (await addIdeaToDay(day, idea.id))
-                          ? 'Added to today.'
-                          : TEXT.full,
+                          ? (m) => m.today.addedToToday
+                          : (m) => m.today.full,
                       )
                     }}
                     onStart={() => {
@@ -551,14 +529,14 @@ export function TodayPage({ day }: { day: DayKey }) {
               onClick={() => {
                 void run('ideas', async () => {
                   await showOtherSuggestions(day, data.refreshes)
-                  return 'Here are a few other ideas.'
+                  return (m) => m.today.otherShown
                 })
               }}
             >
-              Show other ideas
+              {t.today.showOther}
             </button>
             {data.refreshes >= REFRESHES_BEFORE_REST_NOTE && (
-              <p className="rest-note">{TEXT.restDay}</p>
+              <p className="rest-note">{t.today.restDay}</p>
             )}
             {messageFor('ideas')}
           </section>
@@ -588,6 +566,7 @@ function SurpriseActions({
   onSave,
   onSkip,
 }: SurpriseActionsProps) {
+  const t = useLanguage().language.messages
   return (
     <div className="card-actions">
       <button
@@ -598,10 +577,10 @@ function SurpriseActions({
           onTry(ideaId)
         }}
       >
-        Try it today
+        {t.today.tryIt}
       </button>
       {saved ? (
-        <p className="quiet-text">{TEXT.saved}</p>
+        <p className="quiet-text">{t.today.savedForLater}</p>
       ) : (
         <button
           type="button"
@@ -611,7 +590,7 @@ function SurpriseActions({
             onSave(ideaId)
           }}
         >
-          Save for later
+          {t.today.saveForLater}
         </button>
       )}
       <button
@@ -622,7 +601,7 @@ function SurpriseActions({
           onSkip(ideaId)
         }}
       >
-        Skip
+        {t.today.skip}
       </button>
     </div>
   )

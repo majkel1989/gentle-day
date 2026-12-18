@@ -8,28 +8,12 @@ import {
   replaceTask,
 } from '../data/today.ts'
 import type { DayKey, Task, TaskSchedule } from '../data/types.ts'
+import { useLanguage } from '../i18n/context.ts'
+import type { Language, Say } from '../i18n/languages.ts'
 import { hrefFor, PLACES } from '../shell/places.ts'
 
 /** Monday first, with the numbers `Date.getDay()` gives. */
-const WEEKDAYS = [
-  [1, 'Monday'],
-  [2, 'Tuesday'],
-  [3, 'Wednesday'],
-  [4, 'Thursday'],
-  [5, 'Friday'],
-  [6, 'Saturday'],
-  [0, 'Sunday'],
-] as const
-
-const TEXT = {
-  notRead:
-    'Your own things could not be read just now. Your data is unchanged. Opening the app again may help.',
-  notSaved: 'That could not be saved just now. Nothing changed.',
-  noTitle: 'Give it a few words.',
-  noDay: 'Choose today or a later day.',
-  noWeekday: 'Choose at least one weekday.',
-  empty: 'Nothing here yet. Add one whenever you like.',
-} as const
+const WEEKDAYS = [1, 2, 3, 4, 5, 6, 0]
 
 const MAX_LENGTH = 120
 
@@ -39,14 +23,17 @@ interface Draft {
   schedule: TaskSchedule
 }
 
-function scheduleText({ schedule, paused }: Task): string {
+function scheduleText(
+  { schedule, paused }: Task,
+  { messages, locale }: Language,
+): string {
   const when =
     schedule.kind === 'once'
-      ? formatDay(schedule.day)
-      : WEEKDAYS.filter(([number]) => schedule.weekdays.includes(number))
-          .map(([, name]) => name)
+      ? formatDay(schedule.day, locale)
+      : WEEKDAYS.filter((number) => schedule.weekdays.includes(number))
+          .map((number) => messages.weekdays[number])
           .join(', ')
-  return paused ? `${when} · Paused` : when
+  return paused ? messages.tasks.paused(when) : when
 }
 
 interface TaskFormProps {
@@ -79,7 +66,8 @@ function TaskForm({
   const [weekdays, setWeekdays] = useState<number[]>(
     stored?.kind === 'routine' ? stored.weekdays : [],
   )
-  const [problem, setProblem] = useState('')
+  const [problem, setProblem] = useState<Say>()
+  const t = useLanguage().language.messages
   // Until a day is chosen, the form follows the calendar past midnight.
   const day = chosenDay ?? today
 
@@ -89,12 +77,14 @@ function TaskForm({
     const step = tinyStep.trim()
     // An earlier day may stay as it was; a newly chosen one is today or later.
     const keptDay = stored?.kind === 'once' && stored.day === day
-    let found = ''
-    if (words === '') found = TEXT.noTitle
-    else if (kind === 'once' && !keptDay && !(day >= today)) found = TEXT.noDay
-    else if (kind === 'routine' && weekdays.length === 0) found = TEXT.noWeekday
-    setProblem(found)
-    if (found !== '') return
+    let found: Say | undefined
+    if (words === '') found = (m) => m.common.giveWords
+    else if (kind === 'once' && !keptDay && !(day >= today))
+      found = (m) => m.tasks.noDay
+    else if (kind === 'routine' && weekdays.length === 0)
+      found = (m) => m.tasks.noWeekday
+    setProblem(() => found)
+    if (found) return
 
     const saved = await onSave({
       title: words,
@@ -131,7 +121,7 @@ function TaskForm({
       }}
     >
       <label>
-        What is it?
+        {t.tasks.what}
         <input
           type="text"
           value={title}
@@ -142,7 +132,7 @@ function TaskForm({
         />
       </label>
       <label>
-        Smallest first step (optional)
+        {t.tasks.tinyStep}
         <input
           type="text"
           value={tinyStep}
@@ -153,13 +143,8 @@ function TaskForm({
         />
       </label>
       <fieldset>
-        <legend>When</legend>
-        {(
-          [
-            ['once', 'Once, on a day'],
-            ['routine', 'On some weekdays'],
-          ] as const
-        ).map(([value, label]) => (
+        <legend>{t.tasks.when}</legend>
+        {(['once', 'routine'] as const).map((value) => (
           <label key={value} className="interview-choice">
             <input
               type="radio"
@@ -169,13 +154,13 @@ function TaskForm({
                 setKind(value)
               }}
             />
-            {label}
+            {t.tasks[value]}
           </label>
         ))}
       </fieldset>
       {kind === 'once' ? (
         <label>
-          Day
+          {t.tasks.day}
           <input
             type="date"
             value={day}
@@ -187,8 +172,8 @@ function TaskForm({
         </label>
       ) : (
         <fieldset>
-          <legend>Weekdays</legend>
-          {WEEKDAYS.map(([number, label]) => (
+          <legend>{t.tasks.weekdays}</legend>
+          {WEEKDAYS.map((number) => (
             <label key={number} className="interview-choice">
               <input
                 type="checkbox"
@@ -197,19 +182,19 @@ function TaskForm({
                   toggle(number)
                 }}
               />
-              {label}
+              {t.weekdays[number]}
             </label>
           ))}
         </fieldset>
       )}
-      {problem !== '' && <p role="alert">{problem}</p>}
+      {problem && <p role="alert">{problem(t)}</p>}
       <div className="card-actions">
         <button type="submit" className="primary-button" disabled={busy}>
-          {task === undefined ? 'Add it' : 'Save changes'}
+          {task === undefined ? t.common.addIt : t.common.saveChanges}
         </button>
         {onCancel && (
           <button type="button" className="quiet-button" onClick={onCancel}>
-            Cancel
+            {t.common.cancel}
           </button>
         )}
       </div>
@@ -229,6 +214,8 @@ interface TaskCardProps {
 function TaskCard({ task, busy, onEdit, onPause, onDelete }: TaskCardProps) {
   const titleId = useId()
   const [confirming, setConfirming] = useState(false)
+  const { language } = useLanguage()
+  const t = language.messages
 
   function button(label: string, onClick: () => void) {
     return (
@@ -247,23 +234,23 @@ function TaskCard({ task, busy, onEdit, onPause, onDelete }: TaskCardProps) {
   return (
     <li className="card" aria-labelledby={titleId}>
       <h4 id={titleId}>{task.title}</h4>
-      <p className="card-detail">{scheduleText(task)}</p>
+      <p className="card-detail">{scheduleText(task, language)}</p>
       {task.tinyStep !== undefined && (
-        <p className="card-detail">{`First step: ${task.tinyStep}`}</p>
+        <p className="card-detail">{t.common.firstStep(task.tinyStep)}</p>
       )}
       <div className="card-actions">
         {confirming ? (
           <>
-            {button('Delete for good', onDelete)}
-            {button('Keep it', () => {
+            {button(t.common.deleteForGood, onDelete)}
+            {button(t.common.keepIt, () => {
               setConfirming(false)
             })}
           </>
         ) : (
           <>
-            {button('Edit', onEdit)}
-            {button(task.paused ? 'Resume' : 'Pause', onPause)}
-            {button('Delete', () => {
+            {button(t.common.edit, onEdit)}
+            {button(task.paused ? t.tasks.resume : t.tasks.pause, onPause)}
+            {button(t.common.delete, () => {
               setConfirming(true)
             })}
           </>
@@ -293,7 +280,8 @@ export function TasksPage({ day }: { day: DayKey }) {
   const [tasks, setTasks] = useState<Task[] | 'not-read' | undefined>()
   const [editing, setEditing] = useState<number | undefined>()
   const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState('')
+  const [message, setMessage] = useState<Say>()
+  const t = useLanguage().language.messages
 
   useEffect(() => {
     let current = true
@@ -314,7 +302,7 @@ export function TasksPage({ day }: { day: DayKey }) {
   /** Runs one change, then reads the list again; returns whether the change was kept. */
   async function run(
     change: () => Promise<unknown>,
-    done: string,
+    done: Say,
   ): Promise<boolean> {
     setBusy(true)
     let saved = true
@@ -330,39 +318,45 @@ export function TasksPage({ day }: { day: DayKey }) {
       console.error('Gentle Day: could not read own things.', error)
       setTasks('not-read')
     }
-    setMessage(saved ? done : TEXT.notSaved)
+    const say: Say = saved ? done : (m) => m.common.notSaved
+    setMessage(() => say)
     setBusy(false)
     return saved
   }
 
   if (tasks === 'not-read') {
-    return <p className="today-message">{TEXT.notRead}</p>
+    return <p className="today-message">{t.tasks.notRead}</p>
   }
   if (tasks === undefined) return null
 
   return (
     <div className="today">
       <a className="quiet-button link-button" href={hrefFor(PLACES[0])}>
-        Back to Today
+        {t.tasks.back}
       </a>
 
       <section className="today-section" aria-labelledby="new-task-heading">
-        <h3 id="new-task-heading">Add one</h3>
+        <h3 id="new-task-heading">{t.tasks.addHeading}</h3>
         <TaskForm
           today={day}
-          name="Add one"
+          name={t.tasks.addHeading}
           busy={busy}
-          onSave={(draft) => run(() => addTask(draft), 'Added.')}
+          onSave={(draft) =>
+            run(
+              () => addTask(draft),
+              (m) => m.common.added,
+            )
+          }
         />
       </section>
 
       <section className="today-section" aria-labelledby="task-list-heading">
-        <h3 id="task-list-heading">What you have</h3>
+        <h3 id="task-list-heading">{t.tasks.listHeading}</h3>
         <p role="status" className="today-message">
-          {message}
+          {message?.(t) ?? ''}
         </p>
         {tasks.length === 0 ? (
-          <p className="quiet-text">{TEXT.empty}</p>
+          <p className="quiet-text">{t.tasks.empty}</p>
         ) : (
           <ul className="card-list">
             {tasks.map((task) =>
@@ -371,7 +365,7 @@ export function TasksPage({ day }: { day: DayKey }) {
                   <TaskForm
                     today={day}
                     task={task}
-                    name={`Change ${task.title}`}
+                    name={t.tasks.change(task.title)}
                     busy={busy}
                     onCancel={() => {
                       setEditing(undefined)
@@ -384,7 +378,7 @@ export function TasksPage({ day }: { day: DayKey }) {
                             paused: task.paused,
                             ...draft,
                           }),
-                        'Saved.',
+                        (m) => m.common.saved,
                       )
                       if (saved) setEditing(undefined)
                       return saved
@@ -402,11 +396,16 @@ export function TasksPage({ day }: { day: DayKey }) {
                   onPause={() => {
                     void run(
                       () => replaceTask({ ...task, paused: !task.paused }),
-                      task.paused ? 'Resumed.' : 'Paused.',
+                      task.paused
+                        ? (m) => m.tasks.resumed
+                        : (m) => m.tasks.wasPaused,
                     )
                   }}
                   onDelete={() => {
-                    void run(() => removeTask(task.id), 'Deleted.')
+                    void run(
+                      () => removeTask(task.id),
+                      (m) => m.common.deleted,
+                    )
                   }}
                 />
               ),

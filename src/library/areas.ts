@@ -1,14 +1,16 @@
-/** The nine areas of the idea library (FR-2.a), in the order they are listed. */
-export const AREAS = [
-  { id: 'body', label: 'Body' },
-  { id: 'mind', label: 'Mind' },
-  { id: 'creativity', label: 'Creativity' },
-  { id: 'learning', label: 'Learning' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'nature', label: 'Nature' },
-  { id: 'home', label: 'Home' },
-  { id: 'social', label: 'Gentle social steps' },
-  { id: 'career', label: 'Career and opportunities' },
+const AREA_IDS = [
+  'body',
+  'mind',
+  'creativity',
+  'learning',
+  'skills',
+  'nature',
+  'home',
+  'social',
+  'career',
 ] as const
 
-export type AreaId = (typeof AREAS)[number]['id']
+export type AreaId = (typeof AREA_IDS)[number]
+
+/** The nine areas of the idea library (FR-2.a), in the order they are listed. Their names are in the message catalogs. */
+export const AREAS: readonly { id: AreaId }[] = AREA_IDS.map((id) => ({ id }))

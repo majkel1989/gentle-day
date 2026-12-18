@@ -1,15 +1,9 @@
 import { useState, type SyntheticEvent } from 'react'
 import type { Energy, IdeaFields } from '../data/types.ts'
+import { useLanguage } from '../i18n/context.ts'
+import type { Say } from '../i18n/languages.ts'
 import { AREAS, type AreaId } from '../library/areas.ts'
 import { ENERGIES } from './catalog.ts'
-
-const TEXT = {
-  noTitle: 'Give it a few words.',
-  badTime: 'Give the time as a whole number of minutes.',
-  notComplete: 'Fill in each part. Only where it could lead may stay empty.',
-  draftNote:
-    'Only the name is needed. Until the rest is filled in, it is kept as a draft and not suggested.',
-} as const
 
 const MAX_TITLE = 120
 const MAX_TEXT = 200
@@ -40,7 +34,8 @@ export function IdeaForm({
   const [energy, setEnergy] = useState<Energy | ''>(fields.energy ?? '')
   const [tinyStep, setTinyStep] = useState(fields.tinyStep ?? '')
   const [door, setDoor] = useState(fields.door ?? '')
-  const [problem, setProblem] = useState('')
+  const [problem, setProblem] = useState<Say>()
+  const t = useLanguage().language.messages
 
   function submit(event: SyntheticEvent): void {
     event.preventDefault()
@@ -50,13 +45,14 @@ export function IdeaForm({
     const time = minutes.trim() === '' ? undefined : Number(minutes)
     const complete =
       step !== '' && area !== '' && energy !== '' && time !== undefined
-    let found = ''
-    if (words === '') found = TEXT.noTitle
+    let found: Say | undefined
+    if (words === '') found = (m) => m.common.giveWords
     else if (time !== undefined && !(Number.isInteger(time) && time > 0))
-      found = TEXT.badTime
-    else if (mustBeComplete && !complete) found = TEXT.notComplete
-    setProblem(found)
-    if (found !== '') return
+      found = (m) => m.ideaForm.badTime
+    else if (mustBeComplete && !complete) found = (m) => m.ideaForm.notComplete
+    // Kept as a function of the words, so it follows a change of language.
+    setProblem(() => found)
+    if (found) return
 
     onSave({
       title: words,
@@ -91,9 +87,9 @@ export function IdeaForm({
 
   return (
     <form className="task-form" aria-label={name} noValidate onSubmit={submit}>
-      {textField('What is it?', title, setTitle, MAX_TITLE)}
+      {textField(t.ideaForm.what, title, setTitle, MAX_TITLE)}
       <label>
-        Area
+        {t.ideaForm.area}
         <select
           value={area}
           onChange={(event) => {
@@ -102,16 +98,16 @@ export function IdeaForm({
             )
           }}
         >
-          <option value="">Not chosen</option>
+          <option value="">{t.ideaForm.notChosen}</option>
           {AREAS.map((item) => (
             <option key={item.id} value={item.id}>
-              {item.label}
+              {t.areas[item.id]}
             </option>
           ))}
         </select>
       </label>
       <label>
-        Rough time in minutes
+        {t.ideaForm.minutes}
         <input
           type="number"
           inputMode="numeric"
@@ -123,33 +119,31 @@ export function IdeaForm({
         />
       </label>
       <label>
-        Energy
+        {t.ideaForm.energy}
         <select
           value={energy}
           onChange={(event) => {
-            setEnergy(
-              ENERGIES.find(([id]) => id === event.target.value)?.[0] ?? '',
-            )
+            setEnergy(ENERGIES.find((id) => id === event.target.value) ?? '')
           }}
         >
-          <option value="">Not chosen</option>
-          {ENERGIES.map(([id, label]) => (
+          <option value="">{t.ideaForm.notChosen}</option>
+          {ENERGIES.map((id) => (
             <option key={id} value={id}>
-              {label}
+              {t.energies[id]}
             </option>
           ))}
         </select>
       </label>
-      {textField('Smallest first step', tinyStep, setTinyStep, MAX_TEXT)}
-      {textField('Where it could lead (optional)', door, setDoor, MAX_TEXT)}
-      {!mustBeComplete && <p className="quiet-text">{TEXT.draftNote}</p>}
-      {problem !== '' && <p role="alert">{problem}</p>}
+      {textField(t.ideaForm.tinyStep, tinyStep, setTinyStep, MAX_TEXT)}
+      {textField(t.ideaForm.door, door, setDoor, MAX_TEXT)}
+      {!mustBeComplete && <p className="quiet-text">{t.ideaForm.draftNote}</p>}
+      {problem && <p role="alert">{problem(t)}</p>}
       <div className="card-actions">
         <button type="submit" className="primary-button" disabled={busy}>
           {submitLabel}
         </button>
         <button type="button" className="quiet-button" onClick={onCancel}>
-          Cancel
+          {t.common.cancel}
         </button>
       </div>
     </form>

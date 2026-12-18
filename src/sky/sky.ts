@@ -1,3 +1,4 @@
+import { en, type Messages } from '../i18n/catalogs/en.ts'
 import { AREAS, type AreaId } from '../library/areas.ts'
 
 /** The size of one area's part of the sky, and how far its stars may reach from its centre. */
@@ -78,14 +79,14 @@ function join(stars: readonly Point[]): Constellation['lines'] {
   })
 }
 
-function plural(count: number, word: string): string {
-  return `${String(count)} ${word}${count === 1 ? '' : 's'}`
-}
-
 /** The sky for the areas of the things tried, one entry for each try (FR-7). */
-export function drawSky(tried: readonly (AreaId | undefined)[]): Sky {
-  const places = [...AREAS, { id: undefined, label: 'Other' }]
-  const constellations = places.flatMap(({ id, label }, cell) => {
+export function drawSky(
+  tried: readonly (AreaId | undefined)[],
+  messages: Messages = en,
+): Sky {
+  const places = [...AREAS, { id: undefined }]
+  const constellations = places.flatMap(({ id }, cell) => {
+    const label = id === undefined ? messages.common.other : messages.areas[id]
     const count = tried.filter((area) => area === id).length
     if (count === 0) return []
     const centre = {
@@ -116,7 +117,7 @@ export function drawSky(tried: readonly (AreaId | undefined)[]): Sky {
     constellations,
     description:
       tried.length === 0
-        ? 'A quiet night sky. Each idea you try adds a star.'
-        : `${plural(tried.length, 'star')} in ${plural(constellations.length, 'constellation')}`,
+        ? messages.sky.empty
+        : messages.sky.count(tried.length, constellations.length),
   }
 }

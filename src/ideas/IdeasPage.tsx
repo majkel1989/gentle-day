@@ -7,6 +7,8 @@ import {
   setIdeaState,
 } from '../data/ideas.ts'
 import type { IdeaFields } from '../data/types.ts'
+import { useLanguage, useLibrary } from '../i18n/context.ts'
+import type { Messages, Say } from '../i18n/languages.ts'
 import { AREAS, LIBRARY, type LibraryIdea } from '../library/index.ts'
 import {
   ENERGIES,
@@ -20,33 +22,23 @@ import { IdeaForm } from './IdeaForm.tsx'
 
 const PAGE_SIZE = 20
 
-const TEXT = {
-  notRead:
-    'The ideas could not be read just now. Your data is unchanged. Opening the app again may help.',
-  notSaved: 'That could not be saved just now. Nothing changed.',
-  empty: 'Nothing here just now.',
-  draft: 'Draft. It is not suggested until every part is filled in.',
-  sameName: ' Another idea has this name too; both are kept.',
-} as const
-
 const SHOW = [
-  ['all', 'All ideas'],
-  ['saved', 'Saved for later'],
-  ['own', 'Your own'],
-  ['hidden', 'Hidden'],
+  ['all', 'showAll'],
+  ['saved', 'showSaved'],
+  ['own', 'showOwn'],
+  ['hidden', 'showHidden'],
 ] as const
 
 const TIMES = [5, 15, 30, 60]
 
-const AREA_LABEL = new Map<string, string>(
-  AREAS.map(({ id, label }) => [id, label]),
-)
-
-function detailsOf({ area, minutes, energy }: Partial<IdeaFields>): string {
+function detailsOf(
+  { area, minutes, energy }: Partial<IdeaFields>,
+  t: Messages,
+): string {
   return [
-    area && AREA_LABEL.get(area),
-    minutes && `about ${String(minutes)} minutes`,
-    energy && `${energy} energy`,
+    area && t.areas[area],
+    minutes && t.common.aboutMinutes(minutes),
+    energy && t.energyDetails[energy],
   ]
     .filter(Boolean)
     .join(' · ')
@@ -80,6 +72,7 @@ interface FilterBarProps {
 }
 
 function FilterBar({ filters, onChange }: FilterBarProps) {
+  const t = useLanguage().language.messages
   function select(
     label: string,
     value: string,
@@ -107,28 +100,44 @@ function FilterBar({ filters, onChange }: FilterBarProps) {
 
   return (
     <fieldset className="idea-filters">
-      <legend>Filter</legend>
-      {select('Show', filters.show, SHOW, (value) => {
-        onChange({ show: SHOW.find(([id]) => id === value)?.[0] ?? 'all' })
-      })}
+      <legend>{t.ideas.filter}</legend>
       {select(
-        'Area',
+        t.ideas.show,
+        filters.show,
+        SHOW.map(([id, key]) => [id, t.ideas[key]] as const),
+        (value) => {
+          onChange({ show: SHOW.find(([id]) => id === value)?.[0] ?? 'all' })
+        },
+      )}
+      {select(
+        t.ideas.area,
         filters.area,
-        [['', 'Any'], ...AREAS.map(({ id, label }) => [id, label] as const)],
+        [
+          ['', t.ideas.any],
+          ...AREAS.map(({ id }) => [id, t.areas[id]] as const),
+        ],
         (value) => {
           onChange({ area: AREAS.find(({ id }) => id === value)?.id ?? '' })
         },
       )}
-      {select('Energy', filters.energy, [['', 'Any'], ...ENERGIES], (value) => {
-        onChange({ energy: ENERGIES.find(([id]) => id === value)?.[0] ?? '' })
-      })}
       {select(
-        'Time',
+        t.ideas.energy,
+        filters.energy,
+        [
+          ['', t.ideas.any],
+          ...ENERGIES.map((id) => [id, t.energies[id]] as const),
+        ],
+        (value) => {
+          onChange({ energy: ENERGIES.find((id) => id === value) ?? '' })
+        },
+      )}
+      {select(
+        t.ideas.time,
         String(filters.minutes),
         [
-          ['0', 'Any'],
+          ['0', t.ideas.any],
           ...TIMES.map(
-            (time) => [String(time), `Up to ${String(time)} minutes`] as const,
+            (time) => [String(time), t.ideas.upToMinutes(time)] as const,
           ),
         ],
         (value) => {
@@ -160,6 +169,7 @@ function IdeaCard({
   const titleId = useId()
   const [confirming, setConfirming] = useState(false)
   const { fields, saved, hidden } = entry
+  const t = useLanguage().language.messages
 
   function button(label: string, onClick: () => void) {
     return (
@@ -178,32 +188,32 @@ function IdeaCard({
   return (
     <li className="card" aria-labelledby={titleId}>
       <h4 id={titleId}>{fields.title}</h4>
-      <p className="card-detail">{detailsOf(fields)}</p>
-      {entry.draft && <p className="card-detail">{TEXT.draft}</p>}
+      <p className="card-detail">{detailsOf(fields, t)}</p>
+      {entry.draft && <p className="card-detail">{t.ideas.draft}</p>}
       {fields.tinyStep !== undefined && (
-        <p className="card-detail">{`First step: ${fields.tinyStep}`}</p>
+        <p className="card-detail">{t.common.firstStep(fields.tinyStep)}</p>
       )}
       {fields.door !== undefined && <p className="card-door">{fields.door}</p>}
       <div className="card-actions">
         {confirming ? (
           <>
-            {button('Delete for good', onDelete)}
-            {button('Keep it', () => {
+            {button(t.common.deleteForGood, onDelete)}
+            {button(t.common.keepIt, () => {
               setConfirming(false)
             })}
           </>
         ) : (
           <>
-            {button(saved ? 'Remove from saved' : 'Save for later', () => {
+            {button(saved ? t.ideas.removeSaved : t.ideas.saveForLater, () => {
               onMark({ saved: !saved })
             })}
-            {button(hidden ? 'Stop hiding' : 'Hide', () => {
+            {button(hidden ? t.ideas.unhide : t.ideas.hide, () => {
               onMark({ hidden: !hidden })
             })}
-            {button('Edit', onEdit)}
-            {entry.edited && button('Bring back the original', onReset)}
+            {button(t.common.edit, onEdit)}
+            {entry.edited && button(t.ideas.bringBack, onReset)}
             {entry.own &&
-              button('Delete', () => {
+              button(t.common.delete, () => {
                 setConfirming(true)
               })}
           </>
@@ -219,14 +229,22 @@ interface IdeasPageProps {
 }
 
 /** The idea library: browse and filter, save and hide, add own ideas and change any (FR-2). */
-export function IdeasPage({ library = LIBRARY }: IdeasPageProps) {
+export function IdeasPage({ library: bundled = LIBRARY }: IdeasPageProps) {
+  const library = useLibrary(bundled)
+  const t = useLanguage().language.messages
   const [entries, setEntries] = useState<IdeaEntry[] | 'not-read'>()
   const [filters, setFilters] = useState(NO_FILTERS)
   const [limit, setLimit] = useState(PAGE_SIZE)
-  /** The one form that is open: an idea's id, or `new`. */
-  const [editing, setEditing] = useState<string>()
+  /**
+   * The one form that is open: a new idea, or one being changed. For a built-in idea it keeps the
+   * words the form opened with, so a change of language meanwhile does not make them look edited.
+   */
+  const [editing, setEditing] = useState<{
+    id: string
+    original?: LibraryIdea | undefined
+  }>()
   const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState('')
+  const [message, setMessage] = useState<Say>()
 
   useEffect(() => {
     let current = true
@@ -245,19 +263,20 @@ export function IdeasPage({ library = LIBRARY }: IdeasPageProps) {
   }, [library])
 
   if (entries === 'not-read') {
-    return <p className="today-message">{TEXT.notRead}</p>
+    return <p className="today-message">{t.ideas.notRead}</p>
   }
   if (entries === undefined) return null
   const all = entries
 
   /** Runs one change and reads the list again. The change returns the words to say afterwards. */
-  async function run(change: () => Promise<string>): Promise<void> {
+  async function run(change: () => Promise<Say | undefined>): Promise<void> {
     setBusy(true)
-    let done: string | undefined
+    let done: Say | undefined
     try {
       done = await change()
     } catch (error) {
       console.error('Gentle Day: an idea could not be saved.', error)
+      done = (m) => m.common.notSaved
     }
     try {
       setEntries(await loadIdeas(library))
@@ -265,16 +284,16 @@ export function IdeasPage({ library = LIBRARY }: IdeasPageProps) {
       console.error('Gentle Day: could not read the ideas.', error)
       setEntries('not-read')
     }
-    setMessage(done ?? TEXT.notSaved)
+    setMessage(() => done)
     setBusy(false)
   }
 
-  function sameName(title: string | undefined, id: string): string {
+  function sameName(said: Say, title: string | undefined, id: string): Say {
     const name = title?.toLowerCase()
     const taken = all.some(
       (entry) => entry.id !== id && entry.fields.title?.toLowerCase() === name,
     )
-    return taken ? TEXT.sameName : ''
+    return taken ? (m) => m.ideas.withSameName(said(m)) : said
   }
 
   /** Saves an own idea: a new one when there is no id. */
@@ -283,19 +302,23 @@ export function IdeasPage({ library = LIBRARY }: IdeasPageProps) {
       const idea = await saveOwnIdea(fields, id)
       // Only a kept form closes; its words stay when saving did not work.
       setEditing(undefined)
-      const word = id === undefined ? 'Added' : 'Saved'
-      const draft = idea.draft ? ' as a draft' : ''
-      return `${word}${draft}.${sameName(fields.title, idea.id)}`
+      let said: Say
+      if (id === undefined) {
+        said = idea.draft ? (m) => m.ideas.addedDraft : (m) => m.common.added
+      } else {
+        said = idea.draft ? (m) => m.ideas.savedDraft : (m) => m.common.saved
+      }
+      return sameName(said, fields.title, idea.id)
     })
   }
 
   function saveBuiltIn(id: string, fields: Partial<IdeaFields>): void {
-    const original = library.find((idea) => idea.id === id)
+    const original = editing?.original
     if (original === undefined) return
     void run(async () => {
       await replaceIdeaEdit(id, changesFrom(original, fields))
       setEditing(undefined)
-      return `Saved.${sameName(fields.title, id)}`
+      return sameName((m) => m.common.saved, fields.title, id)
     })
   }
 
@@ -304,12 +327,12 @@ export function IdeasPage({ library = LIBRARY }: IdeasPageProps) {
   return (
     <div className="today">
       <section className="today-section" aria-labelledby="add-idea-heading">
-        <h3 id="add-idea-heading">Your own</h3>
-        {editing === 'new' ? (
+        <h3 id="add-idea-heading">{t.ideas.ownHeading}</h3>
+        {editing?.id === 'new' ? (
           <IdeaForm
-            name="Add your own idea"
+            name={t.ideas.addOwn}
             mustBeComplete={false}
-            submitLabel="Add it"
+            submitLabel={t.common.addIt}
             busy={busy}
             onSave={(fields) => {
               saveOwn(fields)
@@ -323,42 +346,42 @@ export function IdeasPage({ library = LIBRARY }: IdeasPageProps) {
             type="button"
             className="quiet-button"
             onClick={() => {
-              setMessage('')
-              setEditing('new')
+              setMessage(undefined)
+              setEditing({ id: 'new' })
             }}
           >
-            Add your own idea
+            {t.ideas.addOwn}
           </button>
         )}
       </section>
 
       <section className="today-section" aria-labelledby="ideas-heading">
-        <h3 id="ideas-heading">The ideas</h3>
+        <h3 id="ideas-heading">{t.ideas.listHeading}</h3>
         <FilterBar
           filters={filters}
           onChange={(changes) => {
             setFilters((current) => ({ ...current, ...changes }))
             setLimit(PAGE_SIZE)
             // The form for a new idea is not part of the list, so it stays.
-            setEditing((open) => (open === 'new' ? open : undefined))
-            setMessage('')
+            setEditing((open) => (open?.id === 'new' ? open : undefined))
+            setMessage(undefined)
           }}
         />
         <p role="status" className="today-message">
-          {message}
+          {message?.(t) ?? ''}
         </p>
         {shown.length === 0 ? (
-          <p className="quiet-text">{TEXT.empty}</p>
+          <p className="quiet-text">{t.ideas.empty}</p>
         ) : (
           <ul className="card-list">
             {shown.slice(0, limit).map((entry) =>
-              editing === entry.id ? (
+              editing?.id === entry.id ? (
                 <li key={entry.id} className="card">
                   <IdeaForm
-                    name={`Change ${entry.fields.title ?? 'this idea'}`}
+                    name={t.ideas.change(entry.fields.title)}
                     fields={entry.fields}
                     mustBeComplete={!entry.own}
-                    submitLabel="Save changes"
+                    submitLabel={t.common.saveChanges}
                     busy={busy}
                     onSave={(fields) => {
                       if (entry.own) saveOwn(fields, entry.id)
@@ -377,25 +400,26 @@ export function IdeasPage({ library = LIBRARY }: IdeasPageProps) {
                   onMark={(changes) => {
                     void run(async () => {
                       await setIdeaState(entry.id, changes)
-                      return changes.hidden
-                        ? 'Hidden. It will not be suggested.'
-                        : ''
+                      return changes.hidden ? (m) => m.ideas.hidden : undefined
                     })
                   }}
                   onEdit={() => {
-                    setMessage('')
-                    setEditing(entry.id)
+                    setMessage(undefined)
+                    setEditing({
+                      id: entry.id,
+                      original: library.find((idea) => idea.id === entry.id),
+                    })
                   }}
                   onReset={() => {
                     void run(async () => {
                       await resetIdeaEdit(entry.id)
-                      return 'The original is back.'
+                      return (m) => m.ideas.originalBack
                     })
                   }}
                   onDelete={() => {
                     void run(async () => {
                       await removeOwnIdea(entry.id)
-                      return 'Deleted.'
+                      return (m) => m.common.deleted
                     })
                   }}
                 />
@@ -411,7 +435,7 @@ export function IdeasPage({ library = LIBRARY }: IdeasPageProps) {
               setLimit(limit + PAGE_SIZE)
             }}
           >
-            Show more ideas
+            {t.ideas.showMore}
           </button>
         )}
       </section>

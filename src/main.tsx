@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App.tsx'
 import { requestPersistentStorage } from './data/storage.ts'
+import { LanguageProvider } from './i18n/LanguageProvider.tsx'
 import { registerServiceWorker } from './shell/registerServiceWorker.ts'
 import { takeUpdateNotice } from './shell/updateNotice.ts'
 import './styles/tokens.css'
@@ -20,6 +21,8 @@ void requestPersistentStorage()
 
 createRoot(rootElement).render(
   <StrictMode>
-    <App updated={updated} />
+    <LanguageProvider>
+      <App updated={updated} />
+    </LanguageProvider>
   </StrictMode>,
 )

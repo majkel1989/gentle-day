@@ -1,37 +1,18 @@
 import { useSyncExternalStore } from 'react'
 
+/** The places in the bar. Their words are in the message catalogs. */
 export const PLACES = [
-  // No intro: the greeting stands there instead (FR-8).
-  { id: 'today', label: 'Today' },
-  {
-    id: 'ideas',
-    label: 'Ideas',
-    intro: 'Small ideas to browse, keep, change or add to.',
-  },
-  {
-    id: 'journey',
-    label: 'Journey',
-    intro: 'Your night sky, and a calm look back at what you tried.',
-  },
-  // No intro: each section of Settings has its own heading and words.
-  { id: 'settings', label: 'Settings' },
+  { id: 'today' },
+  { id: 'ideas' },
+  { id: 'journey' },
+  { id: 'settings' },
 ] as const
 
 /** The optional interview (FR-1): reached by its address, from the first open and from Settings, not from the bar. */
-export const INTERVIEW_PLACE = {
-  id: 'interview',
-  label: 'A few questions',
-  intro:
-    'All optional. Your answers help the ideas fit you, and you can change them any time in Settings.',
-} as const
+export const INTERVIEW_PLACE = { id: 'interview' } as const
 
 /** Own tasks and routines (FR-5): reached from Today, not from the bar. */
-export const TASKS_PLACE = {
-  id: 'tasks',
-  label: 'Your own things',
-  intro:
-    'One-off tasks and small routines. On their day, Today offers them to you.',
-} as const
+export const TASKS_PLACE = { id: 'tasks' } as const
 
 export type Place =
   (typeof PLACES)[number] | typeof INTERVIEW_PLACE | typeof TASKS_PLACE

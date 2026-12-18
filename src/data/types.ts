@@ -6,6 +6,9 @@ export type DayKey = string
 
 export type Energy = 'low' | 'medium' | 'high'
 
+/** A language the app can be read in (FR-11). */
+export type LanguageCode = 'en' | 'pl'
+
 /** Settings kept by key. A new key needs no migration: add it here. */
 export interface SettingsValues {
   /** When the last backup file was exported, as an ISO timestamp (FR-10.e). */
@@ -22,6 +25,8 @@ export interface SettingsValues {
   interviewOffer: 'finished' | 'skipped'
   /** The five minutes under way, until they are stopped or put away (FR-6.b). */
   fiveMinutes: FiveMinutes
+  /** The language the owner chose; until then the device's language decides (FR-11.a, D-36). */
+  language: LanguageCode
 }
 
 /**

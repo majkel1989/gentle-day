@@ -9,7 +9,8 @@ import { listDonePicks, listTasks } from '../data/today.ts'
 import type { DayKey, PickRef, Reflection } from '../data/types.ts'
 import { daysBetween } from '../engine/days.ts'
 import { ideasToSuggest } from '../engine/ideas.ts'
-import { LIBRARY, type AreaId } from '../library/index.ts'
+import { en, type Messages } from '../i18n/catalogs/en.ts'
+import { LIBRARY, type AreaId, type LibraryIdea } from '../library/index.ts'
 
 /** A day with something to look back on. Days without are never listed (FR-9.b). */
 export interface HistoryDay {
@@ -52,7 +53,11 @@ function keyOf(ref: PickRef): string {
     : `task:${String(ref.taskId)}`
 }
 
-export async function loadJourney(): Promise<Journey> {
+/** The journey, with the built-in ideas and the stand-in names in the language given. */
+export async function loadJourney(
+  library: readonly LibraryIdea[] = LIBRARY,
+  messages: Messages = en,
+): Promise<Journey> {
   const [edits, ownIdeas, states, log, done, tasks, reflections, opened] =
     await Promise.all([
       listIdeaEdits(),
@@ -66,7 +71,7 @@ export async function loadJourney(): Promise<Journey> {
     ])
 
   const ideas = new Map<string, { title?: string; area?: AreaId }>(
-    ideasToSuggest(LIBRARY, edits, []).map((idea) => [idea.id, idea]),
+    ideasToSuggest(library, edits, []).map((idea) => [idea.id, idea]),
   )
   // Own rows include removed ones, which stay in the history (FR-7.b).
   for (const own of ownIdeas) ideas.set(own.id, own)
@@ -74,9 +79,9 @@ export async function loadJourney(): Promise<Journey> {
 
   function titleOf(ref: PickRef): string {
     if (ref.kind === 'task') {
-      return taskTitles.get(ref.taskId) ?? 'Something of your own'
+      return taskTitles.get(ref.taskId) ?? messages.journey.ownThing
     }
-    return ideas.get(ref.ideaId)?.title ?? 'Something you tried'
+    return ideas.get(ref.ideaId)?.title ?? messages.journey.triedThing
   }
 
   // A tried idea is in the log; a done own thing only has its pick.

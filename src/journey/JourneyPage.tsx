@@ -2,6 +2,8 @@ import { useEffect, useId, useState } from 'react'
 import { formatDay } from '../content/formatDay.ts'
 import { NightSky } from '../sky/NightSky.tsx'
 import { deleteReflection, saveReflection } from '../data/journey.ts'
+import { useLanguage, useLibrary } from '../i18n/context.ts'
+import { LIBRARY } from '../library/index.ts'
 import {
   loadJourney,
   type HistoryDay,
@@ -14,13 +16,6 @@ import { ReflectionNote } from './ReflectionNote.tsx'
 /** How many days are shown at a time. */
 const PAGE_SIZE = 14
 
-const TEXT = {
-  notRead:
-    'Your journey could not be read just now. Your data is unchanged. Opening the app again may help.',
-  empty:
-    'Nothing here yet. What you try, and any words you keep, will show here.',
-} as const
-
 function DayCard({
   entry,
   onChange,
@@ -30,9 +25,10 @@ function DayCard({
 }) {
   const titleId = useId()
   const { day, tried, reflection } = entry
+  const { messages: t, locale } = useLanguage().language
   return (
     <li className="card" aria-labelledby={titleId}>
-      <h4 id={titleId}>{formatDay(day)}</h4>
+      <h4 id={titleId}>{formatDay(day, locale)}</h4>
       {tried.length > 0 && (
         <ul className="tried-list">
           {tried.map((item) => (
@@ -42,7 +38,9 @@ function DayCard({
       )}
       {reflection !== undefined && (
         <ReflectionNote
-          question={questionText(reflection.questionId) ?? 'Your words'}
+          question={
+            questionText(reflection.questionId, t) ?? t.journey.yourWords
+          }
           text={reflection.text}
           onSave={async (text) => {
             await saveReflection(day, reflection.questionId, text)
@@ -61,15 +59,14 @@ function DayCard({
 /** What was tried, in plain words, seen only when asked for, with no target beside them (A-6). */
 function Summary({ summary }: { summary: JourneySummary }) {
   const { ideasInFourWeeks, comeBackTo } = summary
+  const { journey } = useLanguage().language.messages
   return (
     <details className="more-options today-section">
-      <summary>Your journey so far</summary>
+      <summary>{journey.soFar}</summary>
       {ideasInFourWeeks > 0 && (
-        <p>{`Different ideas tried in the first four weeks: ${String(ideasInFourWeeks)}. Areas: ${String(summary.areasInFourWeeks)}.`}</p>
+        <p>{journey.firstWeeks(ideasInFourWeeks, summary.areasInFourWeeks)}</p>
       )}
-      {comeBackTo.length > 0 && (
-        <p>{`Tried in more than one week: ${comeBackTo.join(', ')}.`}</p>
-      )}
+      {comeBackTo.length > 0 && <p>{journey.moreThanOneWeek(comeBackTo)}</p>}
     </details>
   )
 }
@@ -78,10 +75,12 @@ function Summary({ summary }: { summary: JourneySummary }) {
 export function JourneyPage() {
   const [journey, setJourney] = useState<Journey | 'not-read' | undefined>()
   const [shown, setShown] = useState(PAGE_SIZE)
+  const t = useLanguage().language.messages
+  const library = useLibrary(LIBRARY)
 
   useEffect(() => {
     let current = true
-    loadJourney().then(
+    loadJourney(library, t).then(
       (data) => {
         if (current) setJourney(data)
       },
@@ -93,11 +92,11 @@ export function JourneyPage() {
     return () => {
       current = false
     }
-  }, [])
+  }, [library, t])
 
   async function reload(): Promise<void> {
     try {
-      setJourney(await loadJourney())
+      setJourney(await loadJourney(library, t))
     } catch (error) {
       console.error('Gentle Day: could not read the journey.', error)
       setJourney('not-read')
@@ -105,7 +104,7 @@ export function JourneyPage() {
   }
 
   if (journey === 'not-read') {
-    return <p className="today-message">{TEXT.notRead}</p>
+    return <p className="today-message">{t.journey.notRead}</p>
   }
   if (journey === undefined) return null
   const { days, saved, summary, stars } = journey
@@ -113,16 +112,16 @@ export function JourneyPage() {
   return (
     <div className="today">
       <section className="today-section" aria-labelledby="sky-heading">
-        <h3 id="sky-heading">Your sky</h3>
+        <h3 id="sky-heading">{t.journey.skyHeading}</h3>
         <NightSky stars={stars} />
       </section>
 
       <section className="today-section" aria-labelledby="history-heading">
-        <h3 id="history-heading">Looking back</h3>
+        <h3 id="history-heading">{t.journey.historyHeading}</h3>
         {days.length === 0 ? (
-          <p className="quiet-text">{TEXT.empty}</p>
+          <p className="quiet-text">{t.journey.empty}</p>
         ) : (
-          <ul className="card-list" aria-label="Days">
+          <ul className="card-list" aria-label={t.journey.days}>
             {days.slice(0, shown).map((entry) => (
               <DayCard key={entry.day} entry={entry} onChange={reload} />
             ))}
@@ -136,14 +135,14 @@ export function JourneyPage() {
               setShown(shown + PAGE_SIZE)
             }}
           >
-            Show earlier days
+            {t.journey.earlier}
           </button>
         )}
       </section>
 
       {saved.length > 0 && (
         <section className="today-section" aria-labelledby="saved-heading">
-          <h3 id="saved-heading">Saved for later</h3>
+          <h3 id="saved-heading">{t.journey.savedHeading}</h3>
           <ul className="tried-list">
             {saved.map((title, index) => (
               // Two ideas may share a name (D-31).

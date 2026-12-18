@@ -1,4 +1,5 @@
 import { useState, type SyntheticEvent } from 'react'
+import { useLanguage } from '../i18n/context.ts'
 
 const MAX_LENGTH = 120
 
@@ -22,12 +23,13 @@ export function StuckHelp({
 }: StuckHelpProps) {
   const [open, setOpen] = useState(false)
   const [step, setStep] = useState('')
-  const [problem, setProblem] = useState('')
+  const [noWords, setNoWords] = useState(false)
+  const t = useLanguage().language.messages
 
   function submit(event: SyntheticEvent): void {
     event.preventDefault()
     const words = step.trim()
-    setProblem(words === '' ? 'Give it a few words.' : '')
+    setNoWords(words === '')
     if (words !== '') onSaveStep?.(words)
   }
 
@@ -42,11 +44,11 @@ export function StuckHelp({
           setOpen(!open)
         }}
       >
-        I&apos;m stuck
+        {t.stuck.button}
       </button>
       {open && tinyStep !== undefined && (
         <div className="stuck-panel">
-          <p>{`Start here: ${tinyStep}`}</p>
+          <p>{t.stuck.startHere(tinyStep)}</p>
           <div className="card-actions">
             <button
               type="button"
@@ -57,7 +59,7 @@ export function StuckHelp({
                 onStart()
               }}
             >
-              Just five minutes
+              {t.stuck.justFive}
             </button>
           </div>
         </div>
@@ -65,7 +67,7 @@ export function StuckHelp({
       {open && tinyStep === undefined && (
         <form className="stuck-panel" noValidate onSubmit={submit}>
           <label>
-            The smallest thing you could do in two minutes
+            {t.stuck.smallest}
             <input
               type="text"
               value={step}
@@ -75,10 +77,10 @@ export function StuckHelp({
               }}
             />
           </label>
-          {problem !== '' && <p role="alert">{problem}</p>}
+          {noWords && <p role="alert">{t.common.giveWords}</p>}
           <div className="card-actions">
             <button type="submit" className="primary-button" disabled={busy}>
-              Keep it
+              {t.common.keepIt}
             </button>
           </div>
         </form>

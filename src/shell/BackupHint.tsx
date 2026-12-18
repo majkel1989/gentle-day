@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { listOpenedDays } from '../data/journey.ts'
 import { getSetting, setSetting } from '../data/settings.ts'
+import { useLanguage } from '../i18n/context.ts'
 import { backupHintDue } from './backupHintRule.ts'
 import { PLACES, hrefFor } from './places.ts'
 
@@ -22,6 +23,7 @@ interface BackupHintProps {
  */
 export function BackupHint({ getNow = realNow }: BackupHintProps) {
   const [shown, setShown] = useState(false)
+  const t = useLanguage().language.messages
 
   useEffect(() => {
     let current = true
@@ -53,14 +55,11 @@ export function BackupHint({ getNow = realNow }: BackupHintProps) {
   if (!shown) return null
   return (
     <section aria-labelledby="backup-hint-heading" className="backup-hint">
-      <h3 id="backup-hint-heading">A backup</h3>
-      <p>
-        It has been a while since the last backup. A fresh one keeps everything
-        you saved here safe.
-      </p>
+      <h3 id="backup-hint-heading">{t.backupHint.heading}</h3>
+      <p>{t.backupHint.text}</p>
       <div className="backup-hint-actions">
         <a className="quiet-button link-button" href={hrefFor(SETTINGS_PLACE)}>
-          Export a backup in Settings
+          {t.backupHint.link}
         </a>
         <button
           type="button"
@@ -69,7 +68,7 @@ export function BackupHint({ getNow = realNow }: BackupHintProps) {
             setShown(false)
           }}
         >
-          Close the note
+          {t.common.closeNote}
         </button>
       </div>
     </section>

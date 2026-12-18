@@ -36,7 +36,7 @@ import {
 import { pickSuggestions } from '../engine/suggestions.ts'
 import { pickSurprise, rememberSurprise } from '../engine/surprise.ts'
 import { preferencesFromAnswers } from '../interview/questions.ts'
-import { LIBRARY } from '../library/index.ts'
+import { LIBRARY, type LibraryIdea } from '../library/index.ts'
 import { tasksDueOn } from '../tasks/due.ts'
 
 /** After this many requests for other ideas in a day, Today says a rest day is fine too (FR-4.b). */
@@ -112,7 +112,10 @@ function pickedTaskId(pick: DayPick): number | undefined {
  * keeps it (FR-3.a, D-17). Open picks of earlier days stay where they were and never pile up on today
  * (FR-4). Own things due that day are offered, and count toward the three once picked (FR-5, D-29).
  */
-export async function loadToday(day: DayKey): Promise<TodayView> {
+export async function loadToday(
+  day: DayKey,
+  library: readonly LibraryIdea[] = LIBRARY,
+): Promise<TodayView> {
   const [
     edits,
     ownIdeas,
@@ -137,7 +140,7 @@ export async function loadToday(day: DayKey): Promise<TodayView> {
     getSetting('fiveMinutes'),
   ])
   const energyToday = energy?.day === day ? energy.level : undefined
-  const ideas = ideasToSuggest(LIBRARY, edits, ownIdeas)
+  const ideas = ideasToSuggest(library, edits, ownIdeas)
   const engineInput: EngineInput = {
     day,
     ideas,

@@ -1,5 +1,6 @@
 import type { DayKey } from '../data/types.ts'
 import { daysBetween } from '../engine/days.ts'
+import { en } from '../i18n/catalogs/en.ts'
 
 export type PartOfDay = 'morning' | 'afternoon' | 'evening'
 
@@ -8,37 +9,9 @@ const MORNING_FROM_HOUR = 5
 const AFTERNOON_FROM_HOUR = 12
 const EVENING_FROM_HOUR = 18
 
-/** No two lists share a line, so a change of list can never repeat yesterday's words. */
-export const GREETINGS = {
-  morning: [
-    'Good morning. No rush at all.',
-    'Morning. Take it gently.',
-    'Good morning. It is nice to see you.',
-    'A soft start to you this morning.',
-    'Hello, and good morning.',
-  ],
-  afternoon: [
-    'Good afternoon. No rush at all.',
-    'Hello. A gentle afternoon to you.',
-    'Good afternoon. It is nice to see you.',
-    'Afternoon. There is time for something small.',
-    'Hello, and good afternoon.',
-  ],
-  evening: [
-    'Good evening. Slow is just right.',
-    'Hello. A quiet evening to you.',
-    'Good evening. It is nice to see you.',
-    'Evening. Settle in as you like.',
-    'Hello, and good evening.',
-  ],
-  back: [
-    'Welcome back. It is good to see you.',
-    'Welcome back. Start wherever you like.',
-    'Hello again, and welcome.',
-    'It is lovely to have you here. Welcome back.',
-    'Welcome back. One small thing is plenty.',
-  ],
-} as const satisfies Record<PartOfDay | 'back', readonly string[]>
+/** The English lists; each language has its own in its catalog (D-34, D-36). */
+export const GREETINGS: Record<PartOfDay | 'back', readonly string[]> =
+  en.greetings
 
 export function partOfDay(now: Date): PartOfDay {
   const hour = now.getHours()
@@ -54,8 +27,9 @@ export function greetingFor(
   day: DayKey,
   part: PartOfDay,
   afterGap: boolean,
+  greetings: typeof GREETINGS = GREETINGS,
 ): string {
-  const lines: readonly string[] = GREETINGS[afterGap ? 'back' : part]
+  const lines = greetings[afterGap ? 'back' : part]
   const size = lines.length
   const index = ((daysBetween('2026-01-01', day) % size) + size) % size
   return lines[index] ?? ''

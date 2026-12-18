@@ -733,14 +733,24 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
 - Evidence: —
 
 ### T-21 — Language mechanism, English only
-- Status: todo
+- Status: done (2026-12-18)
 - Why: FR-11, D-36
 - Depends on: T-15
 - Do: move all on-screen text of every place into a typed English message catalog, with plurals through `Intl.PluralRules` and dates through `Intl.DateTimeFormat` in the chosen language (replacing the fixed `en-GB` formats and the hand-made plural in `src/sky/sky.ts`). Add the `language` settings key, the device-language rule of FR-11.a behind a list of offered languages that holds only English for now, the `lang` attribute on the page, and a language choice in Settings that is shown only when more than one language is offered. The calm-text check (T-15) reads the catalogs instead of the source text. The backup import accepts the new settings key. The library gets a place for the text of each language, keyed by idea ID.
-- Done when: [ ] in English every place looks and reads exactly as before (all existing component and end-to-end tests pass unchanged, apart from where they read text); [ ] a test language added only in a test switches every place at once and keeps picks, a running five minutes, an unfinished interview and a half-filled form (FR-11.b); [ ] the language is kept across a restart and a backup round trip; [ ] the first screen shows no flash of another language (FR-11.a); [ ] NFR-6.a reads every catalog; [ ] no schema change, `npm run e2e:upgrade` passes; [ ] regression: the Today, Ideas, Journey, interview, own things and Settings journeys of the existing end-to-end tests pass
+- Done when: [x] in English every place looks and reads exactly as before (all existing component and end-to-end tests pass unchanged, apart from where they read text); [x] a test language added only in a test switches every place at once and keeps picks, a running five minutes, an unfinished interview and a half-filled form (FR-11.b); [x] the language is kept across a restart and a backup round trip; [x] the first screen shows no flash of another language (FR-11.a); [x] NFR-6.a reads every catalog; [x] no schema change, `npm run e2e:upgrade` passes; [x] regression: the Today, Ideas, Journey, interview, own things and Settings journeys of the existing end-to-end tests pass
 - Verify: `npm run check`; `npm run e2e`; `npm run e2e:upgrade`
 - Size: L · Model: standard
-- Evidence: —
+- Evidence:
+  - English reads as before: verified. All earlier component and end-to-end tests pass; the one change is that the library test reads an area's name from the catalog
+  - a test-only language switches every place and keeps picks, five minutes, an unfinished interview and a half-filled form: verified (`src/i18n/language.test.tsx`, a language that marks every line)
+  - kept across a restart and a backup round trip: verified (same file; `src/data/backupImport.test.ts` now carries the setting)
+  - no flash of another language: verified in component tests (nothing is shown until the choice is read). With one language offered the app renders at once
+  - NFR-6.a reads every catalog: verified (`src/content/calmText.test.ts`, which now also fails on text written outside the catalogs)
+  - no schema change, upgrade keeps every row: verified (`npm run e2e:upgrade` from live `bf08aee`, 4 passed)
+  - journeys of the existing end-to-end tests: verified (`npm run e2e`, 73 passed, 1 skipped)
+  - checks run: `npm run check` (372 tests passed), `npm run e2e`, `npm run e2e:upgrade`. Four deliberate breaks of the code were each caught by the new tests
+  - independent check: not required (Lite)
+  - note: size L was built as one task in one session. The new tests were written after the code
 
 ### T-22 — Polish screens
 - Status: todo
@@ -749,6 +759,7 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
 - Do: the Polish catalog for every place, gender-neutral and in the calm tone of the English; Polish greeting lists with no shared line; Polish area, energy and time names; the Polish banned-word list with inflected forms, used by the calm-text check for the Polish catalog. Polish stays off the offered list.
 - Done when: [ ] the type check shows the Polish catalog is complete; [ ] with Polish switched on in the tests, every place's text, dates ("18 grudnia 2026") and plurals (1, 2, 5 and 22 stars) are Polish (FR-11.c); [ ] NFR-6.a passes for Polish; [ ] the accessibility checks of T-15 pass in Polish, light and dark, desktop and Pixel 7, with the large font size and no sideways scrolling (NFR-3); [ ] the page reports `lang="pl"`; [ ] no gendered address in the Polish text (FR-11.e, read once)
 - Verify: `npm run check`; `npm run e2e`
+- From T-21: the catalog is `src/i18n/catalogs/pl.ts`, typed as `Messages`, and needs its banned list in `calmText.test.ts`. The word match in `src/content/bannedWords.ts` uses `\b`, which does not treat Polish letters as parts of a word, so the Polish list needs its own matching. Counts such as minutes need `plural` from `src/i18n/plural.ts`
 - Size: M · Model: standard
 - Evidence: —
 

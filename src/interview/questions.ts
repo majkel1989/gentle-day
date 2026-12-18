@@ -1,5 +1,6 @@
 import type { Energy, InterviewAnswer } from '../data/types.ts'
 import type { Preferences } from '../engine/ideas.ts'
+import { en, type Messages } from '../i18n/catalogs/en.ts'
 import { AREAS, type AreaId } from '../library/index.ts'
 
 export interface Choice {
@@ -15,55 +16,36 @@ export interface Question {
   choices: readonly Choice[]
 }
 
-const AREA_CHOICES: readonly Choice[] = AREAS.map(({ id, label }) => ({
-  value: id,
-  label,
-}))
+const ENERGY_VALUES: readonly Energy[] = ['low', 'medium', 'high']
 
-const ENERGY_CHOICES = [
-  { value: 'low', label: 'Low' },
-  { value: 'medium', label: 'Medium' },
-  { value: 'high', label: 'High' },
-] as const satisfies readonly { value: Energy; label: string }[]
+const TIME_VALUES: readonly string[] = ['5', '15', '30', '60']
 
-const TIME_CHOICES: readonly Choice[] = [5, 15, 30, 60].map((minutes) => ({
-  value: String(minutes),
-  label: `About ${String(minutes)} minutes`,
-}))
+/** The short interview (FR-1) in a language's words. Areas are what can be avoided (A-8). */
+export function questionsIn(messages: Messages): readonly Question[] {
+  const text = messages.interview.questions
+  const areas: Choice[] = AREAS.map(({ id }) => ({
+    value: id,
+    label: messages.areas[id],
+  }))
+  const energies = ENERGY_VALUES.map((value) => ({
+    value,
+    label: messages.energies[value],
+  }))
+  const times = TIME_VALUES.map((value) => ({
+    value,
+    label: messages.interview.timeChoice(Number(value)),
+  }))
+  return [
+    { id: 'enjoy', text: text.enjoy, kind: 'many', choices: areas },
+    { id: 'energy', text: text.energy, kind: 'one', choices: energies },
+    { id: 'time', text: text.time, kind: 'one', choices: times },
+    { id: 'explore', text: text.explore, kind: 'many', choices: areas },
+    { id: 'avoid', text: text.avoid, kind: 'many', choices: areas },
+  ]
+}
 
-/** The short interview (FR-1). Areas are what can be avoided (A-8). */
-export const QUESTIONS: readonly Question[] = [
-  {
-    id: 'enjoy',
-    text: 'What do you already enjoy?',
-    kind: 'many',
-    choices: AREA_CHOICES,
-  },
-  {
-    id: 'energy',
-    text: 'How is your energy on a usual day?',
-    kind: 'one',
-    choices: ENERGY_CHOICES,
-  },
-  {
-    id: 'time',
-    text: 'How much time is usually free for something small?',
-    kind: 'one',
-    choices: TIME_CHOICES,
-  },
-  {
-    id: 'explore',
-    text: 'Which areas would you like to explore?',
-    kind: 'many',
-    choices: AREA_CHOICES,
-  },
-  {
-    id: 'avoid',
-    text: 'Anything to leave out for now?',
-    kind: 'many',
-    choices: AREA_CHOICES,
-  },
-]
+/** In English; the ids, kinds and values are the same in every language. */
+export const QUESTIONS = questionsIn(en)
 
 const AREA_IDS: ReadonlySet<string> = new Set(AREAS.map((area) => area.id))
 
@@ -72,7 +54,7 @@ function isAreaId(value: string): value is AreaId {
 }
 
 function isEnergy(value: string): value is Energy {
-  return ENERGY_CHOICES.some((choice) => choice.value === value)
+  return (ENERGY_VALUES as readonly string[]).includes(value)
 }
 
 /**
@@ -95,9 +77,7 @@ export function preferencesFromAnswers(
   const preferences: Preferences = { exploreAreas, avoidAreas }
 
   const energy = valuesOf('energy').find(isEnergy)
-  const minutes = valuesOf('time').find((value) =>
-    TIME_CHOICES.some((choice) => choice.value === value),
-  )
+  const minutes = valuesOf('time').find((value) => TIME_VALUES.includes(value))
   return {
     ...preferences,
     ...(energy !== undefined && { usualEnergy: energy }),

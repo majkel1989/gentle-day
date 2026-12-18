@@ -1,14 +1,20 @@
 import type { DayKey } from '../data/types.ts'
 
-// On-screen text is English (A-1), so the date is too, whatever the device language.
-const DATE_FORMAT = new Intl.DateTimeFormat('en-GB', {
-  weekday: 'long',
-  day: 'numeric',
-  month: 'long',
-})
+// Dates are written in the language of the app, whatever the device language (FR-11.c).
 
-/** A day as it is shown, such as "Friday 18 December". */
-export function formatDay(day: DayKey): string {
+/** A day as it is shown, such as "Friday 18 December" in `en-GB`. */
+export function formatDay(day: DayKey, locale: string): string {
   const [year = 0, month = 1, date = 1] = day.split('-').map(Number)
-  return DATE_FORMAT.format(new Date(year, month - 1, date))
+  return new Intl.DateTimeFormat(locale, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  }).format(new Date(year, month - 1, date))
+}
+
+/** A moment as its date, such as "18 December 2026" in `en-GB`. */
+export function formatDate(timestamp: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(
+    new Date(timestamp),
+  )
 }

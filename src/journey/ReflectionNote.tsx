@@ -1,9 +1,8 @@
 import { useState, type SyntheticEvent } from 'react'
+import { useLanguage } from '../i18n/context.ts'
 
 /** Long enough never to get in the way of "one line" that runs on. */
 const MAX_LENGTH = 2000
-
-const NOT_SAVED = 'That could not be saved just now. Nothing changed.'
 
 interface ReflectionNoteProps {
   question: string
@@ -23,19 +22,20 @@ export function ReflectionNote({
   const [draft, setDraft] = useState<string | undefined>(undefined)
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [problem, setProblem] = useState('')
+  const [notSaved, setNotSaved] = useState(false)
+  const t = useLanguage().language.messages
   const editing = draft !== undefined || text === undefined
 
   async function run(change: () => Promise<void>): Promise<void> {
     setBusy(true)
-    setProblem('')
+    setNotSaved(false)
     try {
       await change()
       setDraft(undefined)
       setConfirming(false)
     } catch (error) {
       console.error('Gentle Day: a reflection could not be saved.', error)
-      setProblem(NOT_SAVED)
+      setNotSaved(true)
     }
     setBusy(false)
   }
@@ -78,10 +78,10 @@ export function ReflectionNote({
           </label>
           <div className="card-actions">
             <button type="submit" className="quiet-button" disabled={busy}>
-              Keep these words
+              {t.reflection.keepWords}
             </button>
             {text !== undefined &&
-              button('Cancel', () => {
+              button(t.common.cancel, () => {
                 setDraft(undefined)
               })}
           </div>
@@ -93,19 +93,19 @@ export function ReflectionNote({
           <div className="card-actions">
             {confirming ? (
               <>
-                {button('Delete for good', () => {
+                {button(t.common.deleteForGood, () => {
                   void run(onDelete)
                 })}
-                {button('Keep it', () => {
+                {button(t.common.keepIt, () => {
                   setConfirming(false)
                 })}
               </>
             ) : (
               <>
-                {button('Edit', () => {
+                {button(t.common.edit, () => {
                   setDraft(text)
                 })}
-                {button('Delete', () => {
+                {button(t.common.delete, () => {
                   setConfirming(true)
                 })}
               </>
@@ -113,7 +113,7 @@ export function ReflectionNote({
           </div>
         </>
       )}
-      {problem !== '' && <p role="alert">{problem}</p>}
+      {notSaved && <p role="alert">{t.common.notSaved}</p>}
     </div>
   )
 }
