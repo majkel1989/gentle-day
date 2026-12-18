@@ -563,7 +563,7 @@ interface SurpriseActionsProps {
   onTry: (ideaId: string) => void
   onSave: (ideaId: string) => void
   onSkip: (ideaId: string) => void
-  /** "I'm stuck" sits in the same row as the three choices. */
+  /** "Start here" sits in the same row as the three choices. */
   children?: ReactNode
 }
 

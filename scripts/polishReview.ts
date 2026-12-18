@@ -19,7 +19,6 @@ const SAMPLES: Partial<Record<string, readonly (readonly unknown[])[]>> = {
   'common.aboutMinutes': [[1], [5]],
   'common.firstStep': [[NAME]],
   'today.smallStart': [[NAME]],
-  'stuck.startHere': [[NAME]],
   'ideas.upToMinutes': [[1], [30]],
   'ideas.change': [[NAME], [undefined]],
   'ideas.withSameName': [[NAME]],

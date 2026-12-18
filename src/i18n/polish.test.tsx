@@ -139,7 +139,7 @@ describe('the app in Polish (FR-11.c)', () => {
       })
       expect(screen.getByText('Piątek, 18 grudnia')).toBeInTheDocument()
       for (const button of screen.getAllByRole('button', {
-        name: 'Trudno mi zacząć',
+        name: 'Zacznij tu',
       })) {
         await user.click(button)
       }

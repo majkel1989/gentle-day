@@ -189,8 +189,7 @@ export const pl: Messages = {
   },
 
   stuck: {
-    button: 'Trudno mi zacząć',
-    startHere: (step: string) => `Zacznij tutaj: ${step}`,
+    button: 'Zacznij tu',
     justFive: 'Tylko pięć minut',
     smallest: 'Najmniejsza rzecz, jaką da się zrobić w dwie minuty',
   },

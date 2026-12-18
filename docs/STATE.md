@@ -9,7 +9,7 @@
 - **Lifecycle phase:** 8 Operate and evolve (phases 1 to 4 done in one Lite plan; phase 5 setup is optional)
 - **Stage:** maintain
 - **Phase:** n/a (Lite)
-- **Current task:** none · 26 of 26 tasks done
+- **Current task:** none · 27 of 27 tasks done
 - **Last release:** 1.1.0, 2026-12-18 (tag `v1.1.0`)
 - **Next action:** Owner: keep the weekly review (D-26) and the goal checks on 2026-12-31 (4 weeks, G-2) and 2027-01-14 (6 weeks, G-2); bring anything that feels off with `/brief change <request>`. A task that adds a schema version adds its sample rows to `src/test/sampleRows.ts` and runs `npm run e2e:upgrade` before the push
 
@@ -32,6 +32,8 @@ Other documents: decisions, assumptions and questions in `docs/blueprint.md` · 
 - Optional: delete the merged local branches `task/t-16-deploy`, `task/t-19-backup`, `task/t-7-today` `task/t-20-upgrade-test` `task/t-6-interview`, `task/t-8-own-tasks`, `task/t-9-help-when-stuck` and `fix/t-20-upgrade-interview` when you like (`git branch -d <name>`).
 
 ## Recent
+
+- 2026-12-18 — T-27 done on branch `task/t-27-start-here`, merged into `main` and pushed at the owner's request (no new version number yet; it is under "Unreleased" in `CHANGELOG.md`): the "I'm stuck" button now reads "Start here" ("Zacznij tu") and shows just the smallest step (FR-6.a, D-39, the owner's choice). `npm run check` (427 tests) and `npm run e2e` (122, 2 skipped) pass. No schema change and no new dependencies
 
 - 2026-12-18 — T-26 done and released as 1.1.0, approved by the owner, merged into `main` from `task/t-26-crash-screen` and pushed: a page that cannot be drawn now shows calm words, "Export a backup" and "Reload" in both languages, and the other places keep working (NFR-5.d, D-38). `npm run check` (427 tests), `npm run e2e` (122, 2 skipped) and `npm run e2e:upgrade` (4) pass. No schema change and no new dependencies. The tag `v1.1.0` is set after the live app is checked, and its message holds the result
 

@@ -30,7 +30,7 @@ Screens read and write through `data/` and never touch Dexie themselves. `engine
 | `library/` | Built-in ideas, one file per area, and their Polish words in `pl.ts` |
 | `i18n/` | Message catalogs (`catalogs/en.ts`, `catalogs/pl.ts`), plurals, language choice |
 | `ideas/`, `tasks/`, `interview/`, `journey/` | The other screens |
-| `stuck/`, `sky/`, `greeting/` | "I'm stuck" and the timer, the constellation, the greeting |
+| `stuck/`, `sky/`, `greeting/` | "Start here" and the timer, the constellation, the greeting |
 | `shell/` | Routes, service worker, update note, backup screens, crash screen |
 | `content/` | Banned words per language, date formats |
 | `styles/` | Colour, spacing and motion tokens, and the shared rules |

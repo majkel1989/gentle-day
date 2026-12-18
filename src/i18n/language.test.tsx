@@ -256,7 +256,7 @@ describe('switching the language (FR-11.b)', () => {
         expect(screen.getByTestId('greeting')).toHaveTextContent(MARK)
       })
       for (const button of screen.getAllByRole('button', {
-        name: mark("I'm stuck"),
+        name: mark('Start here'),
       })) {
         await user.click(button)
       }
@@ -287,7 +287,7 @@ describe('switching the language (FR-11.b)', () => {
     )
     const picks = screen.getByRole('region', { name: 'Picked for today' })
     const pick = await within(picks).findByRole('listitem')
-    await user.click(within(pick).getByRole('button', { name: "I'm stuck" }))
+    await user.click(within(pick).getByRole('button', { name: 'Start here' }))
     await user.click(
       within(pick).getByRole('button', { name: 'Just five minutes' }),
     )

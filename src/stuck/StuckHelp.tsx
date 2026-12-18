@@ -13,7 +13,7 @@ interface StuckHelpProps {
   onSaveStep?: (step: string) => void
 }
 
-/** "I'm stuck": the tiny first step of one thing, and a start of just five minutes (FR-6.a, FR-6.b). */
+/** "Start here": the tiny first step of one thing, and a start of just five minutes (FR-6.a, FR-6.b). */
 export function StuckHelp({
   tinyStep,
   describedBy,
@@ -48,7 +48,7 @@ export function StuckHelp({
       </button>
       {open && tinyStep !== undefined && (
         <div className="stuck-panel">
-          <p>{t.stuck.startHere(tinyStep)}</p>
+          <p>{tinyStep}</p>
           <div className="card-actions">
             <button
               type="button"

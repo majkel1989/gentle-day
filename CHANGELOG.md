@@ -2,6 +2,12 @@
 
 What changed in Gentle Day, for the people who use it. Newest first.
 
+## Unreleased
+
+### Changed
+
+- The **I'm stuck** button now says **Start here** (in Polish, **Zacznij tu**) and shows just the smallest step.
+
 ## 1.1.0 — 2026-12-18
 
 ### Added

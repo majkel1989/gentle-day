@@ -182,8 +182,7 @@ export const en = {
   },
 
   stuck: {
-    button: "I'm stuck",
-    startHere: (step: string) => `Start here: ${step}`,
+    button: 'Start here',
     justFive: 'Just five minutes',
     smallest: 'The smallest thing you could do in two minutes',
   },

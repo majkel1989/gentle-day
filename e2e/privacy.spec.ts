@@ -52,7 +52,7 @@ test('NFR-2.a, NFR-2.b using every feature makes no network request, and the app
 
   // Five minutes: the first step of an own thing, the start, then the end of the time.
   const own = section(page, 'Your own things')
-  await own.getByRole('button', { name: "I'm stuck" }).click()
+  await own.getByRole('button', { name: 'Start here' }).click()
   await own.getByRole('textbox').fill('Fill the can')
   await own.getByRole('button', { name: 'Keep it' }).click()
   await own.getByRole('button', { name: 'Just five minutes' }).click()

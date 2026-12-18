@@ -47,7 +47,7 @@ Anything you leave open simply does not show the next day.
 
 ### When you are stuck
 
-1. Press **I'm stuck**. You will see the smallest first step. For your own thing without one, the app asks you for it.
+1. Press **Start here**. You will see the smallest first step. For your own thing without one, the app asks you for it.
 2. Press **Just five minutes** to start a timer. It keeps the right time even if you close the app.
 3. When the five minutes are up, press **Stop here**, which counts as having tried it, or **Keep going**. **Not now** puts the timer away and records nothing.
 

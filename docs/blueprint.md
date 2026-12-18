@@ -76,6 +76,7 @@ The measures for G-1 and G-2 are read from the app's local history, through the 
 - Goal: G-1, G-2 · Priority: Must
 - Acceptance:
   - FR-6.a "I'm stuck" on any item shows its tiny first step. For an own task without one, it asks the owner for "the smallest thing you could do in two minutes" and saves it.
+    Changed 2026-12-18 (D-39): the button reads "Start here" (Polish "Zacznij tu") instead of "I'm stuck" ("Trudno mi zacząć"), and what it opens shows the step alone.
   - FR-6.b A "just five minutes" start runs a visible timer, and when it ends the owner can stop with a kind note or keep going. Stopping counts as having tried.
   - FR-6.c Setting today's energy to low replaces suggestions with low-energy ideas of a similar area where they exist.
 - Edge and failure cases: the timer runs while the phone sleeps or the app is closed; no low-energy idea in that area.
@@ -329,6 +330,7 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
   Why: the owner wants to read the app in their own language. Consequences: FR-11 is new; A-1 changes for on-screen text; NFR-3 and NFR-6 hold in both languages; no schema change and no new dependency; every later screen task writes its text in both languages. State: accepted 2026-12-18.
 - **D-37** Releases use semantic versions, starting at 1.0.0 (Recommended, chosen by the owner 2026-12-18). How: a major number when a backup or stored data from the version before can no longer be used as it is, a minor number for new behaviour, a patch number for fixes. The version is in `package.json`, the notes are in `CHANGELOG.md`, and each release commit gets a tag such as `v1.0.0`. Pushes to `main` still deploy between releases; a tag deploys nothing. Why 1.0.0: every planned task is done and the app has been in use on the phone since 2026-12-03. Alternative: 0.1.0, which says the app may still change in ways that break data, and NFR-5 rules that out. State: accepted 2026-12-18.
 - **D-38** How the app behaves when a page cannot be drawn (Recommended, T-26, 2026-12-18). How: each page has its own error boundary inside the frame, so the menu and the other places stay usable, and a second one covers the frame itself. Both show the same calm screen: "Export a backup" through the same export as Settings, and "Reload". It reads nothing until asked. Nothing is sent or stored about the error (NFR-2). Why: a blank installed app offers no way to save the data. Alternatives: one boundary around the whole app (simpler, but one broken page would block all the others on every reload), checking every field on restore (catches one cause only). State: accepted 2026-12-18 (T-26), open to change at the weekly review.
+- **D-39** The button that opens the first step reads "Start here" / "Zacznij tu" instead of "I'm stuck" / "Trudno mi zacząć" (Owner decides, asked 2026-12-18, T-27). How: only the words change; where the button sits and what it does stay as in D-30 and D-31, which still use the old name. What it opens shows the step without "Start here: " in front, so the words are not said twice. Why: it is clearer and, in Polish, shorter, and it invites without asking the owner to say they are struggling (NFR-6). Alternatives: "Help" / "Pomóż" (reads as instructions for the app, or as a request to help someone), "First step" / "Pierwszy krok" (a picked card already shows "First step: …" above the button), "Gentle start" / "Łagodny start". State: accepted 2026-12-18 (T-27), open to change at the weekly review.
 - **A-1** Documents, code, commits and on-screen text are in English. Validate at this checkpoint. State: confirmed 2026-11-19. Changed 2026-12-18 (D-36): on-screen text is in Polish or English (FR-11); documents, code, commits and tests stay in English
 - **A-2** Claude writes the starting library of at least 150 ideas during the build, and its quality is good enough. Validate in the library task: the owner reads 20 random ideas and keeps, edits or drops each. If more than 5 are dropped, the library gets another pass. State: confirmed 2026-11-20 (T-4): the owner reviewed 20 random ideas and reported 5 or fewer dropped. The owner can still edit or hide any idea in the app once T-10 ships
 - **A-3** The owner's phone runs a current Chrome on Android and installs the app to the home screen. Validate in the install task on the device. Changed 2026-12-03: validated in T-18, right after the deploy (D-20). State: confirmed 2026-12-03 in T-18 (owner-reported: Chrome on Android, installed to the home screen from Chrome's menu, opens standalone)
@@ -851,6 +853,21 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
   - checks run: `npm run check` (427 tests passed), `npm run e2e` (122 passed, 2 skipped), `npm run e2e:upgrade` from the live build (4 passed)
   - looked at in English light and Polish dark at phone size
   - unverified: the boundary around the frame in `main.tsx` has no test of its own; it uses the same two components. The Polish wording was shown to the owner, who then approved the release (2026-12-18)
+  - independent check: not required (Lite)
+
+### T-27 — "Start here" instead of "I'm stuck"
+- Status: done (2026-12-18)
+- Why: FR-6.a, NFR-6, D-39 (owner's request 2026-12-18)
+- Do: the new button words in both languages, the step alone in what it opens, and the tests, user guide and its picture to match. No schema change, no new dependency, no change of behaviour.
+- Done when: [x] the button reads "Start here" / "Zacznij tu" on the surprise, picks, own things and suggestions, and opens the step alone; [x] no on-screen text says "I'm stuck" or "Trudno mi zacząć"; [x] regression: the five minutes and the prompt for a missing step work as before
+- Verify: `npm run check`; `npm run e2e`
+- Docs to update: `docs/user-guide.md` (When you are stuck, and the picture of Today), `docs/technical.md` (the `stuck/` row)
+- Size: S · Model: standard
+- Evidence:
+  - FR-6.a verified by `src/stuck/stuck.test.tsx`, `src/i18n/polish.test.tsx` and `src/i18n/language.test.tsx` with the new words: 15 tests failed before the change and pass after it
+  - looked at on the production build at phone size, light, in English and Polish, with the button open on the surprise, a pick and the suggestions
+  - old words: a search of `src`, `e2e`, `scripts` and the guides finds none
+  - checks run: `npm run check` (427 tests passed), `npm run e2e` (122 passed, 2 skipped). `npm run e2e:upgrade` not run here (no schema change; it runs before each deploy)
   - independent check: not required (Lite)
 
 ## Checks

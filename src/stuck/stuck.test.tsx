@@ -60,7 +60,7 @@ async function firstSuggestion(): Promise<HTMLElement> {
 type User = ReturnType<typeof userEvent.setup>
 
 async function stuckOn(user: User, item: HTMLElement): Promise<void> {
-  await user.click(within(item).getByRole('button', { name: "I'm stuck" }))
+  await user.click(within(item).getByRole('button', { name: 'Start here' }))
 }
 
 async function startFiveMinutes(user: User, item: HTMLElement): Promise<void> {
@@ -111,7 +111,7 @@ function pageText(): string {
   return document.body.textContent
 }
 
-describe("I'm stuck (FR-6.a)", () => {
+describe('Start here (FR-6.a)', () => {
   it('FR-6.a shows the tiny first step of a suggestion', async () => {
     const user = userEvent.setup()
     render(<TodayPage day={DAY} />)
@@ -121,7 +121,7 @@ describe("I'm stuck (FR-6.a)", () => {
     expect(item.textContent).not.toContain(step)
     await stuckOn(user, item)
 
-    expect(within(item).getByText(`Start here: ${step}`)).toBeInTheDocument()
+    expect(within(item).getByText(step)).toBeInTheDocument()
   })
 
   it('FR-6.a shows the tiny first step of the surprise and of a pick', async () => {
@@ -134,14 +134,12 @@ describe("I'm stuck (FR-6.a)", () => {
     await stuckOn(user, surprise)
     const title = titleOf(surprise)
     expect(
-      within(surprise).getByText(`Start here: ${ideaTitled(title).tinyStep}`),
+      within(surprise).getByText(ideaTitled(title).tinyStep),
     ).toBeInTheDocument()
 
     const [pick] = within(region('Picked for today')).getAllByRole('listitem')
     await stuckOn(user, pick)
-    expect(
-      within(pick).getByText(`Start here: ${first.tinyStep}`),
-    ).toBeInTheDocument()
+    expect(within(pick).getByText(first.tinyStep)).toBeInTheDocument()
   })
 
   it('FR-6.a asks for a first step on an own thing without one, and saves it', async () => {
@@ -168,7 +166,7 @@ describe("I'm stuck (FR-6.a)", () => {
     await user.click(within(item).getByRole('button', { name: 'Keep it' }))
 
     expect(
-      await within(item).findByText('Start here: Take one thing down'),
+      await within(item).findByText('Take one thing down'),
     ).toBeInTheDocument()
     expect(await listTasks()).toMatchObject([
       { title: 'Sort the shelf', tinyStep: 'Take one thing down' },
