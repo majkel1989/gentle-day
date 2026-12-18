@@ -2,7 +2,7 @@
 
 What changed in Gentle Day, for the people who use it. Newest first.
 
-## Unreleased
+## 1.1.1 — 2026-12-18
 
 ### Changed
 

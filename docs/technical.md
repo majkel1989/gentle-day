@@ -1,6 +1,6 @@
 # Gentle Day — technical documentation
 
-Status: approved 2026-12-18 · Updated: 2026-12-18 · Describes version: 1.1.0
+Status: approved 2026-12-18 · Updated: 2026-12-18 · Describes version: 1.1.1
 
 ## In short
 

@@ -1,6 +1,6 @@
 # Gentle Day — user guide
 
-Status: approved 2026-12-18 · Updated: 2026-12-18 · For version: 1.1.0
+Status: approved 2026-12-18 · Updated: 2026-12-18 · For version: 1.1.1
 
 ## In short
 
