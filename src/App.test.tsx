@@ -75,6 +75,23 @@ describe('App shell', () => {
     ).toBeInTheDocument()
   })
 
+  it('Settings has no placeholder line, and other places keep their intro', () => {
+    window.location.hash = '#/settings'
+    const { unmount } = render(<App updated={false} />)
+    const heading = screen.getByRole('heading', { level: 2, name: 'Settings' })
+
+    expect(screen.queryByText(/will appear here/)).not.toBeInTheDocument()
+    // No empty line is left where it was.
+    expect(heading.parentElement?.querySelector('p:empty')).toBeNull()
+    unmount()
+
+    window.location.hash = '#/ideas'
+    render(<App updated={false} />)
+    expect(
+      screen.getByText('Small ideas to browse, keep, change or add to.'),
+    ).toBeInTheDocument()
+  })
+
   it('NFR-1.c shows a calm note after an update, which can be closed', async () => {
     const user = userEvent.setup()
     render(<App updated />)

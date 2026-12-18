@@ -104,11 +104,8 @@ function App({ updated }: AppProps) {
         <h2 ref={headingRef} tabIndex={-1}>
           {place.label}
         </h2>
-        {place.id === 'today' ? (
-          <Greeting day={day} />
-        ) : (
-          <p className="place-intro">{place.intro}</p>
-        )}
+        {place.id === 'today' && <Greeting day={day} />}
+        {'intro' in place && <p className="place-intro">{place.intro}</p>}
         {place.id === 'today' && <BackupHint />}
         {place.id === 'today' && <TodayPage day={day} />}
         {place.id === 'ideas' && <IdeasPage />}

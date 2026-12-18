@@ -13,11 +13,8 @@ export const PLACES = [
     label: 'Journey',
     intro: 'Your night sky, and a calm look back at what you tried.',
   },
-  {
-    id: 'settings',
-    label: 'Settings',
-    intro: 'Settings will appear here.',
-  },
+  // No intro: each section of Settings has its own heading and words.
+  { id: 'settings', label: 'Settings' },
 ] as const
 
 /** The optional interview (FR-1): reached by its address, from the first open and from Settings, not from the bar. */
