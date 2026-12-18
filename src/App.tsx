@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { getSetting } from './data/settings.ts'
+import { IdeasPage } from './ideas/IdeasPage.tsx'
 import { InterviewPage } from './interview/InterviewPage.tsx'
 import { InterviewSection } from './interview/InterviewSection.tsx'
 import {
@@ -102,6 +103,7 @@ function App({ updated }: AppProps) {
         </h2>
         <p className="place-intro">{place.intro}</p>
         {place.id === 'today' && <TodayPage day={day} />}
+        {place.id === 'ideas' && <IdeasPage />}
         {place.id === 'interview' && <InterviewPage />}
         {place.id === 'tasks' && <TasksPage day={day} />}
         {place.id === 'settings' && (

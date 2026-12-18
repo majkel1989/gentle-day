@@ -45,15 +45,13 @@ export function listIdeaEdits(): Promise<IdeaEdit[]> {
   return db.ideaEdits.toArray()
 }
 
-/** Adds the changed fields to any earlier edit of the same built-in idea (FR-2.e). */
-export async function saveIdeaEdit(
+/** Sets everything that differs from a built-in idea, kept apart from the library (FR-2.e). */
+export async function replaceIdeaEdit(
   ideaId: string,
   changes: Partial<IdeaFields>,
 ): Promise<void> {
-  await db.transaction('rw', db.ideaEdits, async () => {
-    const current = await db.ideaEdits.get(ideaId)
-    await db.ideaEdits.put({ ...current, ...changes, ideaId })
-  })
+  if (Object.keys(changes).length === 0) await db.ideaEdits.delete(ideaId)
+  else await db.ideaEdits.put({ ...changes, ideaId })
 }
 
 /** Brings back the built-in version of an idea. */
@@ -88,6 +86,26 @@ export async function saveOwnIdea(
   return idea
 }
 
-export function removeOwnIdea(id: string): Promise<void> {
-  return db.ownIdeas.delete(id)
+/**
+ * Deletes an own idea and takes it off any day where it is still open, so no unseen place stays (D-27).
+ * One that was tried keeps its row, marked as removed, because its star is never taken away (FR-7.b).
+ */
+export async function removeOwnIdea(id: string): Promise<void> {
+  await db.transaction('rw', db.ownIdeas, db.ideaLog, db.picks, async () => {
+    await db.picks
+      .filter(
+        (pick) =>
+          pick.status === 'open' &&
+          pick.ref.kind === 'idea' &&
+          pick.ref.ideaId === id,
+      )
+      .modify({ status: 'let-go' })
+    const tried = await db.ideaLog
+      .where('ideaId')
+      .equals(id)
+      .filter((entry) => entry.kind === 'tried')
+      .count()
+    if (tried > 0) await db.ownIdeas.update(id, { removed: true })
+    else await db.ownIdeas.delete(id)
+  })
 }

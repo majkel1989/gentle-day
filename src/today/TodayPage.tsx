@@ -164,13 +164,16 @@ function PickCard({
               </div>
             </details>
           </div>
-          <StuckHelp
-            tinyStep={tinyStep}
-            describedBy={titleId}
-            busy={busy}
-            onStart={onStart}
-            onSaveStep={onSaveStep}
-          />
+          {/* A draft idea may have no first step; only an own thing is asked for one. */}
+          {(tinyStep !== undefined || pick.ref.kind === 'task') && (
+            <StuckHelp
+              tinyStep={tinyStep}
+              describedBy={titleId}
+              busy={busy}
+              onStart={onStart}
+              onSaveStep={onSaveStep}
+            />
+          )}
         </>
       )}
     </li>

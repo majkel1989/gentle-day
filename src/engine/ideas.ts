@@ -44,7 +44,8 @@ function withEdit(idea: LibraryIdea, edit: IdeaEdit | undefined): Idea {
     minutes: edit.minutes ?? idea.minutes,
     energy: edit.energy ?? idea.energy,
     tinyStep: edit.tinyStep ?? idea.tinyStep,
-    door: edit.door ?? idea.door,
+    // An empty one means the owner cleared it.
+    door: (edit.door ?? idea.door) || undefined,
   }
 }
 
@@ -55,7 +56,8 @@ function isFilled(text: string | undefined): text is string {
 /** An own idea counts only when it is not a draft and every field is filled in (FR-2.d). */
 function ownToIdea(own: OwnIdea): Idea | undefined {
   const { id, draft, title, area, minutes, energy, tinyStep, door } = own
-  if (draft || !isFilled(title) || !isFilled(tinyStep)) return undefined
+  if (own.removed || draft || !isFilled(title) || !isFilled(tinyStep))
+    return undefined
   if (area === undefined || energy === undefined) return undefined
   if (minutes === undefined || minutes <= 0) return undefined
   return { id, title, area, minutes, energy, tinyStep, door }

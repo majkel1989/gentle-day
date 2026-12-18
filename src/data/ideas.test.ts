@@ -7,8 +7,8 @@ import {
   listOwnIdeas,
   logIdea,
   removeOwnIdea,
+  replaceIdeaEdit,
   resetIdeaEdit,
-  saveIdeaEdit,
   saveOwnIdea,
   setIdeaState,
 } from './ideas.ts'
@@ -81,24 +81,22 @@ describe('what was tried and skipped', () => {
 
 describe('edits to built-in ideas', () => {
   it('FR-2.e stores only the changed fields, apart from the library', async () => {
-    await saveIdeaEdit('body-001', { title: 'A slower walk' })
+    await replaceIdeaEdit('body-001', { title: 'A slower walk' })
 
     expect(await listIdeaEdits()).toEqual([
       { ideaId: 'body-001', title: 'A slower walk' },
     ])
   })
 
-  it('FR-2.e later edits add to earlier ones', async () => {
-    await saveIdeaEdit('body-001', { title: 'A slower walk' })
-    await saveIdeaEdit('body-001', { minutes: 20 })
+  it('FR-2.e a later edit takes the place of the earlier one', async () => {
+    await replaceIdeaEdit('body-001', { title: 'A slower walk' })
+    await replaceIdeaEdit('body-001', { minutes: 20 })
 
-    expect(await listIdeaEdits()).toEqual([
-      { ideaId: 'body-001', title: 'A slower walk', minutes: 20 },
-    ])
+    expect(await listIdeaEdits()).toEqual([{ ideaId: 'body-001', minutes: 20 }])
   })
 
   it('FR-2.e an edit can be undone to bring back the built-in idea', async () => {
-    await saveIdeaEdit('body-001', { title: 'A slower walk' })
+    await replaceIdeaEdit('body-001', { title: 'A slower walk' })
 
     await resetIdeaEdit('body-001')
 

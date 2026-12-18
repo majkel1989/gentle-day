@@ -161,8 +161,19 @@ export async function loadToday(day: DayKey): Promise<TodayView> {
 
   const ideaById = new Map(ideas.map((idea) => [idea.id, idea]))
   const taskById = new Map(tasks.map((task) => [task.id, task]))
-  const sourceOf = (ref: PickRef) =>
-    ref.kind === 'idea' ? ideaById.get(ref.ideaId) : taskById.get(ref.taskId)
+  // A picked own idea stays in view when it became a draft, or was deleted after it was done.
+  const ownById = new Map(ownIdeas.map((own) => [own.id, own]))
+  const sourceOf = (
+    ref: PickRef,
+  ): { title: string; tinyStep?: string | undefined } | undefined => {
+    if (ref.kind === 'task') return taskById.get(ref.taskId)
+    const own = ownById.get(ref.ideaId)
+    if (own === undefined) return ideaById.get(ref.ideaId)
+    const { title, tinyStep } = own
+    return title === undefined
+      ? undefined
+      : { title, tinyStep: tinyStep || undefined }
+  }
   const items = picks.flatMap((pick): TodayItem[] => {
     if (!SHOWN_ON_TODAY.has(pick.status)) return []
     const source = sourceOf(pick.ref)
@@ -189,7 +200,9 @@ export async function loadToday(day: DayKey): Promise<TodayView> {
       .map((entry) => entry.ideaId),
   )
   // Time for something since deleted is not shown.
-  const timed = record && sourceOf(record.ref)
+  const timedIdea =
+    record?.ref.kind === 'idea' ? ownById.get(record.ref.ideaId) : undefined
+  const timed = record && !timedIdea?.removed ? sourceOf(record.ref) : undefined
   return {
     timer: record && timed && { record, title: timed.title },
     lowEnergy: energyToday === 'low',

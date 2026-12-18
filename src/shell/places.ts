@@ -9,7 +9,7 @@ export const PLACES = [
   {
     id: 'ideas',
     label: 'Ideas',
-    intro: 'The library of small ideas will appear here.',
+    intro: 'Small ideas to browse, keep, change or add to.',
   },
   {
     id: 'journey',

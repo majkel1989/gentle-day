@@ -272,6 +272,13 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
   - A timer left running into another day still shows on Today and counts for the day it started.
   - "Low energy today" is a checkbox above the suggestions. It lasts for that day only, and the surprise does not change (D-17).
   Why: the calmest reading of FR-6 with no schema change and no accidental stars. Alternatives: the start putting the thing on today's list at once (a fourth thing would be refused), counting a try the moment the time ends (records things the owner did not do). State: accepted 2026-12-18 (T-9), open to change at the weekly review.
+- **D-31** How the Ideas place behaves where FR-2 leaves room (Recommended, T-10, 2026-12-18). How:
+  - The list shows 20 ideas at a time, own ones first, with filters for area, energy, longest time, and what to show: all, saved for later, own, or hidden. Hidden ideas appear only under "Hidden".
+  - An own idea needs only a name; until every part but the door is filled in it is a draft. A built-in idea must stay complete. Two ideas may share a name, and the app says so.
+  - An edit of a built-in idea stores only the fields that differ from the bundled one, so an update still reaches the others. "Bring back the original" drops the edit.
+  - Deleting an own idea takes a second tap and lets go an open pick of it (D-27). One that was tried keeps its row, marked `removed`, because a star is never taken away (FR-7.b). No schema change.
+  - A picked own idea that becomes a draft stays on Today; it offers "I'm stuck" only if it still has a first step.
+  Why: the calmest reading of FR-2 that keeps every star and needs no schema change. Alternatives: an "add to today" button on each idea (not asked for by FR-2; a candidate for the weekly review), refusing duplicate names (stricter than needed). State: accepted 2026-12-18 (T-10), open to change at the weekly review.
 - **A-1** Documents, code, commits and on-screen text are in English. Validate at this checkpoint. State: confirmed 2026-11-19
 - **A-2** Claude writes the starting library of at least 150 ideas during the build, and its quality is good enough. Validate in the library task: the owner reads 20 random ideas and keeps, edits or drops each. If more than 5 are dropped, the library gets another pass. State: confirmed 2026-11-20 (T-4): the owner reviewed 20 random ideas and reported 5 or fewer dropped. The owner can still edit or hide any idea in the app once T-10 ships
 - **A-3** The owner's phone runs a current Chrome on Android and installs the app to the home screen. Validate in the install task on the device. Changed 2026-12-03: validated in T-18, right after the deploy (D-20). State: confirmed 2026-12-03 in T-18 (owner-reported: Chrome on Android, installed to the home screen from Chrome's menu, opens standalone)
@@ -554,14 +561,22 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
   - independent check: not required (Lite)
 
 ### T-10 — Browse and edit the library
-- Status: todo
+- Status: done
 - Why: FR-2
 - Depends on: T-4, T-3
 - Do: the Ideas place with filters by area, energy and time, save and hide, add own ideas with drafts, and edit any idea, with edits stored apart from the bundled library so updates keep them. Removing an own idea that is picked today must not leave an open place on Today that cannot be seen (D-27).
-- Done when: FR-2.b, FR-2.c, FR-2.d and FR-2.e hold in tests, including a library update that keeps an owner edit
+- Done when: [x] FR-2.b, [x] FR-2.c, [x] FR-2.d and [x] FR-2.e hold in tests, including a library update that keeps an owner edit
 - Verify: `npm test -- ideas`; `npm run e2e -- ideas`
 - Size: M · Model: standard
-- Evidence: —
+- Evidence (2026-12-18):
+  - FR-2.b verified by `src/ideas/IdeasPage.test.tsx`: filters by area, energy and time together, "Saved for later" with save and take back, a kind empty note, and 20 more on request
+  - FR-2.c verified: a hidden idea leaves the list, is found under "Hidden", can be shown again, and is no longer suggested on Today
+  - FR-2.d verified: a complete own idea is added and listed first; a name alone is kept as a draft that is not suggested, and can be finished; deleting takes a second tap, leaves no unseen place on Today (D-27) and keeps the row of a tried idea
+  - FR-2.e verified: only changed fields are stored, an edit survives a library that renames the same idea while other new values come through, and the original can be brought back
+  - checks run: `npm run check` (Prettier, ESLint, `tsc -b`, Vitest: 27 files, 257 tests passed) and `npm run e2e` (32 passed, including `e2e/ideas.spec.ts` on desktop Chrome and Pixel 7). `npm run e2e:upgrade` not run here (no schema change; CI runs it before a deploy). No new dependencies
+  - looked at by hand: the built app at phone size (375×812), the list in the dark theme and the edit form in the light theme. The pane logged that the service worker could not register; that code is unchanged and its end-to-end tests pass
+  - unverified on the phone
+  - independent check: not required (Lite)
 
 ### T-11 — Reflection and calm history
 - Status: todo

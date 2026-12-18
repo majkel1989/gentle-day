@@ -112,7 +112,12 @@ export interface IdeaFields {
 export type IdeaEdit = { ideaId: string } & Partial<IdeaFields>
 
 /** An idea the owner wrote. A draft is half filled in and is never suggested (FR-2.d). */
-export type OwnIdea = { id: string; draft: boolean } & Partial<IdeaFields>
+export type OwnIdea = {
+  id: string
+  draft: boolean
+  /** Deleted after it was tried: kept for the history and the sky, shown nowhere else (FR-7.b). */
+  removed?: boolean
+} & Partial<IdeaFields>
 
 export interface Reflection {
   day: DayKey
