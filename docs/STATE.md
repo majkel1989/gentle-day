@@ -9,9 +9,9 @@
 - **Lifecycle phase:** 6 Build and verify (phases 1 to 4 done in one Lite plan; phase 5 setup is optional)
 - **Stage:** build
 - **Phase:** n/a (Lite)
-- **Current task:** T-17 — Install on the phone and first-week trial · 23 of 24 tasks done · T-17 in progress (owner task, waiting for the owner's report)
+- **Current task:** none · 24 of 24 tasks done
 - **Last release:** none yet
-- **Next action:** Owner, for T-17: time one morning from opening the app to having picked something (FR-4.e) and give the opened dates from 2026-12-03 to 12-09 (G-1 count); on 2026-12-25 check the storage message again (A-4) and decide on an outside reminder (Q-4). Report with `/blueprint build`. The other T-17 checks passed on 2026-12-18 (owner-reported). A task that adds a schema version adds its sample rows to `src/test/sampleRows.ts` and runs `npm run e2e:upgrade` before the push
+- **Next action:** Owner: keep the weekly review (D-26) and the goal checks on 2026-12-31 (4 weeks, G-2) and 2027-01-14 (6 weeks, G-2); bring anything that feels off with `/brief change <request>`. Optional next stages: `/blueprint check` to close the build, then `/blueprint techdoc` and `/blueprint guide`. A task that adds a schema version adds its sample rows to `src/test/sampleRows.ts` and runs `npm run e2e:upgrade` before the push
 
 ## Blueprint
 
@@ -27,11 +27,13 @@ Other documents: decisions, assumptions and questions in `docs/blueprint.md` · 
 
 ## Waiting on the owner
 
-- Every push to `main` now deploys, so each push still needs your go-ahead. Export a backup on the phone from time to time and copy it off the phone; from T-14 on, Today shows a gentle hint when the last backup is 30 days old. Day 1 of the goal measures was 2026-12-03 (D-23). Export a backup on day 8, 2026-12-10, so the G-1 count over days 1 to 7 can be read. The goal checks fall on 2026-12-10 (1 week), 2026-12-17 (2 weeks, with G-1's calm rating), 2026-12-31 (4 weeks, G-2) and 2027-01-14 (6 weeks, G-2). After T-17: Q-4, whether an outside reminder is needed.
+- Every push to `main` now deploys, so each push still needs your go-ahead. Export a backup on the phone from time to time and copy it off the phone; from T-14 on, Today shows a gentle hint when the last backup is 30 days old. Day 1 of the goal measures was 2026-12-03 (D-23). Export a backup on day 8, 2026-12-10, so the G-1 count over days 1 to 7 can be read. The goal checks fall on 2026-12-10 (1 week), 2026-12-17 (2 weeks, with G-1's calm rating), 2026-12-31 (4 weeks, G-2) and 2027-01-14 (6 weeks, G-2).
 - From T-18 on, the weekly review (D-26): keep a short note on the phone of anything that feels off, and once a week turn it into change requests with `/brief change <request>`, one per run. Data at risk or an app that will not open goes to `/brief change` at once. From day 1 on, also rate how calm the week felt, from 1 to 5 (G-1). Day 1 was 2026-12-03, so the reviews fall on days 8, 15, 22, 29 and so on: 2026-12-10, 12-17, 12-24, 12-31 and every 7 days after, together with the goal checks. Each review leaves one line under Recent.
 - Optional: delete the merged local branches `task/t-16-deploy`, `task/t-19-backup`, `task/t-7-today` `task/t-20-upgrade-test` `task/t-6-interview`, `task/t-8-own-tasks`, `task/t-9-help-when-stuck` and `fix/t-20-upgrade-interview` when you like (`git branch -d <name>`).
 
 ## Recent
+
+- 2026-12-18 — T-17 done (owner-reported): opening the app to having picked something takes under 2 minutes (FR-4.e); the app was opened on 5 or 6 of days 1 to 7 (G-1 first-week measure met); Settings still shows the storage as kept safe after 15 days (A-4 confirmed); Q-4 answered: the greeting is enough, no outside reminder. All 24 tasks are done
 
 - 2026-12-18 — T-23 done and T-24 seen on the phone: after the deploy of `b721a0e` the owner checked the app on the phone, in Polish and with the tidied screens, and reported all good
 
