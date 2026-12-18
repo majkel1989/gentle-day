@@ -27,21 +27,21 @@ const areas: Record<AreaId, string> = {
   skills: 'Umiejętności',
   nature: 'Przyroda',
   home: 'Dom',
-  social: 'Łagodne kroki w stronę ludzi',
+  social: 'Małe kroki wśród ludzi',
   career: 'Praca i możliwości',
 }
 
 const energies: Record<Energy, string> = {
-  low: 'Mała',
+  low: 'Niska',
   medium: 'Średnia',
-  high: 'Duża',
+  high: 'Wysoka',
 }
 
 /** The energy of an idea, as its details say it. */
 const energyDetails: Record<Energy, string> = {
-  low: 'mało energii',
-  medium: 'średnio energii',
-  high: 'dużo energii',
+  low: 'niska energia',
+  medium: 'średnia energia',
+  high: 'wysoka energia',
 }
 
 /** Keyed by `Date.getDay()`: 0 is Sunday. */
@@ -63,7 +63,7 @@ export const pl: Messages = {
   weekdays,
 
   common: {
-    notSaved: 'Teraz nie udaje się tego zapisać. Nic się nie zmieniło.',
+    notSaved: 'Nie da się teraz tego zapisać. Nic się nie zmieniło.',
     giveWords: 'Wystarczy kilka słów.',
     closeNote: 'Zamknij komunikat',
     cancel: 'Anuluj',
@@ -71,7 +71,7 @@ export const pl: Messages = {
     addIt: 'Dodaj',
     edit: 'Edytuj',
     delete: 'Usuń',
-    deleteForGood: 'Usuń na zawsze',
+    deleteForGood: 'Usuń trwale',
     keepIt: 'Zostaw',
     added: 'Dodano.',
     saved: 'Zapisano.',
@@ -93,22 +93,23 @@ export const pl: Messages = {
     ideas: {
       label: 'Pomysły',
       intro:
-        'Małe pomysły do przeglądania, zapisywania, zmieniania i dodawania.',
+        'Małe pomysły do przeglądania. Możesz je zapisać na później, zmienić albo dodać własne.',
     },
     journey: {
       label: 'Droga',
-      intro: 'Twoje nocne niebo i spokojne spojrzenie na to, co już za tobą.',
+      intro:
+        'Twoje nocne niebo i to, co już za tobą. Do obejrzenia na spokojnie.',
     },
     settings: { label: 'Ustawienia' },
     interview: {
       label: 'Kilka pytań',
       intro:
-        'Wszystkie pytania są nieobowiązkowe. Odpowiedzi pomagają dopasować pomysły do ciebie, a w Ustawieniach możesz je zmienić w każdej chwili.',
+        'Każde pytanie można pominąć. Odpowiedzi pomagają dopasować pomysły do ciebie, a w Ustawieniach zmienisz je w każdej chwili.',
     },
     tasks: {
-      label: 'Twoje sprawy',
+      label: 'Własne sprawy',
       intro:
-        'Jednorazowe sprawy i małe stałe zwyczaje. Gdy przyjdzie ich dzień, znajdziesz je na stronie Dzisiaj.',
+        'Sprawy jednorazowe i takie, które wracają w wybrane dni tygodnia. W swoim dniu pojawią się na stronie Dzisiaj.',
     },
   },
 
@@ -116,50 +117,50 @@ export const pl: Messages = {
   greetings: {
     morning: [
       'Dzień dobry. Nie ma pośpiechu.',
-      'Poranek. Można zacząć powoli.',
+      'Dzień dobry. Można zacząć powoli.',
       'Dzień dobry. Miło cię widzieć.',
-      'Niech ten poranek będzie łagodny.',
+      'Spokojnego poranka.',
       'Cześć, miłego poranka.',
     ],
     afternoon: [
       'Dzień dobry. Wszystko we własnym tempie.',
       'Cześć. Spokojnego popołudnia.',
-      'Miłego popołudnia. Dobrze cię widzieć.',
-      'Popołudnie. Jest czas na coś małego.',
+      'Miłego popołudnia. Fajnie, że jesteś.',
+      'Popołudnie to dobra pora na coś małego.',
       'Cześć, miłego popołudnia.',
     ],
     evening: [
-      'Dobry wieczór. Powoli też jest dobrze.',
+      'Dobry wieczór. Wieczorem nie ma się dokąd spieszyć.',
       'Cześć. Spokojnego wieczoru.',
       'Dobry wieczór. Miło, że tu jesteś.',
-      'Wieczór. Rozgość się, jak chcesz.',
+      'Dobry wieczór. Rozgość się.',
       'Cześć, miłego wieczoru.',
     ],
     back: [
-      'Witaj z powrotem. Dobrze cię znów widzieć.',
-      'Witaj ponownie. Zacznij, gdzie chcesz.',
-      'Cześć znowu. Dobrze, że zaglądasz.',
+      'Witaj z powrotem. Miło cię znów widzieć.',
+      'Witaj ponownie. Zacznij od tego, na co masz ochotę.',
+      'Cześć. Dobrze, że zaglądasz.',
       'Jak miło, że znów tu jesteś.',
-      'Dobrze, że jesteś. Jedna mała rzecz to już dużo.',
+      'Dobrze, że jesteś. Jedna mała rzecz w zupełności wystarczy.',
     ],
   },
 
   today: {
     notRead:
-      'Teraz nie udaje się wczytać strony Dzisiaj. W twoich danych nic się nie zmieniło. Ponowne uruchomienie aplikacji może pomóc.',
+      'Nie da się teraz wczytać strony Dzisiaj. Z twoimi danymi nic się nie stało. Czasem pomaga ponowne otwarcie aplikacji.',
     surpriseHeading: 'Niespodzianka na dziś',
     noSurprise: 'Dziś bez niespodzianki: wszystkie pomysły odpoczywają.',
     setAside: 'Odłożona na bok. Jutro pojawi się kolejna niespodzianka.',
     onList: 'Jest już na dzisiejszej liście.',
-    tryIt: 'Spróbuj dziś',
+    tryIt: 'Wypróbuj dziś',
     savedForLater: 'Zapisano na później.',
     saveForLater: 'Zapisz na później',
     skip: 'Pomiń',
     picksHeading: 'Wybrane na dziś',
     nothingPicked:
-      'Na razie nic nie wybrano. Wystarczy jedna mała rzecz, a spokojny dzień też jest w porządku.',
-    full: 'Trzy naraz to już sporo. Gdy któraś zostanie zrobiona albo odpuszczona, zrobi się miejsce na kolejną.',
-    offer: 'Ta rzecz wciąż wraca. Coś lżejszego też jest w porządku.',
+      'Na razie nic nie wybrano. Wystarczy jedna mała rzecz, a spokojny dzień to też dobry dzień.',
+    full: 'Trzy naraz w zupełności wystarczą. Kiedy jedna zniknie z listy, zrobi się miejsce na następną.',
+    offer: 'Ta rzecz wciąż wraca. Może tym razem coś lżejszego?',
     smallStart: (title: string) => `Mały początek: ${title}`,
     done: 'Zrobione',
     otherOptions: 'Inne możliwości',
@@ -170,55 +171,54 @@ export const pl: Messages = {
     after: {
       done: 'Zrobione. Liczy się każda próba.',
       carry: 'Przeniesiono na jutro.',
-      shrink: 'Zmniejszone: teraz tylko pierwszy krok.',
-      letGo: 'Odpuszczono. To w porządku.',
+      shrink: 'Został tylko pierwszy krok.',
+      letGo: 'Odpuszczono. Nic nie szkodzi.',
       park: 'Odłożono na później.',
     },
-    ownHeading: 'Twoje sprawy',
+    ownHeading: 'Własne sprawy',
     addToToday: 'Dodaj na dziś',
     addedToToday: 'Dodano na dziś.',
-    ownLink: 'Dodaj lub zmień swoje sprawy',
+    ownLink: 'Dodaj lub zmień własne sprawy',
     ideasHeading: 'Kilka pomysłów',
     lowEnergy: 'Dziś mało energii',
     lighter: 'Lżejsze pomysły na dziś.',
-    noIdeas: 'Na razie nie ma innych pomysłów do pokazania.',
+    noIdeas: 'Na razie nie ma innych pomysłów.',
     showOther: 'Pokaż inne pomysły',
     otherShown: 'Oto kilka innych pomysłów.',
-    restDay:
-      'Dzień odpoczynku też jest w porządku. Dziś nic nie musi się wydarzyć.',
+    restDay: 'Odpoczynek też się liczy. Dziś nic nie musi się wydarzyć.',
   },
 
   stuck: {
     button: 'Trudno mi zacząć',
     startHere: (step: string) => `Zacznij tutaj: ${step}`,
     justFive: 'Tylko pięć minut',
-    smallest: 'Najmniejsza rzecz na dwie minuty',
+    smallest: 'Najmniejsza rzecz, jaką da się zrobić w dwie minuty',
   },
 
   timer: {
     heading: 'Pięć minut',
     carryOn: 'Rób swoje, jak długo chcesz.',
     ended: 'Minęło pięć minut.',
-    stop: 'Zakończ tutaj',
+    stop: 'Zakończ',
     keepGoing: 'Jeszcze trochę',
     notNow: 'Nie teraz',
-    stopped: 'Na tym koniec. Pięć minut to prawdziwy początek.',
+    stopped: 'Wystarczy na teraz. Pięć minut to już dobry początek.',
   },
 
   ideas: {
     notRead:
-      'Teraz nie udaje się wczytać pomysłów. W twoich danych nic się nie zmieniło. Ponowne uruchomienie aplikacji może pomóc.',
-    empty: 'Teraz nic tu nie ma.',
+      'Nie da się teraz wczytać pomysłów. Z twoimi danymi nic się nie stało. Czasem pomaga ponowne otwarcie aplikacji.',
+    empty: 'Na razie nic tu nie ma.',
     draft:
       'Szkic. Nie pojawia się w propozycjach, dopóki brakuje którejś części.',
-    ownHeading: 'Twoje własne',
+    ownHeading: 'Własne pomysły',
     addOwn: 'Dodaj własny pomysł',
     listHeading: 'Lista pomysłów',
     filter: 'Filtry',
     show: 'Pokaż',
     showAll: 'Wszystkie pomysły',
     showSaved: 'Zapisane na później',
-    showOwn: 'Twoje własne',
+    showOwn: 'Własne',
     showHidden: 'Ukryte',
     area: 'Obszar',
     energy: 'Energia',
@@ -232,39 +232,39 @@ export const pl: Messages = {
     bringBack: 'Przywróć oryginał',
     showMore: 'Pokaż więcej pomysłów',
     change: (title: string | undefined) => `Zmień: ${title ?? 'ten pomysł'}`,
-    hidden: 'Ukryte. Nie pojawi się w propozycjach.',
-    originalBack: 'Oryginał wrócił.',
+    hidden: 'Ukryto. Nie pojawi się w propozycjach.',
+    originalBack: 'Przywrócono oryginał.',
     addedDraft: 'Dodano jako szkic.',
     savedDraft: 'Zapisano jako szkic.',
     withSameName: (said: string) =>
-      `${said} Inny pomysł też ma tę nazwę; oba zostają.`,
+      `${said} Inny pomysł ma już taką nazwę. Oba zostają.`,
   },
 
   ideaForm: {
-    what: 'Co to takiego?',
+    what: 'Nazwa pomysłu',
     area: 'Obszar',
     notChosen: 'Nie wybrano',
     minutes: 'Przybliżony czas w minutach',
     energy: 'Energia',
     tinyStep: 'Najmniejszy pierwszy krok',
-    door: 'Dokąd to może prowadzić (nieobowiązkowe)',
+    door: 'Co może z tego wyrosnąć (nieobowiązkowe)',
     badTime: 'Podaj czas jako pełną liczbę minut.',
     notComplete:
-      'Uzupełnij wszystkie pola. Puste może zostać tylko „Dokąd to może prowadzić”.',
+      'Uzupełnij wszystkie pola. Puste może zostać tylko „Co może z tego wyrosnąć”.',
     draftNote:
       'Wystarczy sama nazwa. Dopóki reszta nie jest uzupełniona, to szkic i nie pojawia się w propozycjach.',
   },
 
   tasks: {
     notRead:
-      'Teraz nie udaje się wczytać twoich spraw. W twoich danych nic się nie zmieniło. Ponowne uruchomienie aplikacji może pomóc.',
+      'Nie da się teraz wczytać twoich spraw. Z twoimi danymi nic się nie stało. Czasem pomaga ponowne otwarcie aplikacji.',
     noDay: 'Wybierz dzisiejszy lub późniejszy dzień.',
     noWeekday: 'Wybierz co najmniej jeden dzień tygodnia.',
     empty: 'Na razie nic tu nie ma. Możesz coś dodać w dowolnej chwili.',
     back: 'Wróć do strony Dzisiaj',
     addHeading: 'Dodaj sprawę',
-    listHeading: 'To, co masz',
-    what: 'Co to takiego?',
+    listHeading: 'Lista spraw',
+    what: 'Co to za sprawa?',
     tinyStep: 'Najmniejszy pierwszy krok (nieobowiązkowy)',
     when: 'Kiedy',
     once: 'Jednorazowo, w wybranym dniu',
@@ -281,7 +281,7 @@ export const pl: Messages = {
 
   interview: {
     notRead:
-      'Teraz nie udaje się wczytać pytań. W twoich odpowiedziach nic się nie zmieniło, a strona Dzisiaj działa i bez nich.',
+      'Nie da się teraz wczytać pytań. Z twoimi odpowiedziami nic się nie stało, a strona Dzisiaj działa i bez nich.',
     label: 'Pytania',
     position: (position: number, total: number) =>
       `Pytanie ${String(position)} z ${String(total)}`,
@@ -301,17 +301,17 @@ export const pl: Messages = {
       `Około ${minutesAfterPreposition(minutes)}`,
     settingsHeading: 'Twoje odpowiedzi',
     settingsIntro:
-      'Kilka nieobowiązkowych pytań o to, co lubisz, o energię i czas. Pomagają dopasować pomysły do ciebie.',
+      'Kilka nieobowiązkowych pytań o to, co lubisz, o energię i czas. Dzięki nim pomysły lepiej do ciebie pasują.',
     change: 'Zmień odpowiedzi',
   },
 
   journey: {
     notRead:
-      'Teraz nie udaje się wczytać twojej drogi. W twoich danych nic się nie zmieniło. Ponowne uruchomienie aplikacji może pomóc.',
+      'Nie da się teraz wczytać tej strony. Z twoimi danymi nic się nie stało. Czasem pomaga ponowne otwarcie aplikacji.',
     empty:
-      'Na razie nic tu nie ma. Tu pojawi się to, czego spróbujesz, i słowa, które zachowasz.',
+      'Na razie nic tu nie ma. Pojawi się tu to, czego spróbujesz, i słowa, które zachowasz.',
     skyHeading: 'Twoje niebo',
-    historyHeading: 'Spojrzenie wstecz',
+    historyHeading: 'Co już za tobą',
     days: 'Dni',
     earlier: 'Pokaż wcześniejsze dni',
     savedHeading: 'Zapisane na później',
@@ -320,8 +320,8 @@ export const pl: Messages = {
       `Różne pomysły wypróbowane w pierwszych czterech tygodniach: ${String(ideas)}. Obszary: ${String(areaCount)}.`,
     moreThanOneWeek: (titles: readonly string[]) =>
       `Wypróbowane w więcej niż jednym tygodniu: ${titles.join(', ')}.`,
-    ownThing: 'Coś twojego',
-    triedThing: 'Coś wypróbowanego',
+    ownThing: 'Coś własnego',
+    triedThing: 'Wypróbowany pomysł',
     yourWords: 'Twoje słowa',
   },
 
@@ -331,7 +331,7 @@ export const pl: Messages = {
     /** Keyed by the id stored with each answer, so never reuse an id for other words. */
     questions: {
       'small-joy': 'Co dobrego, choćby drobnego, wydarzyło się dziś?',
-      noticed: 'Co dziś przykuło twoją uwagę?',
+      noticed: 'Co dziś zwróciło twoją uwagę?',
       enjoyed: 'Co dziś sprawiło ci przyjemność, choćby odrobinę?',
       curious: 'Co cię dziś zaciekawiło?',
       again: 'Czy jest coś, co chcesz zrobić jeszcze raz?',
@@ -351,13 +351,13 @@ export const pl: Messages = {
   },
 
   storage: {
-    heading: 'Pamięć',
+    heading: 'Przechowywanie danych',
     persistent:
       'Twoje dane są bezpieczne na tym urządzeniu. Przeglądarka nie usunie ich, żeby zwolnić miejsce.',
     bestEffort:
       'Twoje dane zostają na tym urządzeniu. Przeglądarka może je usunąć, jeśli zabraknie miejsca.',
     unsupported:
-      'Ta przeglądarka nie potrafi powiedzieć, czy twoje dane są bezpieczne.',
+      'W tej przeglądarce nie da się sprawdzić, czy twoje dane są bezpieczne.',
   },
 
   backup: {
@@ -368,20 +368,18 @@ export const pl: Messages = {
     none: 'Nie ma jeszcze żadnej kopii zapasowej.',
     last: (date: string) => `Ostatnia kopia: ${date}`,
     notSaved:
-      'Tym razem nie udaje się zapisać kopii. W twoich danych nic się nie zmieniło.',
+      'Nie da się teraz zapisać kopii. Z twoimi danymi nic się nie stało.',
     restoreHeading: 'Przywracanie',
     restoreIntro:
       'Przywróć wszystko z pliku kopii na tym urządzeniu albo na nowym.',
     choose: 'Przywróć z kopii',
     confirm: (date: string) =>
-      `Ta kopia pochodzi z dnia ${date}. Przywrócenie zastąpi obecne dane w Gentle Day, ale najpierw zostaną one zapisane w pliku.`,
+      `Ta kopia pochodzi z dnia ${date}. Po przywróceniu zastąpi to, co jest teraz w Gentle Day. Obecne dane zostaną najpierw zapisane w pliku.`,
     restore: 'Przywróć tę kopię',
     keep: 'Zostaw wszystko tak, jak jest',
     restored: 'Wszystko z kopii zostało przywrócone.',
-    savedBefore: (name: string) =>
-      `Poprzednia zawartość jest zapisana jako ${name}.`,
-    notRestored:
-      'Tym razem nie udaje się przywrócić kopii. Nic się nie zmieniło.',
+    savedBefore: (name: string) => `Wcześniejsze dane zapisano jako ${name}.`,
+    notRestored: 'Nie da się teraz przywrócić kopii. Nic się nie zmieniło.',
     refused: {
       unreadable:
         'Tego pliku nie da się odczytać jako kopii. Może być uszkodzony. Nic się nie zmieniło.',

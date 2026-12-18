@@ -150,7 +150,7 @@ describe('the app in Polish (FR-11.c)', () => {
       )
     })
     await visit('#/journey', async () => {
-      await screen.findByText('Coś wypróbowanego')
+      await screen.findByText('Wypróbowany pomysł')
       expect(screen.getByText(/^3 gwiazdy w /)).toBeInTheDocument()
     })
     await visit('#/settings', () => region('Kopia zapasowa'))
