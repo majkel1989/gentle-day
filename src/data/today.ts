@@ -64,6 +64,28 @@ export async function markPickDone(id: number): Promise<void> {
   })
 }
 
+function sameRef(a: PickRef, b: PickRef): boolean {
+  if (a.kind === 'idea') return b.kind === 'idea' && a.ideaId === b.ideaId
+  return b.kind === 'task' && a.taskId === b.taskId
+}
+
+/**
+ * Counts something as tried on a day: its open pick is marked done, or a done one is added. A done pick
+ * takes none of the three places, so a try always counts (FR-6.b).
+ */
+export async function markTried(day: DayKey, ref: PickRef): Promise<void> {
+  await db.transaction('rw', db.picks, db.ideaLog, async () => {
+    const picks = (await listPicks(day)).filter((pick) =>
+      sameRef(pick.ref, ref),
+    )
+    if (picks.some((pick) => pick.status === 'done')) return
+    const open =
+      picks.find((pick) => pick.status === 'open') ??
+      (await addPick({ day, ref }))
+    await markPickDone(open.id)
+  })
+}
+
 /**
  * Moves a pick to another day. The old day keeps it as carried, and the new day gets it open, shrunk
  * or not as it was, with one more carry, so a pick that keeps moving can be noticed (FR-4.c, FR-4.d).

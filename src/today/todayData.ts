@@ -7,17 +7,25 @@ import {
   setIdeaState,
 } from '../data/ideas.ts'
 import { getInterviewAnswers } from '../data/interview.ts'
-import { getSetting, setSetting } from '../data/settings.ts'
+import { clearSetting, getSetting, setSetting } from '../data/settings.ts'
 import {
   addPickIfRoom,
   carryPick,
   listPicks,
   listTasks,
   markPickDone,
+  markTried,
   parkPick,
   updatePick,
+  updateTask,
 } from '../data/today.ts'
-import type { DayKey, DayPick, Task } from '../data/types.ts'
+import type {
+  DayKey,
+  DayPick,
+  FiveMinutes,
+  PickRef,
+  Task,
+} from '../data/types.ts'
 import { addDays } from '../engine/days.ts'
 import {
   ideasToSuggest,
@@ -51,7 +59,17 @@ export interface TodayItem {
   tinyStep: string | undefined
 }
 
+export interface TodayTimer {
+  record: FiveMinutes
+  /** The words of the idea or own thing the time is for. */
+  title: string
+}
+
 export interface TodayView {
+  /** The five minutes under way, from today or an earlier day (FR-6.b). */
+  timer: TodayTimer | undefined
+  /** Whether today's energy is set to low (FR-6.c). */
+  lowEnergy: boolean
   /** Nothing when no idea can be suggested at all. */
   surprise: TodaySurprise | undefined
   /** Today's open and done picks, in the order they were added. */
@@ -95,18 +113,30 @@ function pickedTaskId(pick: DayPick): number | undefined {
  * (FR-4). Own things due that day are offered, and count toward the three once picked (FR-5, D-29).
  */
 export async function loadToday(day: DayKey): Promise<TodayView> {
-  const [edits, ownIdeas, states, log, picks, tasks, shown, refreshes, energy] =
-    await Promise.all([
-      listIdeaEdits(),
-      listOwnIdeas(),
-      listIdeaStates(),
-      listIdeaLog(),
-      listPicks(day),
-      listTasks(),
-      getSetting('surprisesShown'),
-      getSetting('suggestionRefreshes'),
-      getSetting('energyToday'),
-    ])
+  const [
+    edits,
+    ownIdeas,
+    states,
+    log,
+    picks,
+    tasks,
+    shown,
+    refreshes,
+    energy,
+    record,
+  ] = await Promise.all([
+    listIdeaEdits(),
+    listOwnIdeas(),
+    listIdeaStates(),
+    listIdeaLog(),
+    listPicks(day),
+    listTasks(),
+    getSetting('surprisesShown'),
+    getSetting('suggestionRefreshes'),
+    getSetting('energyToday'),
+    getSetting('fiveMinutes'),
+  ])
+  const energyToday = energy?.day === day ? energy.level : undefined
   const ideas = ideasToSuggest(LIBRARY, edits, ownIdeas)
   const engineInput: EngineInput = {
     day,
@@ -115,7 +145,7 @@ export async function loadToday(day: DayKey): Promise<TodayView> {
     hiddenIds: new Set(
       states.filter((state) => state.hidden).map((state) => state.ideaId),
     ),
-    energyToday: energy?.day === day ? energy.level : undefined,
+    energyToday,
   }
 
   const surprise = pickSurprise({ ...engineInput, shown: shown ?? [] })
@@ -131,12 +161,11 @@ export async function loadToday(day: DayKey): Promise<TodayView> {
 
   const ideaById = new Map(ideas.map((idea) => [idea.id, idea]))
   const taskById = new Map(tasks.map((task) => [task.id, task]))
+  const sourceOf = (ref: PickRef) =>
+    ref.kind === 'idea' ? ideaById.get(ref.ideaId) : taskById.get(ref.taskId)
   const items = picks.flatMap((pick): TodayItem[] => {
     if (!SHOWN_ON_TODAY.has(pick.status)) return []
-    const source =
-      pick.ref.kind === 'idea'
-        ? ideaById.get(pick.ref.ideaId)
-        : taskById.get(pick.ref.taskId)
+    const source = sourceOf(pick.ref)
     return source === undefined
       ? []
       : [{ pick, title: source.title, tinyStep: source.tinyStep }]
@@ -159,7 +188,11 @@ export async function loadToday(day: DayKey): Promise<TodayView> {
       .filter((entry) => entry.day === day && entry.kind === 'skipped')
       .map((entry) => entry.ideaId),
   )
+  // Time for something since deleted is not shown.
+  const timed = record && sourceOf(record.ref)
   return {
+    timer: record && timed && { record, title: timed.title },
+    lowEnergy: energyToday === 'low',
     surprise: surprise && {
       idea: surprise,
       state: surpriseState(surprise, picks, skippedIds),
@@ -206,6 +239,37 @@ export function showOtherSuggestions(
   refreshes: number,
 ): Promise<void> {
   return setSetting('suggestionRefreshes', { day, count: refreshes + 1 })
+}
+
+/** Sets today's energy; low swaps the suggestions for lighter ones (FR-6.c). */
+export function setLowEnergy(day: DayKey, low: boolean): Promise<void> {
+  return setSetting('energyToday', { day, level: low ? 'low' : 'medium' })
+}
+
+/** Keeps the first step the owner wrote for an own thing that had none (FR-6.a). */
+export function saveFirstStep(taskId: number, tinyStep: string): Promise<void> {
+  return updateTask(taskId, { tinyStep })
+}
+
+/** Starts five minutes, in place of any already under way (FR-6.b). */
+export function startFiveMinutes(day: DayKey, ref: PickRef): Promise<void> {
+  const startedAt = new Date().toISOString()
+  return setSetting('fiveMinutes', { day, startedAt, ref, keepGoing: false })
+}
+
+export function keepGoing(record: FiveMinutes): Promise<void> {
+  return setSetting('fiveMinutes', { ...record, keepGoing: true })
+}
+
+/** Stopping counts as having tried (FR-6.b). */
+export async function stopFiveMinutes(record: FiveMinutes): Promise<void> {
+  await markTried(record.day, record.ref)
+  await clearSetting('fiveMinutes')
+}
+
+/** Puts the timer away and records nothing, for a start that did not happen. */
+export function dropFiveMinutes(): Promise<void> {
+  return clearSetting('fiveMinutes')
 }
 
 export const pickActions = {

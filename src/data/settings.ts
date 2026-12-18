@@ -15,3 +15,7 @@ export async function setSetting<K extends keyof SettingsValues>(
 ): Promise<void> {
   await db.settings.put({ key, value })
 }
+
+export function clearSetting(key: keyof SettingsValues): Promise<void> {
+  return db.settings.delete(key)
+}

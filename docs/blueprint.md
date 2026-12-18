@@ -1,6 +1,6 @@
 # Gentle day planner — blueprint
 
-Status: approved 2026-11-19 · Updated: 2026-12-16 · Track: Lite
+Status: approved 2026-11-19 · Updated: 2026-12-18 · Track: Lite
 
 ## In short
 
@@ -265,6 +265,13 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
   - The first step is optional. Without one, a pick is not offered shrinking; T-9 asks for one when the owner is stuck. For an own thing, "Park it for later" and "Let it go" both take it off today and keep it.
   - Deleting takes a second tap and also lets go an open pick of it, so no unseen place counts toward the three.
   Why: the calmest reading of FR-4 and FR-5 with no schema change and no pile. Alternatives: due things placed on the list by themselves (more than three could be due, and they would push out what the owner chose), managing them inside Settings (further from where they are used). State: accepted 2026-12-18 (T-8), open to change at the weekly review.
+- **D-30** How help when stuck behaves where FR-6 leaves room (Recommended, T-9, 2026-12-18). How:
+  - "I'm stuck" is on every open item on Today: the surprise while it is still offered, open picks, own things due and suggestions. The Tasks page, where things are only managed, has none. The first step an own thing is asked for is saved on the thing itself.
+  - The five minutes are one settings key, `fiveMinutes`, holding the start time, the day it started, what it is for and whether the owner carries on. It is one of the few stored timestamps (D-16), because the time must survive sleep and a closed app. There is one at a time: starting another replaces it. No schema change.
+  - When the time is up the owner can stop or keep going. "Stop here" counts as tried: the open pick of that thing on the starting day is marked done, or a done pick is added, which takes none of the three places. "Not now" puts the timer away and records nothing, at any moment, because a star is never removed (FR-7.b) and a start can be a slip.
+  - A timer left running into another day still shows on Today and counts for the day it started.
+  - "Low energy today" is a checkbox above the suggestions. It lasts for that day only, and the surprise does not change (D-17).
+  Why: the calmest reading of FR-6 with no schema change and no accidental stars. Alternatives: the start putting the thing on today's list at once (a fourth thing would be refused), counting a try the moment the time ends (records things the owner did not do). State: accepted 2026-12-18 (T-9), open to change at the weekly review.
 - **A-1** Documents, code, commits and on-screen text are in English. Validate at this checkpoint. State: confirmed 2026-11-19
 - **A-2** Claude writes the starting library of at least 150 ideas during the build, and its quality is good enough. Validate in the library task: the owner reads 20 random ideas and keeps, edits or drops each. If more than 5 are dropped, the library gets another pass. State: confirmed 2026-11-20 (T-4): the owner reviewed 20 random ideas and reported 5 or fewer dropped. The owner can still edit or hide any idea in the app once T-10 ships
 - **A-3** The owner's phone runs a current Chrome on Android and installs the app to the home screen. Validate in the install task on the device. Changed 2026-12-03: validated in T-18, right after the deploy (D-20). State: confirmed 2026-12-03 in T-18 (owner-reported: Chrome on Android, installed to the home screen from Chrome's menu, opens standalone)
@@ -530,14 +537,21 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
   - independent check: not required (Lite)
 
 ### T-9 — Help when stuck
-- Status: todo
+- Status: done
 - Why: FR-6
 - Depends on: T-7
 - Do: "I'm stuck" with the tiny first step or a prompt to write one; a five-minute timer that survives the phone sleeping (based on the start time, not a running counter); the low-energy switch.
-- Done when: FR-6.a, FR-6.b and FR-6.c hold in tests, including the timer after the app was closed
+- Done when: [x] FR-6.a, [x] FR-6.b and [x] FR-6.c hold in tests, including the timer after the app was closed
 - Verify: `npm test -- stuck`
 - Size: S · Model: standard
-- Evidence: —
+- Evidence (2026-12-18):
+  - FR-6.a verified by `src/stuck/stuck.test.tsx`: "I'm stuck" shows the tiny first step of the surprise, a pick and a suggestion. An own thing without one is asked for "the smallest thing you could do in two minutes", empty words are refused kindly, and the step is saved on the thing
+  - FR-6.b verified: the timer starts at 5:00 and stores its start time. Closed and opened 2 minutes later it shows 3:00, and the next day it is finished. When the time ends on screen it offers to stop or keep going. Stopping writes a `tried` entry and marks the pick done with a kind note, without a second pick, also when three things are already open. "Not now" records nothing
+  - FR-6.c verified: the "Low energy today" checkbox swaps the suggestions for low-energy ones, lasts for that day only and brings the usual ones back when switched off. The same-area swap is covered by the engine's tests (T-5)
+  - checks run: `npm test -- stuck` failed 14 of 14 before the implementation, then `npm run check` (Prettier, ESLint, `tsc -b`, Vitest: 26 files, 235 tests passed) and `npm run e2e` (30 passed). `npm run e2e:upgrade` not run here (no schema change; CI runs it before a deploy). No new dependencies
+  - looked at by hand: the dev build at phone size (375×812, dark theme): the timer card counting down, a suggestion's first step and the low-energy checkbox, with no console errors
+  - unverified on the phone: the timer across a sleeping screen is tested by moving the clock, not on the device
+  - independent check: not required (Lite)
 
 ### T-10 — Browse and edit the library
 - Status: todo

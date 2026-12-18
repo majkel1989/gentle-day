@@ -9,9 +9,9 @@
 - **Lifecycle phase:** 6 Build and verify (phases 1 to 4 done in one Lite plan; phase 5 setup is optional)
 - **Stage:** build
 - **Phase:** n/a (Lite)
-- **Current task:** T-9 — Help when stuck (todo) · 12 of 20 tasks done
+- **Current task:** T-10 — Browse and edit the library (todo) · 13 of 20 tasks done
 - **Last release:** none yet
-- **Next action:** Owner: get the T-8 deploy through (see the first line under Recent) and check that the live `version.json` names the pushed commit. Then build T-9 (help when stuck) in a fresh session: /blueprint build. A task that adds a schema version adds its sample rows to `src/test/sampleRows.ts` and runs `npm run e2e:upgrade` before the push
+- **Next action:** Owner: try T-9 on the phone once it has deployed (start the timer, lock the screen, come back). Then build T-10 (browse and edit the library) in a fresh session: /blueprint build. A task that adds a schema version adds its sample rows to `src/test/sampleRows.ts` and runs `npm run e2e:upgrade` before the push
 
 ## Blueprint
 
@@ -29,9 +29,13 @@ Other documents: decisions, assumptions and questions in `docs/blueprint.md` · 
 
 - Every push to `main` now deploys, so each push still needs your go-ahead. Export a backup on the phone from time to time and copy it off the phone, until T-14 adds the hint. Day 1 of the goal measures was 2026-12-03 (D-23). Export a backup on day 8, 2026-12-10, so the G-1 count over days 1 to 7 can be read. The goal checks fall on 2026-12-10 (1 week), 2026-12-17 (2 weeks, with G-1's calm rating), 2026-12-31 (4 weeks, G-2) and 2027-01-14 (6 weeks, G-2). After T-17: Q-4, whether an outside reminder is needed.
 - From T-18 on, the weekly review (D-26): keep a short note on the phone of anything that feels off, and once a week turn it into change requests with `/brief change <request>`, one per run. Data at risk or an app that will not open goes to `/brief change` at once. From day 1 on, also rate how calm the week felt, from 1 to 5 (G-1). Day 1 was 2026-12-03, so the reviews fall on days 8, 15, 22, 29 and so on: 2026-12-10, 12-17, 12-24, 12-31 and every 7 days after, together with the goal checks. Each review leaves one line under Recent.
-- Optional: delete the merged local branches `task/t-16-deploy`, `task/t-19-backup`, `task/t-7-today` `task/t-20-upgrade-test` and `task/t-6-interview` when you like (`git branch -d <name>`).
+- Optional: delete the merged local branches `task/t-16-deploy`, `task/t-19-backup`, `task/t-7-today` `task/t-20-upgrade-test` `task/t-6-interview`, `task/t-8-own-tasks` and `fix/t-20-upgrade-interview` when you like (`git branch -d <name>`).
 
 ## Recent
+
+- 2026-12-18 — T-9 done, built on branch `task/t-9-help-when-stuck`, merged into `main`: "I'm stuck" on every open item on Today (first step, or a prompt to write one), a five-minute timer that survives sleep and closing the app, and a "Low energy today" checkbox (D-30). `npm run check` (235 tests) and `npm run e2e` (30) pass. New settings key `fiveMinutes`, no schema change and no new dependencies. Not yet tried on the phone
+
+- 2026-12-18 — T-8 done: deployed (run passed, build 2m4s, deploy 10 s): `npm run check` 221 tests, `npm run e2e` 30, and the upgrade step tested the live T-6 build against T-8 (4 of 4, 25 s). The live `version.json` names commit `d43369d` (the upgrade test fix on top of T-8). Not yet tried on the phone
 
 - 2026-12-18 — T-8 merged into `main` and pushed (`f0eaf90`). Its deploy did not run: the upgrade test failed, because the live T-6 build offers the interview on a fresh open and the test expected Today. The test now skips the offer when the previous build makes one; `npm run e2e:upgrade` from the live T-6 build to T-8 passes (4 of 4), and `npm run check` (221 tests) passes
 

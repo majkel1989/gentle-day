@@ -292,6 +292,55 @@ p {
   margin-top: var(--space-2);
 }
 
+/* Help when stuck (FR-6). */
+.stuck {
+  margin-top: var(--space-2);
+}
+
+.stuck-panel {
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
+
+.stuck-panel label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.stuck-panel input {
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.timer-card {
+  margin-top: var(--space-5);
+  padding: var(--space-4);
+  background: var(--color-accent-soft);
+  border-radius: var(--radius);
+}
+
+.timer-card h3 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.timer-time {
+  font-size: var(--text-xl);
+  font-variant-numeric: tabular-nums;
+}
+
+.low-energy {
+  margin-bottom: var(--space-3);
+}
+
 /* Own tasks and routines (FR-5). */
 .task-form {
   display: flex;

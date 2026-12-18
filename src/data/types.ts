@@ -20,6 +20,22 @@ export interface SettingsValues {
   suggestionRefreshes: { day: DayKey; count: number }
   /** How the offered interview ended; until then it is offered when the app opens at Today (FR-1.a, D-21). */
   interviewOffer: 'finished' | 'skipped'
+  /** The five minutes under way, until they are stopped or put away (FR-6.b). */
+  fiveMinutes: FiveMinutes
+}
+
+/**
+ * A "just five minutes" start. It keeps the moment it began, not a running count, so the time is right
+ * after the phone slept or the app was closed (FR-6.b).
+ */
+export interface FiveMinutes {
+  /** The day it was started, which is the day the try counts for. */
+  day: DayKey
+  /** An ISO timestamp. */
+  startedAt: string
+  ref: PickRef
+  /** True once the owner chose to carry on after the five minutes. */
+  keepGoing: boolean
 }
 
 /** A stored setting: each key is paired with the value type it holds. */

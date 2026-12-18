@@ -1,18 +1,26 @@
 import { useEffect, useId, useState } from 'react'
 import { formatDay } from '../content/formatDay.ts'
-import type { DayKey, Task } from '../data/types.ts'
+import type { DayKey, PickRef, Task } from '../data/types.ts'
 import type { Idea } from '../engine/ideas.ts'
 import { AREAS } from '../library/index.ts'
 import { hrefFor, TASKS_PLACE } from '../shell/places.ts'
+import { StuckHelp } from '../stuck/StuckHelp.tsx'
+import { TimerCard } from '../stuck/TimerCard.tsx'
 import {
   addIdeaToDay,
   addTaskToDay,
+  dropFiveMinutes,
+  keepGoing,
   loadToday,
   pickActions,
   REFRESHES_BEFORE_REST_NOTE,
+  saveFirstStep,
   saveIdeaForLater,
+  setLowEnergy,
   showOtherSuggestions,
   skipSurprise,
+  startFiveMinutes,
+  stopFiveMinutes,
   type PickAction,
   type TodayItem,
   type TodayView,
@@ -39,6 +47,7 @@ const TEXT = {
   restDay: 'A rest day is fine too. Nothing here has to happen today.',
   full: 'Three at a time is plenty. Once one is done or let go, there is room for another.',
   offer: 'This one keeps coming along. Something lighter is fine too.',
+  stopped: 'Stopped there. Five minutes is a real start.',
 } as const
 
 const PICK_MESSAGES: Record<PickAction, string> = {
@@ -49,7 +58,7 @@ const PICK_MESSAGES: Record<PickAction, string> = {
   park: 'Parked for later.',
 }
 
-type Section = 'surprise' | 'picks' | 'own' | 'ideas'
+type Section = 'timer' | 'surprise' | 'picks' | 'own' | 'ideas'
 
 interface Message {
   day: DayKey
@@ -76,9 +85,17 @@ interface PickCardProps {
   item: TodayItem
   busy: boolean
   onAction: (action: PickAction) => void
+  onStart: () => void
+  onSaveStep: (step: string) => void
 }
 
-function PickCard({ item, busy, onAction }: PickCardProps) {
+function PickCard({
+  item,
+  busy,
+  onAction,
+  onStart,
+  onSaveStep,
+}: PickCardProps) {
   const titleId = useId()
   const { pick, title, tinyStep } = item
   const canShrink = !pick.shrunk && tinyStep !== undefined
@@ -147,6 +164,13 @@ function PickCard({ item, busy, onAction }: PickCardProps) {
               </div>
             </details>
           </div>
+          <StuckHelp
+            tinyStep={tinyStep}
+            describedBy={titleId}
+            busy={busy}
+            onStart={onStart}
+            onSaveStep={onSaveStep}
+          />
         </>
       )}
     </li>
@@ -157,10 +181,12 @@ function SuggestionCard({
   idea,
   busy,
   onAdd,
+  onStart,
 }: {
   idea: Idea
   busy: boolean
   onAdd: () => void
+  onStart: () => void
 }) {
   const titleId = useId()
   return (
@@ -177,6 +203,12 @@ function SuggestionCard({
           Add to today
         </button>
       </div>
+      <StuckHelp
+        tinyStep={idea.tinyStep}
+        describedBy={titleId}
+        busy={busy}
+        onStart={onStart}
+      />
     </li>
   )
 }
@@ -185,10 +217,14 @@ function OwnCard({
   task,
   busy,
   onAdd,
+  onStart,
+  onSaveStep,
 }: {
   task: Task
   busy: boolean
   onAdd: () => void
+  onStart: () => void
+  onSaveStep: (step: string) => void
 }) {
   const titleId = useId()
   return (
@@ -208,6 +244,13 @@ function OwnCard({
           Add to today
         </button>
       </div>
+      <StuckHelp
+        tinyStep={task.tinyStep}
+        describedBy={titleId}
+        busy={busy}
+        onStart={onStart}
+        onSaveStep={onSaveStep}
+      />
     </li>
   )
 }
@@ -215,7 +258,9 @@ function OwnCard({
 /**
  * Today: the day's surprise to try, save or skip (FR-3), a few suggestions with other ideas on request
  * (FR-4.b), and up to three picked things to do, carry, shrink or let go, with no pile from other days
- * (FR-4). Today's own tasks and routines can be picked too (FR-5). Nothing here counts what was not done (NFR-6).
+ * (FR-4). Today's own tasks and routines can be picked too (FR-5). Anything here can be started small
+ * when the owner is stuck, and a low-energy day brings lighter ideas (FR-6). Nothing here counts what was
+ * not done (NFR-6).
  */
 export function TodayPage({ day }: { day: DayKey }) {
   const [view, setView] = useState<
@@ -267,6 +312,20 @@ export function TodayPage({ day }: { day: DayKey }) {
     setBusy(false)
   }
 
+  function start(section: Section, ref: PickRef): void {
+    void run(section, async () => {
+      await startFiveMinutes(day, ref)
+      return ''
+    })
+  }
+
+  function saveStep(section: Section, taskId: number, step: string): void {
+    void run(section, async () => {
+      await saveFirstStep(taskId, step)
+      return ''
+    })
+  }
+
   function messageFor(section: Section) {
     return (
       <p role="status" className="today-message">
@@ -281,12 +340,40 @@ export function TodayPage({ day }: { day: DayKey }) {
     return <p className="today-message">{TEXT.notRead}</p>
   }
   const data = view?.day === day ? view.data : undefined
+  const surpriseId = data?.surprise?.idea.id
 
   return (
     <div className="today">
       <p className="today-date">{formatDay(day)}</p>
       {data !== undefined && (
         <>
+          {data.timer !== undefined && (
+            <TimerCard
+              key={data.timer.record.startedAt}
+              timer={data.timer}
+              busy={busy}
+              onStop={(record) => {
+                void run('timer', async () => {
+                  await stopFiveMinutes(record)
+                  return TEXT.stopped
+                })
+              }}
+              onKeepGoing={(record) => {
+                void run('timer', async () => {
+                  await keepGoing(record)
+                  return ''
+                })
+              }}
+              onDrop={() => {
+                void run('timer', async () => {
+                  await dropFiveMinutes()
+                  return ''
+                })
+              }}
+            />
+          )}
+          {messageFor('timer')}
+
           <section
             className="today-section surprise-card"
             aria-labelledby="surprise-heading"
@@ -327,6 +414,21 @@ export function TodayPage({ day }: { day: DayKey }) {
                       }}
                     />
                   )}
+                  {data.surprise.state === 'offered' &&
+                    surpriseId !== undefined && (
+                      <StuckHelp
+                        key={surpriseId}
+                        tinyStep={data.surprise.idea.tinyStep}
+                        describedBy={surpriseTitleId}
+                        busy={busy}
+                        onStart={() => {
+                          start('surprise', {
+                            kind: 'idea',
+                            ideaId: surpriseId,
+                          })
+                        }}
+                      />
+                    )}
                 </>
               )}
             {messageFor('surprise')}
@@ -348,6 +450,14 @@ export function TodayPage({ day }: { day: DayKey }) {
                         await pickActions[action](item.pick)
                         return PICK_MESSAGES[action]
                       })
+                    }}
+                    onStart={() => {
+                      start('picks', item.pick.ref)
+                    }}
+                    onSaveStep={(step) => {
+                      if (item.pick.ref.kind === 'task') {
+                        saveStep('picks', item.pick.ref.taskId, step)
+                      }
                     }}
                   />
                 ))}
@@ -372,6 +482,12 @@ export function TodayPage({ day }: { day: DayKey }) {
                           : TEXT.full,
                       )
                     }}
+                    onStart={() => {
+                      start('own', { kind: 'task', taskId: task.id })
+                    }}
+                    onSaveStep={(step) => {
+                      saveStep('own', task.id, step)
+                    }}
                   />
                 ))}
               </ul>
@@ -384,6 +500,21 @@ export function TodayPage({ day }: { day: DayKey }) {
 
           <section className="today-section" aria-labelledby="ideas-heading">
             <h3 id="ideas-heading">A few ideas</h3>
+            <label className="interview-choice low-energy">
+              <input
+                type="checkbox"
+                checked={data.lowEnergy}
+                disabled={busy}
+                onChange={(event) => {
+                  const low = event.target.checked
+                  void run('ideas', async () => {
+                    await setLowEnergy(day, low)
+                    return low ? 'Lighter ideas for today.' : ''
+                  })
+                }}
+              />
+              Low energy today
+            </label>
             {data.suggestions.length === 0 ? (
               <p className="quiet-text">{TEXT.noIdeas}</p>
             ) : (
@@ -399,6 +530,9 @@ export function TodayPage({ day }: { day: DayKey }) {
                           ? 'Added to today.'
                           : TEXT.full,
                       )
+                    }}
+                    onStart={() => {
+                      start('ideas', { kind: 'idea', ideaId: idea.id })
                     }}
                   />
                 ))}
