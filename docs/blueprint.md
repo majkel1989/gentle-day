@@ -119,6 +119,18 @@ The measures for G-1 and G-2 are read from the app's local history, through the 
   - FR-10.e If no backup was made in the last 30 days, a gentle hint appears at most once a week and can be dismissed.
 - Edge and failure cases: importing onto a device that already has data (asks to replace, after an automatic backup of the current data); a huge file.
 
+### FR-11 — Polish and English
+- Statement: The owner can use the whole app in Polish or in English: every screen, every message and every built-in idea.
+- Goal: G-1 · Priority: Must
+- Acceptance:
+  - FR-11.a On an install with no language chosen, the app opens in Polish when the device's preferred language is Polish, and in English otherwise, including any third language. The first screen appears in that language, with no flash of the other.
+  - FR-11.b Settings offers Polish and English. A choice applies at once on every place, keeps everything on screen as it was (today's picks, a running five minutes, an unfinished interview, a form being filled in), and is kept across restarts, updates and backups.
+  - FR-11.c In Polish, all on-screen text is Polish: the greeting, the surprise, suggestions and notes on Today, the Ideas place with every built-in idea, its area, energy and time, Journey with the night sky's text description, the interview, own tasks and routines, Settings and its backup messages, and the update note. Dates and plural forms follow Polish rules (for example "18 grudnia 2026"), and screen readers are told the page is in Polish.
+  - FR-11.d Text the owner wrote stays exactly as typed in either language: own ideas, own tasks, reflections and the fields they changed in a built-in idea. Saved, hidden, picked and tried ideas are the same in both languages.
+  - FR-11.e Polish addresses the owner without gendered forms.
+- Edge and failure cases: a device language that is neither Polish nor English; switching mid-day; longer Polish words on a Pixel 7-sized screen and with a large font size; a backup made in one language and restored in the other; a built-in idea edited in one language and read in the other.
+- Added 2026-12-18 (D-36): brought forward from Later at the owner's request; it changes the on-screen part of A-1.
+
 ### NFR-1 — Installable and offline
 - Statement: The app installs to the home screen on Android Chrome and is fully usable offline after the first load, on the phone and in a desktop browser.
 - Goal: G-3 · Priority: Must
@@ -141,6 +153,7 @@ The measures for G-1 and G-2 are read from the app's local history, through the 
   - NFR-3.a Automated accessibility checks of each main screen report no serious or critical issues, and text contrast meets WCAG 2.2 AA in light and dark appearance.
   - NFR-3.b Text follows the phone's font size, and every control has a label and is reachable by keyboard on the computer.
   - NFR-3.c With "reduce motion" on, nothing animates beyond a simple fade.
+  - Changed 2026-12-18 (D-36): NFR-3.a and NFR-3.b hold in Polish as well as in English.
 
 ### NFR-4 — Fast on the phone
 - Statement: Today is visible quickly on an ordinary phone.
@@ -163,6 +176,7 @@ The measures for G-1 and G-2 are read from the app's local history, through the 
   - NFR-6.a An automated check fails if on-screen text contains words from a banned list (for example "overdue", "missed", "streak", "failed", "behind", "you should").
   - NFR-6.b Unfinished items never use red or warning colours or icons.
   - NFR-6.c No on-screen text promises health, mental-health or therapeutic benefits.
+  - Changed 2026-12-18 (D-36): NFR-6.a to NFR-6.c hold in every language the app offers. NFR-6.a checks each language's text against that language's own banned list, and the Polish list includes the inflected forms of each word.
 
 ## Not doing
 
@@ -174,7 +188,7 @@ The measures for G-1 and G-2 are read from the app's local history, through the 
 - An app-store app, analytics, ads and tracking.
 - Therapy, coaching or medical advice.
 
-Later, each with what brings it in: AI "inspire me" with a hard monthly cap (a budget above $0). A daily push or calendar reminder (the in-app greeting proves too weak, Q-4). Sync between phone and computer (the owner misses it, accepting an online service). Gentle multi-week hobby paths (single ideas feel too scattered). A weekly look back (a few weeks of history exist). A calendar link. More interface languages.
+Later, each with what brings it in: AI "inspire me" with a hard monthly cap (a budget above $0). A daily push or calendar reminder (the in-app greeting proves too weak, Q-4). Sync between phone and computer (the owner misses it, accepting an online service). Gentle multi-week hobby paths (single ideas feel too scattered). A weekly look back (a few weeks of history exist). A calendar link. More interface languages. Changed 2026-12-18: Polish was brought in as FR-11 (D-36); further languages stay here, and adding one is meant to need only its text.
 
 ## Approach
 
@@ -302,7 +316,17 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
   - After a restore, `lastBackupAt` is the later of the file's own value and its export date, because the file is a backup of what is now on the device. Today is noted as opened again (D-23).
   - The hint shows on Today when the last backup is 30 or more days old. With no backup yet, the 30 days count from the first open, so a new install is left in peace. It records when it was shown as soon as it appears, so it comes at most once in 7 days, counted in the device's own days. It has a link to Settings and "Close the note", and shows no count of days.
   Why: the safest reading of FR-10.b to FR-10.e with no schema change and no new dependency. State: accepted 2026-12-18 (T-14), open to change at the weekly review.
-- **A-1** Documents, code, commits and on-screen text are in English. Validate at this checkpoint. State: confirmed 2026-11-19
+- **D-36** How Polish comes into the app (FR-11; Owner decides on scope, choice of language, who it is for, the review and the gender-neutral wording, asked 2026-12-18 through the Brief skill; the home-screen name and the rest Recommended). How:
+  - Scope: every screen and all built-in ideas, in one change; English stays fully supported. Not a smaller version (screens only), which would mix English ideas into Polish pages.
+  - Choosing: a new settings key `language` (`pl` or `en`; no migration, it is a settings key). Until it is set, the app follows the device's preferred language as FR-11.a says. Settings has the choice. Because settings live in IndexedDB, the first render waits for the language (or reads a copy kept beside D-14's marker), so no other language flashes.
+  - Text: each language is a typed message catalog in the code, one object per language with the same keys, so the type check refuses a missing Polish line. Plurals use the browser's `Intl.PluralRules`, and dates `Intl.DateTimeFormat` with the chosen language. No i18n library. Why: two languages and about 25 screens need no runtime dependency, the type check gives completeness for free, and everything stays in the bundle (NFR-2). Alternatives: i18next or FormatJS (mature, but a runtime dependency and more bundle for two languages), Lingui (a build step and macros).
+  - Ideas: the Polish text of each built-in idea (title, tiny first step, door) sits in its own module keyed by idea ID, beside the English library, and a test requires every ID to have it. Stored rows keep only IDs, so nothing in the database changes. The owner's edits stay an overlay of changed fields (FR-2.e): an edited field shows the owner's text in both languages, and an edit made in Polish is compared with the Polish text, so untouched fields are not stored.
+  - Wording: Claude drafts the Polish in the calm tone of the English, gender-neutral (FR-11.e), with no line shared between the greeting lists (D-34). The Polish banned-word list covers inflected forms (for example "zaległe", "zaległości", "musisz", "powinieneś", "powinnaś").
+  - Offered only when complete: Polish is built in three tasks (T-21 the mechanism with English only, T-22 the screens, T-23 the ideas). Until T-23 is done and the owner has reviewed the text, the app neither offers Polish in Settings nor follows a Polish device, so each push in between can deploy as usual.
+  - Review: before Polish is turned on, a script writes one readable file with every Polish line and idea next to the English, and the owner reads it in one sitting.
+  - The home-screen name stays "Gentle Day" in both languages (D-12), because the installed app's manifest cannot follow the in-app choice.
+  Why: the owner wants to read the app in their own language. Consequences: FR-11 is new; A-1 changes for on-screen text; NFR-3 and NFR-6 hold in both languages; no schema change and no new dependency; every later screen task writes its text in both languages. State: accepted 2026-12-18.
+- **A-1** Documents, code, commits and on-screen text are in English. Validate at this checkpoint. State: confirmed 2026-11-19. Changed 2026-12-18 (D-36): on-screen text is in Polish or English (FR-11); documents, code, commits and tests stay in English
 - **A-2** Claude writes the starting library of at least 150 ideas during the build, and its quality is good enough. Validate in the library task: the owner reads 20 random ideas and keeps, edits or drops each. If more than 5 are dropped, the library gets another pass. State: confirmed 2026-11-20 (T-4): the owner reviewed 20 random ideas and reported 5 or fewer dropped. The owner can still edit or hide any idea in the app once T-10 ships
 - **A-3** The owner's phone runs a current Chrome on Android and installs the app to the home screen. Validate in the install task on the device. Changed 2026-12-03: validated in T-18, right after the deploy (D-20). State: confirmed 2026-12-03 in T-18 (owner-reported: Chrome on Android, installed to the home screen from Chrome's menu, opens standalone)
 - **A-4** Data in the installed app persists on Android when persistent storage is granted. Validate in the install task by checking that settings shows storage as persistent, and again after a week of use. Changed 2026-12-03: first check in T-18, the week-later check in T-17 (D-20). First check 2026-12-03 in T-18 (owner-reported): Settings shows persistent storage as granted ("The browser will not clear it to free up space."). State: open until the week-later check in T-17
@@ -708,6 +732,36 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
 - Changed 2026-12-03: the G-1 measure covers days 1 to 7, counted from the first open recorded by T-7, not the trial week, and is read from the stored opened days (D-23). Previously: "the days opened" during the trial week.
 - Evidence: —
 
+### T-21 — Language mechanism, English only
+- Status: todo
+- Why: FR-11, D-36
+- Depends on: T-15
+- Do: move all on-screen text of every place into a typed English message catalog, with plurals through `Intl.PluralRules` and dates through `Intl.DateTimeFormat` in the chosen language (replacing the fixed `en-GB` formats and the hand-made plural in `src/sky/sky.ts`). Add the `language` settings key, the device-language rule of FR-11.a behind a list of offered languages that holds only English for now, the `lang` attribute on the page, and a language choice in Settings that is shown only when more than one language is offered. The calm-text check (T-15) reads the catalogs instead of the source text. The backup import accepts the new settings key. The library gets a place for the text of each language, keyed by idea ID.
+- Done when: [ ] in English every place looks and reads exactly as before (all existing component and end-to-end tests pass unchanged, apart from where they read text); [ ] a test language added only in a test switches every place at once and keeps picks, a running five minutes, an unfinished interview and a half-filled form (FR-11.b); [ ] the language is kept across a restart and a backup round trip; [ ] the first screen shows no flash of another language (FR-11.a); [ ] NFR-6.a reads every catalog; [ ] no schema change, `npm run e2e:upgrade` passes; [ ] regression: the Today, Ideas, Journey, interview, own things and Settings journeys of the existing end-to-end tests pass
+- Verify: `npm run check`; `npm run e2e`; `npm run e2e:upgrade`
+- Size: L · Model: standard
+- Evidence: —
+
+### T-22 — Polish screens
+- Status: todo
+- Why: FR-11, NFR-6, NFR-3, D-36
+- Depends on: T-21
+- Do: the Polish catalog for every place, gender-neutral and in the calm tone of the English; Polish greeting lists with no shared line; Polish area, energy and time names; the Polish banned-word list with inflected forms, used by the calm-text check for the Polish catalog. Polish stays off the offered list.
+- Done when: [ ] the type check shows the Polish catalog is complete; [ ] with Polish switched on in the tests, every place's text, dates ("18 grudnia 2026") and plurals (1, 2, 5 and 22 stars) are Polish (FR-11.c); [ ] NFR-6.a passes for Polish; [ ] the accessibility checks of T-15 pass in Polish, light and dark, desktop and Pixel 7, with the large font size and no sideways scrolling (NFR-3); [ ] the page reports `lang="pl"`; [ ] no gendered address in the Polish text (FR-11.e, read once)
+- Verify: `npm run check`; `npm run e2e`
+- Size: M · Model: standard
+- Evidence: —
+
+### T-23 — Polish ideas, owner review and turning Polish on
+- Status: todo
+- Why: FR-11, FR-2, NFR-6, D-36
+- Depends on: T-22
+- Do: the Polish title, tiny first step and door of every built-in idea, keyed by ID, with a test that each ID has them and that they pass the Polish banned list. A script writes the review file (every Polish line and idea beside the English) outside `docs/`, ignored by git. Owner: read it in one sitting and report changes; apply them. Then add Polish to the offered languages, so a Polish device opens in Polish and Settings shows the choice.
+- Done when: [ ] every built-in idea has Polish text (test); [ ] an edited built-in idea shows the owner's fields in both languages and Polish in the untouched ones (FR-11.d); [ ] own ideas, tasks and reflections show as typed in both languages; saved, hidden, picked and tried ideas match (FR-11.d); [ ] the owner reviewed the Polish and their changes are in; [ ] with a `pl-PL` browser the app opens in Polish, with any other it opens in English, and Settings switches both ways (FR-11.a, FR-11.b, end-to-end on desktop Chrome and Pixel 7); [ ] a backup made in Polish restores in English and back; [ ] `npm run e2e:upgrade` passes; [ ] on the phone: the app opens in Polish (owner-reported)
+- Verify: `npm run check`; `npm run e2e`; `npm run e2e:upgrade`; the owner's review and phone check
+- Size: L · Model: standard
+- Evidence: —
+
 ## Checks
 
 - Every task: `npm run check` (format check, lint, type check, unit and component tests), and `npm run e2e` where the task names it.
@@ -716,5 +770,6 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
 - Every task that adds a schema version: T-20 is done, the new version's sample rows are in the shared fixture, and `npm run e2e:upgrade` passes before the push (D-16, D-25).
 - Whenever the workflow changes: it still meets D-24 (permissions per job, every action pinned to a commit hash with its release comment, the workflow-level queue, a deploy job that runs no code).
 - By hand, on the phone: install and the shell in airplane mode (T-18); export a backup, find the file and copy it off the phone (T-19), then again from time to time until T-14 brings the hint; then, in T-17, airplane mode with the whole app, a full day (morning picks, "I'm stuck", evening reflection), export a backup and import it in a desktop browser.
+- From T-21 on (D-36): every new on-screen text goes into the message catalogs, in both languages once T-22 is done, and passes the calm-text check of each language.
 - Weekly, from T-18 on (D-26): the owner turns the note on the phone into change requests with `/brief change`, and from day 1 on records the week's calm rating (G-1). One line per review under Recent in `docs/STATE.md`.
 - After 1, 2, 4 and 6 weeks, counted from day 1 (the first open recorded on the phone, D-23): read the goal measures of G-1 and G-2 from the journey view or, until T-11, the backup file.
