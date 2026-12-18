@@ -171,7 +171,7 @@ function TaskForm({
           />
         </label>
       ) : (
-        <fieldset>
+        <fieldset className="weekday-choices">
           <legend>{t.tasks.weekdays}</legend>
           {WEEKDAYS.map((number) => (
             <label key={number} className="interview-choice">

@@ -9,9 +9,9 @@
 - **Lifecycle phase:** 6 Build and verify (phases 1 to 4 done in one Lite plan; phase 5 setup is optional)
 - **Stage:** build
 - **Phase:** n/a (Lite)
-- **Current task:** T-23 — Polish ideas, owner review, turning Polish on (in progress: the second native-wording pass is merged into `main`, waiting for the owner's check on the phone after the deploy) · 21 of 23 tasks done · T-17 also in progress (owner task, waiting for the owner's report)
+- **Current task:** T-23 — Polish ideas, owner review, turning Polish on (in progress: the second native-wording pass is merged into `main`, waiting for the owner's check on the phone after the deploy) · 22 of 24 tasks done · T-17 also in progress (owner task, waiting for the owner's report)
 - **Last release:** none yet
-- **Next action:** Owner: once the deploy run has passed, open the app on the phone, check that it opens in Polish and that Settings switches to English and back, and report with `/blueprint build T-23`. Also for T-17: time one morning from opening the app to having picked something (FR-4.e) and give the opened dates from 2026-12-03 to 12-09 (G-1 count); on 2026-12-25 check the storage message again (A-4) and decide on an outside reminder (Q-4). Report with `/blueprint build`. The other T-17 checks passed on 2026-12-18 (owner-reported). A task that adds a schema version adds its sample rows to `src/test/sampleRows.ts` and runs `npm run e2e:upgrade` before the push
+- **Next action:** Owner: once the deploy run has passed, open the app on the phone, check that it opens in Polish and that Settings switches to English and back, and that the tidied screens of T-24 look right, and report with `/blueprint build T-23`. Also for T-17: time one morning from opening the app to having picked something (FR-4.e) and give the opened dates from 2026-12-03 to 12-09 (G-1 count); on 2026-12-25 check the storage message again (A-4) and decide on an outside reminder (Q-4). Report with `/blueprint build`. The other T-17 checks passed on 2026-12-18 (owner-reported). A task that adds a schema version adds its sample rows to `src/test/sampleRows.ts` and runs `npm run e2e:upgrade` before the push
 
 ## Blueprint
 
@@ -32,6 +32,8 @@ Other documents: decisions, assumptions and questions in `docs/blueprint.md` · 
 - Optional: delete the merged local branches `task/t-16-deploy`, `task/t-19-backup`, `task/t-7-today` `task/t-20-upgrade-test` `task/t-6-interview`, `task/t-8-own-tasks`, `task/t-9-help-when-stuck` and `fix/t-20-upgrade-interview` when you like (`git branch -d <name>`).
 
 ## Recent
+
+- 2026-12-18 — Change and build, T-24 "Tidy every screen", built on branch `task/t-24-screen-polish` and, after the owner saw the before and after screenshots, merged into `main` (fast-forward), pushed and the branch deleted: at the owner's request every screen was looked at in Polish and English, light and dark, phone and computer, and tidied with one set of spacing, heading, button, field and card rules. "I'm stuck" now sits in the row with the other buttons, the weekdays take two columns, a chosen option is tinted, "Choose File" looks like the other buttons, and panels fade in. No text, requirement or schema change and no new dependency. `npm run check` (421 tests) and `npm run e2e` (112, 2 skipped) pass. Not yet seen on the phone
 
 - 2026-12-18 — T-23, second native-wording pass merged into `main` (fast-forward) at the owner's request, and the branch `task/t-23-polish-native` deleted. `npm run e2e:upgrade` passes (4 of 4). The push deploys the new Polish wording to the phone
 

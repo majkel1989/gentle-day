@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useState, type ReactNode } from 'react'
 import { formatDay } from '../content/formatDay.ts'
 import type { DayKey, PickRef, Task } from '../data/types.ts'
 import type { Idea } from '../engine/ideas.ts'
@@ -129,6 +129,16 @@ function PickCard({
             >
               {t.today.done}
             </button>
+            {/* A draft idea may have no first step; only an own thing is asked for one. */}
+            {(tinyStep !== undefined || pick.ref.kind === 'task') && (
+              <StuckHelp
+                tinyStep={tinyStep}
+                describedBy={titleId}
+                busy={busy}
+                onStart={onStart}
+                onSaveStep={onSaveStep}
+              />
+            )}
             <details className="more-options">
               <summary>{t.today.otherOptions}</summary>
               <div className="card-actions">
@@ -138,16 +148,6 @@ function PickCard({
               </div>
             </details>
           </div>
-          {/* A draft idea may have no first step; only an own thing is asked for one. */}
-          {(tinyStep !== undefined || pick.ref.kind === 'task') && (
-            <StuckHelp
-              tinyStep={tinyStep}
-              describedBy={titleId}
-              busy={busy}
-              onStart={onStart}
-              onSaveStep={onSaveStep}
-            />
-          )}
         </>
       )}
     </li>
@@ -180,13 +180,13 @@ function SuggestionCard({
         >
           {t.today.addToToday}
         </button>
+        <StuckHelp
+          tinyStep={idea.tinyStep}
+          describedBy={titleId}
+          busy={busy}
+          onStart={onStart}
+        />
       </div>
-      <StuckHelp
-        tinyStep={idea.tinyStep}
-        describedBy={titleId}
-        busy={busy}
-        onStart={onStart}
-      />
     </li>
   )
 }
@@ -222,14 +222,14 @@ function OwnCard({
         >
           {t.today.addToToday}
         </button>
+        <StuckHelp
+          tinyStep={task.tinyStep}
+          describedBy={titleId}
+          busy={busy}
+          onStart={onStart}
+          onSaveStep={onSaveStep}
+        />
       </div>
-      <StuckHelp
-        tinyStep={task.tinyStep}
-        describedBy={titleId}
-        busy={busy}
-        onStart={onStart}
-        onSaveStep={onSaveStep}
-      />
     </li>
   )
 }
@@ -241,7 +241,14 @@ function OwnCard({
  * when the owner is stuck, and a low-energy day brings lighter ideas (FR-6). Nothing here counts what was
  * not done (NFR-6).
  */
-export function TodayPage({ day }: { day: DayKey }) {
+export function TodayPage({
+  day,
+  notice,
+}: {
+  day: DayKey
+  /** A quiet note shown under the date, so the date stays with the greeting. */
+  notice?: ReactNode
+}) {
   const [view, setView] = useState<
     { day: DayKey; data: TodayView } | 'not-read' | undefined
   >(undefined)
@@ -327,6 +334,7 @@ export function TodayPage({ day }: { day: DayKey }) {
   return (
     <div className="today">
       <p className="today-date">{formatDay(day, locale)}</p>
+      {notice}
       {data !== undefined && (
         <>
           {data.timer !== undefined && (
@@ -396,23 +404,23 @@ export function TodayPage({ day }: { day: DayKey }) {
                           return undefined
                         })
                       }}
-                    />
+                    >
+                      {surpriseId !== undefined && (
+                        <StuckHelp
+                          key={surpriseId}
+                          tinyStep={data.surprise.idea.tinyStep}
+                          describedBy={surpriseTitleId}
+                          busy={busy}
+                          onStart={() => {
+                            start('surprise', {
+                              kind: 'idea',
+                              ideaId: surpriseId,
+                            })
+                          }}
+                        />
+                      )}
+                    </SurpriseActions>
                   )}
-                  {data.surprise.state === 'offered' &&
-                    surpriseId !== undefined && (
-                      <StuckHelp
-                        key={surpriseId}
-                        tinyStep={data.surprise.idea.tinyStep}
-                        describedBy={surpriseTitleId}
-                        busy={busy}
-                        onStart={() => {
-                          start('surprise', {
-                            kind: 'idea',
-                            ideaId: surpriseId,
-                          })
-                        }}
-                      />
-                    )}
                 </>
               )}
             {messageFor('surprise')}
@@ -555,6 +563,8 @@ interface SurpriseActionsProps {
   onTry: (ideaId: string) => void
   onSave: (ideaId: string) => void
   onSkip: (ideaId: string) => void
+  /** "I'm stuck" sits in the same row as the three choices. */
+  children?: ReactNode
 }
 
 /** Try, save and skip are each one tap, and skipping asks nothing (FR-3.d). */
@@ -565,6 +575,7 @@ function SurpriseActions({
   onTry,
   onSave,
   onSkip,
+  children,
 }: SurpriseActionsProps) {
   const t = useLanguage().language.messages
   return (
@@ -603,6 +614,7 @@ function SurpriseActions({
       >
         {t.today.skip}
       </button>
+      {children}
     </div>
   )
 }

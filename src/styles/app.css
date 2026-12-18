@@ -34,6 +34,14 @@ p {
   outline: none;
 }
 
+/*
+ * One set of rules for every screen (T-24).
+ * Spacing: space-6 between sections, space-3 between cards and between a heading and its content,
+ * space-2 between buttons in a row and between a label and its field.
+ * Headings: h2 names the place, h3 a section, h4 a card or a part of a section.
+ * Controls: buttons, fields and choice rows are all one touch target high with the same border.
+ */
+
 .shell {
   display: flex;
   flex-direction: column;
@@ -48,8 +56,9 @@ p {
 }
 
 .shell-header h1 {
-  font-size: var(--text-lg);
+  font-size: var(--text-md);
   font-weight: 600;
+  letter-spacing: 0.02em;
   color: var(--color-text-muted);
 }
 
@@ -71,21 +80,109 @@ p {
   flex: 1 1 14rem;
 }
 
-.quiet-button {
+/* Buttons. A long label wraps inside its button and keeps room above and below. */
+.quiet-button,
+.primary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: var(--touch-target);
-  padding: 0 var(--space-4);
+  padding: var(--space-2) var(--space-4);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
+  line-height: 1.3;
+  text-align: center;
   cursor: pointer;
+  transition:
+    background-color var(--motion-duration) var(--motion-easing),
+    border-color var(--motion-duration) var(--motion-easing);
+}
+
+.primary-button {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 600;
+}
+
+.quiet-button:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.primary-button:disabled,
+.quiet-button:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+/* A link that looks like a quiet button. */
+.link-button {
+  margin-top: var(--space-3);
+  text-decoration: none;
+}
+
+/* A row of buttons: the same gap everywhere, and it wraps as a whole. */
+.card-actions,
+.backup-hint-actions,
+.restore-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.card-actions .link-button,
+.backup-hint-actions .link-button {
+  margin-top: 0;
+}
+
+/* Fields: text, numbers, dates, lists and longer text all look the same. */
+input:not([type='radio'], [type='checkbox'], [type='file']),
+select,
+textarea {
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  transition: border-color var(--motion-duration) var(--motion-easing);
+}
+
+input:not([type='radio'], [type='checkbox'], [type='file']):hover,
+select:hover,
+textarea:hover {
+  border-color: var(--color-accent);
+}
+
+textarea {
+  display: block;
+  resize: vertical;
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+/* A legend sits flush with the fields under it. */
+legend {
+  padding: 0;
 }
 
 .place {
   order: 3;
   flex: 1;
-  padding: var(--space-4);
+  padding: var(--space-4) var(--space-4) var(--space-6);
   animation: var(--motion-enter) var(--motion-duration) var(--motion-easing)
     both;
 }
@@ -93,25 +190,39 @@ p {
 .place h2 {
   font-size: var(--text-xl);
   font-weight: 600;
-  margin-bottom: var(--space-3);
+  line-height: 1.25;
+  margin-bottom: var(--space-2);
 }
 
 .place-intro {
   color: var(--color-text-muted);
 }
 
+/* Sections of a place: the same space above each, and the same heading. */
+.today-section,
 .interview-section,
 .storage-note,
-.backup-section {
-  margin-top: var(--space-5);
+.backup-section,
+.timer-card,
+.backup-hint {
+  margin-top: var(--space-6);
 }
 
+.today-section h3,
 .interview-section h3,
 .storage-note h3,
-.backup-section h3 {
-  margin: 0 0 var(--space-2);
+.backup-section h3,
+.timer-card h3,
+.backup-hint h3 {
+  margin: 0 0 var(--space-3);
   font-size: var(--text-lg);
   font-weight: 600;
+  line-height: 1.3;
+}
+
+/* The hint sits close under the date it belongs to. */
+.today > .backup-hint {
+  margin-top: var(--space-4);
 }
 
 .interview-section p,
@@ -120,13 +231,13 @@ p {
   color: var(--color-text-muted);
 }
 
-.backup-section .quiet-button {
+.backup-section > .quiet-button {
   margin: var(--space-3) 0;
 }
 
 /* Restoring a backup (FR-10.b to FR-10.d). */
 .backup-section h4 {
-  margin: var(--space-4) 0 var(--space-2);
+  margin: var(--space-5) 0 var(--space-2);
   font-size: var(--text-md);
   font-weight: 600;
 }
@@ -137,48 +248,47 @@ p {
 }
 
 .file-input {
-  max-width: 100%;
+  width: 100%;
   min-height: var(--touch-target);
+  color: var(--color-text-muted);
   font: inherit;
 }
 
+/* The browser's own "choose a file" button, dressed as a quiet button. */
+.file-input::file-selector-button {
+  min-height: var(--touch-target);
+  margin-right: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
 .restore-confirm {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-3);
-  margin-top: var(--space-3);
+  animation: var(--motion-enter) var(--motion-duration) var(--motion-easing)
+    both;
 }
 
 .restore-confirm p {
   flex-basis: 100%;
+  margin-bottom: var(--space-1);
 }
 
-/* The gentle backup hint on Today (FR-10.e), with the same quiet look as the update note. */
+/* Tinted notes: the surprise, the five minutes and the gentle backup hint (FR-10.e). */
+.surprise-card,
+.timer-card,
 .backup-hint {
-  margin: var(--space-3) 0;
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-4);
   background: var(--color-accent-soft);
   border-radius: var(--radius);
 }
 
-.backup-hint h3 {
-  margin: 0 0 var(--space-1);
-  font-size: var(--text-lg);
-  font-weight: 600;
-}
-
-.backup-hint-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-3);
-}
-
-/* A link that looks like a quiet button. */
-.link-button {
-  display: inline-flex;
-  align-items: center;
-  margin: var(--space-3) 0;
-  text-decoration: none;
+.timer-card {
+  animation: var(--motion-enter) var(--motion-duration) var(--motion-easing)
+    both;
 }
 
 /* The optional interview (FR-1). */
@@ -187,21 +297,30 @@ p {
 }
 
 .interview fieldset {
-  margin: var(--space-2) 0 0;
-  padding: 0;
-  border: none;
+  margin-top: var(--space-2);
 }
 
 .interview legend {
   margin-bottom: var(--space-3);
   font-size: var(--text-lg);
   font-weight: 600;
+  line-height: 1.3;
 }
 
-.interview-choices {
-  display: flex;
-  flex-direction: column;
+/* Choices: one column on the phone, two where there is room. */
+.interview-choices,
+.weekday-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
   gap: var(--space-2);
+}
+
+.task-form .weekday-choices {
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+}
+
+.weekday-choices legend {
+  margin-bottom: 0;
 }
 
 .interview-choice {
@@ -209,14 +328,29 @@ p {
   align-items: center;
   gap: var(--space-3);
   min-height: var(--touch-target);
-  padding: 0 var(--space-3);
+  padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   background: var(--color-surface);
+  line-height: 1.3;
   cursor: pointer;
+  transition:
+    background-color var(--motion-duration) var(--motion-easing),
+    border-color var(--motion-duration) var(--motion-easing);
+}
+
+.interview-choice:hover {
+  border-color: var(--color-accent);
+}
+
+/* The chosen row is tinted as well as ticked, so it reads at a glance. */
+.interview-choice:has(input:checked) {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
 }
 
 .interview-choice input {
+  flex: none;
   width: 1.25rem;
   height: 1.25rem;
   margin: 0;
@@ -231,40 +365,30 @@ p {
 .greeting {
   min-height: calc(var(--line-height) * 1em);
   font-size: var(--text-lg);
+  line-height: 1.4;
 }
 
 /* Today (FR-3, FR-4): calm cards, no warning colours anywhere (NFR-6.b). */
 .today-date {
-  margin-top: var(--space-2);
+  margin-top: var(--space-1);
   color: var(--color-text-muted);
-}
-
-.today-section {
-  margin-top: var(--space-5);
-}
-
-.today-section h3 {
-  margin: 0 0 var(--space-3);
-  font-size: var(--text-lg);
-  font-weight: 600;
-}
-
-.surprise-card {
-  padding: var(--space-4);
-  background: var(--color-accent-soft);
-  border-radius: var(--radius);
 }
 
 .card-list {
   display: grid;
   gap: var(--space-3);
-  margin: 0 0 var(--space-3);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* What follows a list of cards, such as "Show other ideas", keeps a card's distance. */
+.card-list + * {
+  margin-top: var(--space-3);
+}
+
 .card {
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-4);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
@@ -275,11 +399,18 @@ p {
   margin: 0;
   font-size: var(--text-md);
   font-weight: 600;
+  line-height: 1.4;
 }
 
 .card p,
-.surprise-card p {
+.surprise-card p,
+.timer-card p {
   margin: var(--space-1) 0 0;
+}
+
+.card h4,
+.card p {
+  overflow-wrap: anywhere;
 }
 
 .card-detail,
@@ -295,38 +426,35 @@ p {
   font-style: italic;
 }
 
-.card-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  margin-top: var(--space-3);
-}
-
-.primary-button {
-  min-height: var(--touch-target);
-  padding: 0 var(--space-4);
-  border: 1px solid var(--color-accent);
-  border-radius: var(--radius);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.primary-button:disabled,
-.quiet-button:disabled {
-  cursor: default;
-  opacity: 0.7;
+.card-actions p {
+  margin: 0;
 }
 
 .more-options summary {
   /* Kept as a list item, so the open and closed triangle still shows. */
+  width: fit-content;
   min-height: var(--touch-target);
-  padding: var(--space-3);
+  padding: var(--space-3) var(--space-2) var(--space-3) 0;
+  border-radius: var(--radius);
   color: var(--color-accent);
   cursor: pointer;
+}
+
+/* In a row of buttons the opened choices take a row of their own, under the buttons. */
+.card-actions > .more-options summary {
+  padding-left: var(--space-2);
+}
+
+.card-actions > .more-options[open] {
+  flex-basis: 100%;
+}
+
+.more-options .card-actions {
+  margin-top: 0;
+}
+
+.more-options[open] > :not(summary) {
+  animation: gd-fade var(--motion-duration) var(--motion-easing) both;
 }
 
 .pick-offer {
@@ -347,101 +475,94 @@ p {
   margin-top: var(--space-2);
 }
 
-/* Help when stuck (FR-6). */
+/*
+ * Help when stuck (FR-6). The button sits in the row with the other buttons, and what it opens
+ * takes the full width under that row.
+ */
 .stuck {
-  margin-top: var(--space-2);
+  display: contents;
 }
 
 .stuck-panel {
-  margin-top: var(--space-2);
-  padding-top: var(--space-2);
+  flex: 0 0 100%;
+  margin-top: var(--space-1);
+  padding-top: var(--space-3);
   border-top: 1px solid var(--color-border);
+  animation: gd-fade var(--motion-duration) var(--motion-easing) both;
 }
 
-.stuck-panel label {
+.card .stuck-panel p,
+.surprise-card .stuck-panel p {
+  margin-top: 0;
+}
+
+.stuck-panel label,
+.task-form label:not(.interview-choice),
+.idea-filters label,
+.reflection-form label {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
-}
-
-.stuck-panel input {
-  min-height: var(--touch-target);
-  padding: 0 var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font: inherit;
-}
-
-.timer-card {
-  margin-top: var(--space-5);
-  padding: var(--space-4);
-  background: var(--color-accent-soft);
-  border-radius: var(--radius);
-}
-
-.timer-card h3 {
-  margin: 0 0 var(--space-2);
-  font-size: var(--text-lg);
-  font-weight: 600;
+  gap: var(--space-2);
+  min-width: 0;
 }
 
 .timer-time {
   font-size: var(--text-xl);
   font-variant-numeric: tabular-nums;
+  line-height: 1.3;
 }
 
+/* "Low energy today" is one quiet tick above the ideas, not another card. */
 .low-energy {
-  margin-bottom: var(--space-3);
+  display: inline-flex;
+  margin-bottom: var(--space-2);
+  padding-left: 0;
+  border-color: transparent;
+  background: none;
 }
 
-/* Own tasks and routines (FR-5). */
+.low-energy:hover,
+.low-energy:has(input:checked) {
+  border-color: transparent;
+  background: none;
+}
+
+/* Own tasks and routines (FR-5), and the idea form. */
 .task-form {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-4);
+}
+
+.today-section > h3 + .task-form,
+.card > .task-form {
+  margin-top: 0;
+}
+
+.today-section > .task-form {
   margin-top: var(--space-4);
-}
-
-.task-form label {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.task-form input:not([type='radio'], [type='checkbox']),
-.task-form select,
-.idea-filters select {
-  min-height: var(--touch-target);
-  padding: 0 var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font: inherit;
 }
 
 .task-form fieldset {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  border: none;
+}
+
+.task-form fieldset.weekday-choices {
+  display: grid;
 }
 
 .task-form legend {
   margin-bottom: var(--space-2);
 }
 
-.task-form .interview-choice {
-  flex-direction: row;
-  gap: var(--space-3);
-}
-
 .task-form .card-actions {
   margin-top: 0;
+}
+
+.card > .task-form {
+  animation: gd-fade var(--motion-duration) var(--motion-easing) both;
 }
 
 .idea-filters {
@@ -449,47 +570,16 @@ p {
   grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
   gap: var(--space-3);
   margin: 0 0 var(--space-4);
-  padding: 0;
-  border: none;
 }
 
 .idea-filters legend {
   margin-bottom: var(--space-2);
-  padding: 0;
-}
-
-.idea-filters label {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-width: 0;
-}
-
-.card h4,
-.card p {
-  overflow-wrap: anywhere;
+  color: var(--color-text-muted);
 }
 
 /* Reflection and history (FR-9). */
 .reflection {
   margin-top: var(--space-2);
-}
-
-.reflection-form label {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.reflection-form textarea {
-  width: 100%;
-  padding: var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font: inherit;
-  resize: vertical;
 }
 
 .reflection-text {
@@ -500,7 +590,12 @@ p {
 .tried-list {
   margin: var(--space-2) 0 0;
   padding-left: var(--space-5);
+  list-style: disc;
   overflow-wrap: anywhere;
+}
+
+.tried-list li + li {
+  margin-top: var(--space-1);
 }
 
 /* Stays in the page while empty, so screen readers announce what appears in it. */
@@ -563,6 +658,10 @@ p {
     border: 1px solid var(--color-border);
     border-radius: var(--radius);
     overflow: hidden;
+  }
+
+  .place {
+    padding-top: var(--space-5);
   }
 }
 

@@ -108,8 +108,9 @@ function App({ updated }: AppProps) {
         </h2>
         {place.id === 'today' && <Greeting day={day} />}
         {'intro' in text && <p className="place-intro">{text.intro}</p>}
-        {place.id === 'today' && <BackupHint />}
-        {place.id === 'today' && <TodayPage day={day} />}
+        {place.id === 'today' && (
+          <TodayPage day={day} notice={<BackupHint />} />
+        )}
         {place.id === 'ideas' && <IdeasPage />}
         {place.id === 'journey' && <JourneyPage />}
         {place.id === 'interview' && <InterviewPage />}
