@@ -1,5 +1,55 @@
 import { describe, expect, it } from 'vitest'
-import { findBannedWords } from './bannedWords.ts'
+import { findBannedPolishWords, findBannedWords } from './bannedWords.ts'
+
+describe('Polish banned words (NFR-6.a, NFR-6.c)', () => {
+  it.each([
+    'zaległy',
+    'zaległości',
+    'Przegapione',
+    'seria',
+    'serię',
+    'porażka',
+    'porażce',
+    'nie udało się',
+    'w tyle',
+    'opóźnienie',
+    'spóźnione',
+    'leniwy',
+    'lenistwo',
+    'powinieneś',
+    'powinnaś',
+    'powinno się',
+    'musisz',
+    'musiałaś',
+    'trzeba',
+    'terapia',
+    'terapeutyczny',
+    'leczy',
+    'leczenie',
+    'uzdrawia',
+    'diagnoza',
+    'lęk',
+    'lękiem',
+    'depresja',
+    'depresyjny',
+    'zaburzenia',
+    'wypalenie zawodowe',
+    'zdrowiu psychicznemu',
+    'zmniejsza stres',
+    'antystresowy',
+  ])('finds "%s"', (text) => {
+    expect(findBannedPolishWords(`Oto ${text} dzisiaj.`)).not.toEqual([])
+  })
+
+  it('leaves calm words that look alike alone', () => {
+    // "lecz" means "but", "musi" speaks of no one, "tył" is just the back of a thing.
+    expect(
+      findBannedPolishWords(
+        'Małe, lecz miłe. Nic nie musi się wydarzyć. Tylne drzwi.',
+      ),
+    ).toEqual([])
+  })
+})
 
 describe('the banned-word check', () => {
   it('NFR-6.a finds words that pressure or count failures, in any letter case', () => {

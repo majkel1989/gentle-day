@@ -78,11 +78,14 @@ export async function waitForServiceWorker(page: Page): Promise<void> {
  * reloaded after the rows are written, and marked as coming from an older build, so the calm update
  * note shows too.
  */
-export async function openSeeded(page: Page): Promise<void> {
+export async function openSeeded(
+  page: Page,
+  noBackupLine = 'No backup has been made yet.',
+): Promise<void> {
   await page.clock.setFixedTime(NOW)
   await page.goto('./#/settings')
   // The line is read from the database, so once it shows, the app has created its tables.
-  await expect(page.getByText('No backup has been made yet.')).toBeVisible()
+  await expect(page.getByText(noBackupLine)).toBeVisible()
   await page.evaluate(
     async ({ name, rows }) => {
       const database = await new Promise<IDBDatabase>((resolve, reject) => {

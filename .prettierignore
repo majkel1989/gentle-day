@@ -1,4 +1,5 @@
 dist
+dist-polish
 coverage
 playwright-report
 test-results

@@ -1,6 +1,7 @@
 import type { LanguageCode } from '../data/types.ts'
 import type { IdeaTexts } from '../library/texts.ts'
 import { en, type Messages } from './catalogs/en.ts'
+import { pl } from './catalogs/pl.ts'
 
 export type { Messages }
 
@@ -27,8 +28,21 @@ export const ENGLISH: Language = {
   ideas: {},
 }
 
-/** The languages the app offers. Polish joins when it is complete and reviewed (D-36, T-23). */
-export const OFFERED_LANGUAGES: readonly [Language, ...Language[]] = [ENGLISH]
+export const POLISH: Language = {
+  code: 'pl',
+  locale: 'pl-PL',
+  name: 'Polski',
+  messages: pl,
+  // The library's English words until T-23.
+  ideas: {},
+}
+
+/**
+ * The languages the app offers. Polish joins when it is complete and reviewed (D-36, T-23). Until
+ * then only the `polish-preview` build offers it, for the end-to-end checks; nothing deploys that.
+ */
+export const OFFERED_LANGUAGES: readonly [Language, ...Language[]] =
+  import.meta.env.MODE === 'polish-preview' ? [ENGLISH, POLISH] : [ENGLISH]
 
 /**
  * The owner's choice when it is offered; otherwise the device's preferred language when that is

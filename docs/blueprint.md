@@ -753,15 +753,24 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
   - note: size L was built as one task in one session. The new tests were written after the code
 
 ### T-22 — Polish screens
-- Status: todo
+- Status: done (2026-12-18)
 - Why: FR-11, NFR-6, NFR-3, D-36
 - Depends on: T-21
 - Do: the Polish catalog for every place, gender-neutral and in the calm tone of the English; Polish greeting lists with no shared line; Polish area, energy and time names; the Polish banned-word list with inflected forms, used by the calm-text check for the Polish catalog. Polish stays off the offered list.
-- Done when: [ ] the type check shows the Polish catalog is complete; [ ] with Polish switched on in the tests, every place's text, dates ("18 grudnia 2026") and plurals (1, 2, 5 and 22 stars) are Polish (FR-11.c); [ ] NFR-6.a passes for Polish; [ ] the accessibility checks of T-15 pass in Polish, light and dark, desktop and Pixel 7, with the large font size and no sideways scrolling (NFR-3); [ ] the page reports `lang="pl"`; [ ] no gendered address in the Polish text (FR-11.e, read once)
+- Done when: [x] the type check shows the Polish catalog is complete; [x] with Polish switched on in the tests, every place's text, dates ("18 grudnia 2026") and plurals (1, 2, 5 and 22 stars) are Polish (FR-11.c); [x] NFR-6.a passes for Polish; [x] the accessibility checks of T-15 pass in Polish, light and dark, desktop and Pixel 7, with the large font size and no sideways scrolling (NFR-3); [x] the page reports `lang="pl"`; [x] no gendered address in the Polish text (FR-11.e, read once)
 - Verify: `npm run check`; `npm run e2e`
 - From T-21: the catalog is `src/i18n/catalogs/pl.ts`, typed as `Messages`, and needs its banned list in `calmText.test.ts`. The word match in `src/content/bannedWords.ts` uses `\b`, which does not treat Polish letters as parts of a word, so the Polish list needs its own matching. Counts such as minutes need `plural` from `src/i18n/plural.ts`
 - Size: M · Model: standard
-- Evidence: —
+- Evidence:
+  - the Polish catalog is complete: verified (`src/i18n/catalogs/pl.ts` is typed as `Messages`; `tsc -b` passes)
+  - every place, dates and plurals are Polish: verified (`src/i18n/polish.test.tsx`: no English line on any place, "18 grudnia 2026", 1, 2, 5 and 22 stars). Built-in ideas stay English until T-23
+  - NFR-6.a passes for Polish: verified (`calmText.test.ts` checks `pl.ts` against the Polish list; `bannedWords.test.ts` covers inflected forms)
+  - accessibility in Polish, light and dark, desktop and Pixel 7, large font, no sideways scrolling: verified (`e2e/accessibility.spec.ts` now runs in both languages; keyboard reach on desktop)
+  - `lang="pl"`: verified (component test and end-to-end)
+  - no gendered address: verified (read once while writing; a test also refuses second-person past forms). The owner's review is in T-23
+  - checks run: `npm run check` (411 tests passed), `npm run e2e` (104 passed, 2 skipped)
+  - independent check: not required (Lite)
+  - note: the `polish-preview` build mode offers Polish for the end-to-end checks, served from `dist-polish` on port 4174. The normal build holds no Polish text (checked in `dist/`)
 
 ### T-23 — Polish ideas, owner review and turning Polish on
 - Status: todo

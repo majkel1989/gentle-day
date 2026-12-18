@@ -1,7 +1,7 @@
 import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
-import { OFFERED_LANGUAGES } from '../i18n/languages.ts'
-import { findBannedWords } from './bannedWords.ts'
+import { ENGLISH, OFFERED_LANGUAGES, POLISH } from '../i18n/languages.ts'
+import { findBannedPolishWords, findBannedWords } from './bannedWords.ts'
 
 /**
  * NFR-6 over all on-screen text. The words live in the message catalogs and the idea library, so
@@ -41,6 +41,7 @@ const APP_SOURCES = import.meta.glob<string>(
 /** Each catalog is checked against its own language's list; a new catalog needs one here. */
 const BANNED_BY_CATALOG: Partial<Record<string, typeof findBannedWords>> = {
   '../i18n/catalogs/en.ts': findBannedWords,
+  '../i18n/catalogs/pl.ts': findBannedPolishWords,
 }
 
 /** Warning signs that would pressure as much as words do (NFR-6.b). */
@@ -93,7 +94,7 @@ function isWording({ text, markup }: Text): boolean {
 
 /** Each language is named in its own words, the same in every language. */
 const LANGUAGE_NAMES: ReadonlySet<string> = new Set(
-  OFFERED_LANGUAGES.map((language) => language.name),
+  [ENGLISH, POLISH].map((language) => language.name),
 )
 
 const ALL_TEXTS = [
