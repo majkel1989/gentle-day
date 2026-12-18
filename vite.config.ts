@@ -96,5 +96,7 @@ export default defineConfig(({ command }) => ({
     setupFiles: ['./src/test/setup.ts'],
     // Playwright owns e2e/; Vitest only runs unit and component tests.
     include: ['src/**/*.test.{ts,tsx}'],
+    // Stylesheets are empty in tests unless asked for; calmColours.test.ts reads them.
+    css: { include: [/src\/styles\//] },
   },
 }))

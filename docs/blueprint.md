@@ -677,14 +677,23 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
   - independent check: not required (Lite)
 
 ### T-15 — Calm-language, privacy and accessibility checks
-- Status: todo
+- Status: done
 - Why: NFR-6, NFR-3, NFR-2
 - Depends on: T-7, T-10, T-11, T-14
 - Do: the banned-words check over all on-screen text; a colour rule check for unfinished items; automated accessibility checks of every main screen in light and dark appearance; an end-to-end test that fails on any network request after load; a keyboard pass on the computer.
-- Done when: NFR-6.a, NFR-6.b, NFR-3.a, NFR-3.b, NFR-2.a and NFR-2.b hold in automated checks; NFR-6.c checked by reading all text once
+- Done when: [x] NFR-6.a, NFR-6.b, NFR-3.a, NFR-3.b, NFR-2.a and NFR-2.b hold in automated checks; [x] NFR-6.c checked by reading all text once
 - Verify: `npm run check`; `npm run e2e`
 - Size: M · Model: standard
-- Evidence: —
+- Evidence (2026-12-18):
+  - NFR-6.a verified: `src/content/calmText.test.ts` reads every string and JSX text in the app's source, the library, the manifest and `index.html`, and finds no banned word and no warning sign
+  - NFR-6.b verified: `src/styles/calmColours.test.ts` finds no red, orange or amber colour in the stylesheets (the sky's star colours, only ever on tried things, are left out) and no colour set by a screen itself
+  - NFR-3.a verified: `e2e/accessibility.spec.ts` runs axe (@axe-core/playwright 4.14.1, a new development dependency, approved by the owner) on Today, Today with the timer, Ideas, Journey, Settings, the questions and own things, in light and dark, on desktop Chrome and Pixel 7, with panels and forms open: no serious or critical issue, contrast included
+  - NFR-3.b verified in emulation: on desktop Chrome every visible control on those screens is reached with Tab and shows a focus ring (on a date field's calendar button, Chrome's own box); axe finds no unlabelled control; with the base font size at 24 px every text grows 1.5 times with no sideways scrolling. The font size on the real phone is unverified (T-17 can note it)
+  - NFR-2.a and NFR-2.b verified: `e2e/privacy.spec.ts` uses every feature on both profiles with no request after load, and everything loaded before came from the app's own address
+  - NFR-6.c verified: all on-screen text read once; no health, mental-health or therapy promise
+  - mutation checks, each restored: a red colour, a banned word, pale muted text, an unlabelled field, a button out of the keyboard's reach and a request on each change each make its check fail
+  - `npm run check` (358 tests) and `npm run e2e` (73 pass, 1 skipped: the keyboard test on the phone profile) pass. `npm audit --omit=dev` reports 0 vulnerabilities. No app code changed; `vite.config.ts` only lets tests read the stylesheets
+  - independent check: not required (Lite)
 
 ### T-17 — Install on the phone and first-week trial
 - Status: todo
