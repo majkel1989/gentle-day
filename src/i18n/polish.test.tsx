@@ -1,37 +1,30 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../App.tsx'
 import { formatDate, formatDay } from '../content/formatDay.ts'
-import { logIdea, saveOwnIdea, setIdeaState } from '../data/ideas.ts'
+import { createBackup } from '../data/backup.ts'
+import { db } from '../data/db.ts'
+import {
+  logIdea,
+  replaceIdeaEdit,
+  saveOwnIdea,
+  setIdeaState,
+} from '../data/ideas.ts'
 import { recordOpenedDay, saveReflection } from '../data/journey.ts'
 import { setSetting } from '../data/settings.ts'
 import { addPick, addTask } from '../data/today.ts'
 import { LIBRARY } from '../library/index.ts'
+import { PL_IDEAS } from '../library/pl.ts'
 import { resetDb } from '../test/resetDb.ts'
 import { en } from './catalogs/en.ts'
 import { pl } from './catalogs/pl.ts'
-import { ENGLISH, POLISH, type Language } from './languages.ts'
+import { ENGLISH, POLISH } from './languages.ts'
 import { LanguageProvider } from './LanguageProvider.tsx'
 
 const DAY = '2026-12-18'
 
-/** Polish as it will be offered, with stand-in idea words until the Polish ones exist (T-23). */
-const POLISH_WITH_IDEAS: Language = {
-  ...POLISH,
-  ideas: Object.fromEntries(
-    LIBRARY.map((idea) => [
-      idea.id,
-      {
-        title: `Pomysł ${idea.id}`,
-        tinyStep: `Krok ${idea.id}`,
-        ...(idea.door !== undefined && { door: `Dalej ${idea.id}` }),
-      },
-    ]),
-  ),
-}
-
-const OFFERED = [ENGLISH, POLISH_WITH_IDEAS] as const
+const OFFERED = [ENGLISH, POLISH] as const
 
 /** Every line of a catalog that takes no values. */
 function lines(value: unknown): string[] {
@@ -165,6 +158,123 @@ describe('the app in Polish (FR-11.c)', () => {
     await visit('#/tasks', () =>
       screen.findByRole('listitem', { name: 'Sort the shelf' }),
     )
+  })
+})
+
+/** What the app keeps about ideas and the owner's own things, whatever the language. */
+async function ownerRows() {
+  return {
+    ownIdeas: await db.ownIdeas.toArray(),
+    tasks: await db.tasks.toArray(),
+    reflections: await db.reflections.toArray(),
+    ideaStates: await db.ideaStates.toArray(),
+    ideaLog: await db.ideaLog.toArray(),
+    ideaEdits: await db.ideaEdits.toArray(),
+    picks: await db.picks.toArray(),
+  }
+}
+
+describe("the owner's own words in both languages (FR-11.d)", () => {
+  const [first, second, third] = LIBRARY
+
+  it.each([ENGLISH, POLISH])(
+    'FR-11.d shows own text as typed, and the same ideas, in $name',
+    async (language) => {
+      await seed()
+      await replaceIdeaEdit(first.id, { title: 'My own start' })
+      await setSetting('language', language.code)
+      const t = language.messages
+      // Built-in words in the language on show.
+      const words = (idea: typeof first) => ({
+        ...idea,
+        ...language.ideas[idea.id],
+      })
+      const user = userEvent.setup()
+
+      const today = renderApp('')
+      const pick = await screen.findByRole('listitem', { name: 'My own start' })
+      expect(pick).toBeInTheDocument()
+      today.unmount()
+
+      const ideas = renderApp('#/ideas')
+      // The changed field is the owner's; the untouched ones follow the language.
+      const edited = await screen.findByRole('listitem', {
+        name: 'My own start',
+      })
+      expect(edited).toHaveTextContent(words(first).tinyStep)
+      expect(
+        screen.getByRole('listitem', { name: 'Half an idea' }),
+      ).toBeInTheDocument()
+      await user.selectOptions(
+        screen.getByRole('combobox', { name: t.ideas.show }),
+        t.ideas.showSaved,
+      )
+      expect(
+        screen.getByRole('listitem', { name: words(third).title }),
+      ).toBeInTheDocument()
+      ideas.unmount()
+
+      const journey = renderApp('#/journey')
+      expect(await screen.findByText('It rained softly')).toBeInTheDocument()
+      expect(screen.getAllByText(words(second).title).length).toBe(2)
+      expect(screen.getByText(words(third).title)).toBeInTheDocument()
+      journey.unmount()
+
+      renderApp('#/tasks')
+      const task = await screen.findByRole('listitem', {
+        name: 'Sort the shelf',
+      })
+      expect(within(task).getByRole('heading')).toHaveTextContent(
+        'Sort the shelf',
+      )
+    },
+  )
+
+  it('FR-11.d keeps a hidden idea hidden in Polish', async () => {
+    await setSetting('interviewOffer', 'finished')
+    await setSetting('language', 'pl')
+    await setIdeaState(first.id, { hidden: true })
+    const user = userEvent.setup()
+    renderApp('#/ideas')
+
+    await user.selectOptions(
+      await screen.findByRole('combobox', { name: pl.ideas.show }),
+      pl.ideas.showHidden,
+    )
+
+    expect(
+      screen.getByRole('listitem', { name: PL_IDEAS[first.id]?.title }),
+    ).toBeInTheDocument()
+  })
+
+  it('FR-11.d a backup made in Polish restores in an English app and back', async () => {
+    await seed()
+    await replaceIdeaEdit(first.id, { title: 'My own start' })
+    await setSetting('language', 'pl')
+    const before = await ownerRows()
+    const file = await createBackup(new Date())
+    await resetDb()
+    await setSetting('language', 'en')
+    await setSetting('interviewOffer', 'finished')
+    const user = userEvent.setup()
+    renderApp('#/settings')
+
+    await user.upload(
+      await screen.findByLabelText(en.backup.choose),
+      new File([JSON.stringify(file)], 'backup.json', {
+        type: 'application/json',
+      }),
+    )
+    await user.click(
+      await screen.findByRole('button', { name: en.backup.restore }),
+    )
+
+    await screen.findByRole('heading', { level: 2, name: 'Ustawienia' })
+    expect(await ownerRows()).toEqual(before)
+
+    await user.click(screen.getByRole('radio', { name: 'English' }))
+    await screen.findByRole('heading', { level: 2, name: 'Settings' })
+    expect(await ownerRows()).toEqual(before)
   })
 })
 

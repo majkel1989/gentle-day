@@ -24,6 +24,9 @@ dist-polish
 *.sln
 *.sw?
 
+# The owner's Polish review, written by `npm run review:polish`
+polish-review.md
+
 # Test output
 coverage
 playwright-report

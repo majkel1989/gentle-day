@@ -25,6 +25,7 @@
     "playwright.config.ts",
     "playwright.upgrade.config.ts",
     "pwa-assets.config.ts",
-    "e2e"
+    "e2e",
+    "scripts"
   ]
 }

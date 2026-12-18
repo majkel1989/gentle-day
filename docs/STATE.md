@@ -9,9 +9,9 @@
 - **Lifecycle phase:** 6 Build and verify (phases 1 to 4 done in one Lite plan; phase 5 setup is optional)
 - **Stage:** build
 - **Phase:** n/a (Lite)
-- **Current task:** T-17 — Install on the phone and first-week trial (in progress, owner task, waiting for the owner's report) · 21 of 23 tasks done · next to build: T-23 (Polish ideas, owner review, turning Polish on), which needs no code from T-17
+- **Current task:** T-23 — Polish ideas, owner review, turning Polish on (in progress on branch `task/t-23-polish`, waiting for the owner's review) · 21 of 23 tasks done · T-17 also in progress (owner task, waiting for the owner's report)
 - **Last release:** none yet
-- **Next action:** Owner: time one morning from opening the app to having picked something (FR-4.e) and give the opened dates from 2026-12-03 to 12-09 (G-1 count); on 2026-12-25 check the storage message again (A-4) and decide on an outside reminder (Q-4). Report with `/blueprint build`. The other T-17 checks passed on 2026-12-18 (owner-reported). Meanwhile `/blueprint build T-23` finishes the Polish change. A task that adds a schema version adds its sample rows to `src/test/sampleRows.ts` and runs `npm run e2e:upgrade` before the push
+- **Next action:** Owner: read `polish-review.md` (`npm run review:polish` writes it again) and report the changes, or that there are none, with `/blueprint build T-23`; Claude then turns Polish on. Also for T-17: time one morning from opening the app to having picked something (FR-4.e) and give the opened dates from 2026-12-03 to 12-09 (G-1 count); on 2026-12-25 check the storage message again (A-4) and decide on an outside reminder (Q-4). Report with `/blueprint build`. The other T-17 checks passed on 2026-12-18 (owner-reported). A task that adds a schema version adds its sample rows to `src/test/sampleRows.ts` and runs `npm run e2e:upgrade` before the push
 
 ## Blueprint
 
@@ -32,6 +32,8 @@ Other documents: decisions, assumptions and questions in `docs/blueprint.md` · 
 - Optional: delete the merged local branches `task/t-16-deploy`, `task/t-19-backup`, `task/t-7-today` `task/t-20-upgrade-test` `task/t-6-interview`, `task/t-8-own-tasks`, `task/t-9-help-when-stuck` and `fix/t-20-upgrade-interview` when you like (`git branch -d <name>`).
 
 ## Recent
+
+- 2026-12-18 — T-23 first part, on branch `task/t-23-polish`: Polish words for all 162 ideas (`src/library/pl.ts`), the review file script (`npm run review:polish`) and tests for FR-11.d, the backup round trip and the language switch. Polish is still not offered; it is turned on after the owner's review. `npm run check` (421 tests), `npm run e2e` and `npm run e2e:upgrade` (4) pass. No schema change and no new dependencies
 
 - 2026-12-18 — T-22 done: every screen has Polish text (`src/i18n/catalogs/pl.ts`), with Polish dates, plurals and a banned-word list for inflected forms. Polish is not offered yet, and built-in ideas stay English until T-23. The accessibility checks run in both languages through a `polish-preview` build. `npm run check` (411 tests) and `npm run e2e` (104, 2 skipped) pass. No schema change and no new dependencies
 

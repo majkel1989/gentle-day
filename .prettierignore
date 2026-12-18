@@ -4,5 +4,7 @@ coverage
 playwright-report
 test-results
 package-lock.json
+# Written by `npm run review:polish`
+polish-review.md
 # Planning documents are written by hand; table alignment churn would hide real changes.
 docs

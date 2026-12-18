@@ -44,6 +44,12 @@ const BANNED_BY_CATALOG: Partial<Record<string, typeof findBannedWords>> = {
   '../i18n/catalogs/pl.ts': findBannedPolishWords,
 }
 
+/** The one module of the library that is not English. */
+const BANNED_BY_PATH: typeof BANNED_BY_CATALOG = {
+  ...BANNED_BY_CATALOG,
+  '../library/pl.ts': findBannedPolishWords,
+}
+
 /** Warning signs that would pressure as much as words do (NFR-6.b). */
 const WARNING_SIGNS = /[⚠❗❕‼⛔🚨🔴❌]/u
 
@@ -140,7 +146,7 @@ describe('calm wording on every screen', () => {
 
   it('NFR-6.a, NFR-6.c no on-screen text pressures or claims a health benefit', () => {
     const found = ALL_TEXTS.flatMap(({ path, text }) =>
-      (BANNED_BY_CATALOG[path] ?? findBannedWords)(text).map((term) => ({
+      (BANNED_BY_PATH[path] ?? findBannedWords)(text).map((term) => ({
         path,
         term,
         text,

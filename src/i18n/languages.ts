@@ -1,4 +1,5 @@
 import type { LanguageCode } from '../data/types.ts'
+import { PL_IDEAS } from '../library/pl.ts'
 import type { IdeaTexts } from '../library/texts.ts'
 import { en, type Messages } from './catalogs/en.ts'
 import { pl } from './catalogs/pl.ts'
@@ -33,8 +34,7 @@ export const POLISH: Language = {
   locale: 'pl-PL',
   name: 'Polski',
   messages: pl,
-  // The library's English words until T-23.
-  ideas: {},
+  ideas: PL_IDEAS,
 }
 
 /**
