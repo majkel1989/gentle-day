@@ -178,6 +178,12 @@ p {
   margin-top: var(--space-5);
 }
 
+/* One line is kept for the greeting while it loads, so nothing below it jumps (FR-8). */
+.greeting {
+  min-height: calc(var(--line-height) * 1em);
+  font-size: var(--text-lg);
+}
+
 /* Today (FR-3, FR-4): calm cards, no warning colours anywhere (NFR-6.b). */
 .today-date {
   margin-top: var(--space-2);

@@ -289,6 +289,11 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
   - A star is one idea tried on one day, so trying the same idea on another day adds a star. Own tasks and routines have no area and add none.
   - A star's place depends only on its area and its number within that area, so stars never move. Editing a tried idea's area moves its star to that constellation.
   - The sky is at the top of Journey and is night in both appearances. A few stars twinkle softly, and none when "reduce motion" is on.
+- **D-34** How the greeting behaves where FR-8 leaves room (Recommended, T-13, 2026-12-18). How:
+  - It is one line on Today, in place of the fixed introduction under the heading.
+  - Morning is from 05:00, afternoon from 12:00 and evening from 18:00 until 05:00.
+  - A gap is any whole day without an open. The welcome back stays for the rest of that day, and the first ever open gets the usual greeting.
+  Why: the calmest reading of FR-8 with no schema change. State: accepted 2026-12-18 (T-13), open to change at the weekly review.
 - **A-1** Documents, code, commits and on-screen text are in English. Validate at this checkpoint. State: confirmed 2026-11-19
 - **A-2** Claude writes the starting library of at least 150 ideas during the build, and its quality is good enough. Validate in the library task: the owner reads 20 random ideas and keeps, edits or drops each. If more than 5 are dropped, the library gets another pass. State: confirmed 2026-11-20 (T-4): the owner reviewed 20 random ideas and reported 5 or fewer dropped. The owner can still edit or hide any idea in the app once T-10 ships
 - **A-3** The owner's phone runs a current Chrome on Android and installs the app to the home screen. Validate in the install task on the device. Changed 2026-12-03: validated in T-18, right after the deploy (D-20). State: confirmed 2026-12-03 in T-18 (owner-reported: Chrome on Android, installed to the home screen from Chrome's menu, opens standalone)
@@ -624,15 +629,23 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
   - independent check: not required (Lite)
 
 ### T-13 — Gentle greeting
-- Status: todo
+- Status: done
 - Why: FR-8, D-6
 - Depends on: T-7
 - Do: varied greetings by time of day that do not repeat on consecutive days, and a plain welcome back after any gap. The opened days that T-7 records may be read for this.
-- Done when: FR-8.a, FR-8.b and FR-8.c hold in tests (no Notification API use in the code)
+- Done when: [x] FR-8.a, [x] FR-8.b and [x] FR-8.c hold in tests (no Notification API use in the code)
 - Verify: `npm test -- greeting`
 - Size: S · Model: standard
 - Changed 2026-12-03: no longer records the opened day; T-7 does that from its first deploy (D-23). Previously: "record the opened day quietly for A-6".
-- Evidence: —
+- Evidence (2026-12-18):
+  - FR-8.a verified by `src/greeting/greeting.test.tsx`: morning, afternoon and evening by the device clock, never the same on two days in a row over 400 days, and it moves on while the app is left open
+  - FR-8.b verified: a plain welcome after gaps of one day to years, kept for the rest of that day, not after yesterday or on the first ever open, with no number and no banned word
+  - FR-8.c verified: a source scan finds no Notification or push API
+  - mutation checks, each restored: never seeing a gap, or never moving through the lines, each makes 2 of the 11 tests fail. The tests were written before the code but were not run to fail first
+  - `npm run check` (293 tests) and `npm run e2e` (36) pass. `npm run e2e:upgrade` not run (no schema change; CI runs it before a deploy). No new dependencies
+  - looked at by hand: screenshots of the built app at Pixel 7 size, light and dark
+  - unverified on the phone
+  - independent check: not required (Lite)
 
 ### T-14 — Backup export and import
 - Status: todo

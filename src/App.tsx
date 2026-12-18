@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { getSetting } from './data/settings.ts'
+import { Greeting } from './greeting/Greeting.tsx'
 import { IdeasPage } from './ideas/IdeasPage.tsx'
 import { InterviewPage } from './interview/InterviewPage.tsx'
 import { InterviewSection } from './interview/InterviewSection.tsx'
@@ -102,7 +103,11 @@ function App({ updated }: AppProps) {
         <h2 ref={headingRef} tabIndex={-1}>
           {place.label}
         </h2>
-        <p className="place-intro">{place.intro}</p>
+        {place.id === 'today' ? (
+          <Greeting day={day} />
+        ) : (
+          <p className="place-intro">{place.intro}</p>
+        )}
         {place.id === 'today' && <TodayPage day={day} />}
         {place.id === 'ideas' && <IdeasPage />}
         {place.id === 'journey' && <JourneyPage />}

@@ -28,6 +28,13 @@ export async function recordOpenedDay(day: DayKey): Promise<void> {
   await db.openedDays.put({ day })
 }
 
+/** The latest day before the given one on which the app was opened, if there is any. */
+export async function lastOpenedDayBefore(
+  day: DayKey,
+): Promise<DayKey | undefined> {
+  return (await db.openedDays.where('day').below(day).last())?.day
+}
+
 /** The days the app was opened, oldest first. */
 export async function listOpenedDays(): Promise<DayKey[]> {
   return (await db.openedDays.orderBy('day').toArray()).map((row) => row.day)

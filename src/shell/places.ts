@@ -1,11 +1,8 @@
 import { useSyncExternalStore } from 'react'
 
 export const PLACES = [
-  {
-    id: 'today',
-    label: 'Today',
-    intro: 'A surprise, a few ideas, and room for up to three small things.',
-  },
+  // No intro: the greeting stands there instead (FR-8).
+  { id: 'today', label: 'Today' },
   {
     id: 'ideas',
     label: 'Ideas',
