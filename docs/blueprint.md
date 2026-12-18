@@ -822,6 +822,20 @@ How it is built: Prettier formats and ESLint (with the TypeScript and React rule
   - independent check: not required (Lite)
   - the owner saw the before and after sheets and asked for the commit, the merge and the push (2026-12-18). Seen on the phone after the deploy of `b721a0e`: all good (owner-reported 2026-12-18)
 
+### T-25 — Update the development tools
+- Status: done (2026-12-18)
+- Why: NFR-2 (follow-up from the 1.0.0 gate report; owner's request 2026-12-18)
+- Do: apply the security fixes that stay inside the allowed version ranges, and judge what is left. No app code change and no forced downgrade.
+- Done when: [x] no critical or high finding is left; [x] each remaining finding is explained; [x] all checks pass on a clean install; [x] the built app is unchanged
+- Verify: `npm audit`; `npm run check`; `npm run e2e`; `npm run e2e:upgrade`
+- Size: S · Model: standard
+- Evidence:
+  - fixed with `npm audit fix`, lock file only: cross-spawn 7.0.6 → 7.1.2 (critical, Windows), terser 5.51.2 → 5.51.4, minimatch 11.0.9 → 11.0.18 and its helper @isaacs/nonrecursive-glob-match 1.1.0 → 1.1.9
+  - left: 4 moderate findings in one chain, vite-plugin-pwa 2.0.0 → workbox-build 7.4.1 → glob 11.1.0 → minimatch 10.2.6. Both packages at the top of the chain are at their newest release. Read in the code: workbox-build calls `globSync` on `dist/` with our own fixed patterns, with no abort signal, no `escape()` and no outside input, so the flaws cannot be triggered here. Forcing glob 15 under workbox-build was left out, because workbox-build does not support it
+  - checks run after `npm ci`: `npm run check` (421 tests passed), `npm run e2e` (112 passed, 2 skipped), `npm run e2e:upgrade` from the live build (4 passed). The first end-to-end run had one failure, a crashed browser tab ("Target crashed") in the light Today check; that test then passed 10 of 10 and the full run passed
+  - built app unchanged: verified. The main script equals the live one apart from the build time marker
+  - independent check: not required (Lite)
+
 ## Checks
 
 - Every task: `npm run check` (format check, lint, type check, unit and component tests), and `npm run e2e` where the task names it.

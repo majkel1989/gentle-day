@@ -9,9 +9,9 @@
 - **Lifecycle phase:** 8 Operate and evolve (phases 1 to 4 done in one Lite plan; phase 5 setup is optional)
 - **Stage:** maintain
 - **Phase:** n/a (Lite)
-- **Current task:** none · 24 of 24 tasks done
+- **Current task:** none · 25 of 25 tasks done
 - **Last release:** 1.0.0, 2026-12-18 (tag `v1.0.0`)
-- **Next action:** Owner: keep the weekly review (D-26) and the goal checks on 2026-12-31 (4 weeks, G-2) and 2027-01-14 (6 weeks, G-2); bring anything that feels off with `/brief change <request>`. Optional: `/brief change` to update the development tools (`npm audit`), and for a calm screen when a page crashes. A task that adds a schema version adds its sample rows to `src/test/sampleRows.ts` and runs `npm run e2e:upgrade` before the push
+- **Next action:** Owner: keep the weekly review (D-26) and the goal checks on 2026-12-31 (4 weeks, G-2) and 2027-01-14 (6 weeks, G-2); bring anything that feels off with `/brief change <request>`. Optional: `/brief change` for a calm screen when a page crashes. A task that adds a schema version adds its sample rows to `src/test/sampleRows.ts` and runs `npm run e2e:upgrade` before the push
 
 ## Blueprint
 
@@ -32,6 +32,8 @@ Other documents: decisions, assumptions and questions in `docs/blueprint.md` · 
 - Optional: delete the merged local branches `task/t-16-deploy`, `task/t-19-backup`, `task/t-7-today` `task/t-20-upgrade-test` `task/t-6-interview`, `task/t-8-own-tasks`, `task/t-9-help-when-stuck` and `fix/t-20-upgrade-interview` when you like (`git branch -d <name>`).
 
 ## Recent
+
+- 2026-12-18 — T-25 done on branch `task/t-25-dev-tools`, merged into `main` and pushed at the owner's request: security fixes for the development tools, in the lock file only. The critical finding (`cross-spawn`) is gone; 4 moderate ones wait on a workbox-build release and cannot be triggered here. The built app is unchanged. `npm run check` (421 tests), `npm run e2e` (112, 2 skipped) and `npm run e2e:upgrade` (4) pass
 
 - 2026-12-18 — Release 1.0.0, approved by the owner, merged into `main` from `release/1.0.0` and pushed: the version, `CHANGELOG.md`, the user guide, the owner guide, the technical documentation and a corrected README. No app code changed. The gate report is at the end of `docs/blueprint.md`, and the numbering rule is D-37. `npm run check`, `npm run e2e` (112, 2 skipped) and `npm run e2e:upgrade` (4, from live `c51db75`) pass. The tag `v1.0.0` is set after the live app is checked, and its message holds the result
 

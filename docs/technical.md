@@ -119,6 +119,6 @@ There are no accounts, secrets, analytics or requests to other hosts. `e2e/priva
 
 - There is no error boundary, so an error while drawing a screen leaves the page blank. The data is not affected.
 - Nothing announces security updates to dependencies or pinned actions. Dependabot is listed as Later in D-24.
-- On 2026-12-18 `npm audit --omit=dev` found 0 vulnerabilities, so the shipped app has none reported. The development tools have 6: one critical (`cross-spawn`, Windows only) and five moderate. `npm audit fix` offers fixes for `cross-spawn` and `terser`; the rest wait on vite-plugin-pwa.
+- On 2026-12-18 `npm audit --omit=dev` found 0 vulnerabilities, so the shipped app has none reported. The development tools have 4 moderate ones, all from the `glob` 11 that workbox-build uses. They cannot be triggered here, because it only lists `dist/` with our own fixed patterns, and they wait on a workbox-build release. Do not run `npm audit fix --force`: it would downgrade vite-plugin-pwa.
 - TypeScript stays on 6.0 until typescript-eslint supports 7 (A-5).
 - After a schema change, older code cannot open the database, so a rollback means a new fixed version.
