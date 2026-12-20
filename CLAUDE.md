@@ -1,7 +1,8 @@
 # Gentle Day — project instructions
 
 Managed with Blueprint (Lite track). Start from `docs/STATE.md`. The plan, requirements, decisions and
-tasks are in `docs/blueprint.md`, which wins over `docs/idea-brief.md`.
+tasks are in `docs/blueprint.md`, which wins over `docs/idea-brief.md`. Finished tasks are in
+`docs/blueprint-archive.md`.
 
 ## Commands (confirmed in T-1)
 
