@@ -11,7 +11,7 @@
 - **Phase:** n/a (Lite)
 - **Current task:** none · 27 of 27 tasks done · closing check 2026-12-20: pass
 - **Last release:** 1.1.1, 2026-12-18 (tag `v1.1.1`)
-- **Next action:** Owner: keep the weekly review (D-26, next on 2026-12-24) and the goal checks on 2026-12-31 (4 weeks, G-2) and 2027-01-14 (6 weeks, G-2); bring anything that feels off with `/brief change <request>`. A task that adds a schema version adds its sample rows to `src/test/sampleRows.ts` and runs `npm run e2e:upgrade` before the push
+- **Next action:** Owner: keep the weekly review (D-26, next on 2026-12-31) and the goal checks on 2026-12-31 (4 weeks, G-2) and 2027-01-14 (6 weeks, G-2); bring anything that feels off with `/brief change <request>`. A task that adds a schema version adds its sample rows to `src/test/sampleRows.ts` and runs `npm run e2e:upgrade` before the push
 
 ## Blueprint
 
@@ -32,8 +32,8 @@ Other documents: decisions, assumptions and questions in `docs/blueprint.md` · 
 
 ## Recent
 
+- 2026-12-24 — Weekly review (D-26, owner-reported): nothing felt off, so no change requests. No calm rating given this week. Next review 2026-12-31
 - 2026-12-24 — Setup of the Claude Code workspace, compared with the current Blueprint templates and approved by the owner (D-40): `.claude/settings.json` asks before each push, denies reading secret files and allows the check commands; `CLAUDE.md` says how work starts and imports this board; `.gitignore` covers key files and exported backups. No rule in `CLAUDE.md` contradicted the templates. `npm run check` (427 tests), `npm run e2e` (122, 2 skipped) and `npm run e2e:upgrade` (4) passed before the change, and the app's code did not change
 - 2026-12-20 — Closing check of T-25, T-26 and T-27: pass, no follow-up tasks. All checks pass on the live commit, the independent review found no failed item, and the owner's checklist is all good. The report is at the end of `docs/blueprint.md`; all 27 finished tasks moved to `docs/blueprint-archive.md`, and older lines of this list to `docs/history.md`
 - 2026-12-18 — Two-week check and weekly review (due 2026-12-17, owner-reported): calm rating 4 out of 5 over the two weeks, so G-1's calm measure (4 or higher) is met. With the first-week count from T-17, both owner-read measures of G-1 are met. The wording of "I'm stuck" came up and was changed in 1.1.1 (T-27). Next review 2026-12-24
 - 2026-12-18 — Release 1.1.1 at the owner's request: the new "Start here" button (T-27), nothing else. `npm run check` (427 tests), `npm run e2e` (122, 2 skipped) and `npm run e2e:upgrade` (4) pass. No schema change. The tag `v1.1.1` is set after the live app is checked, and its message holds the result
-- 2026-12-18 — T-27 done on branch `task/t-27-start-here`, merged into `main` and pushed at the owner's request (released as 1.1.1): the "I'm stuck" button now reads "Start here" ("Zacznij tu") and shows just the smallest step (FR-6.a, D-39, the owner's choice). `npm run check` (427 tests) and `npm run e2e` (122, 2 skipped) pass. No schema change and no new dependencies
