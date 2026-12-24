@@ -1,8 +1,16 @@
 # Gentle Day — project instructions
 
+A calm, private, installable day planner for one person. All data stays on the device.
+
 Managed with Blueprint (Lite track). Start from `docs/STATE.md`. The plan, requirements, decisions and
 tasks are in `docs/blueprint.md`, which wins over `docs/idea-brief.md`. Finished tasks are in
-`docs/blueprint-archive.md`.
+`docs/blueprint-archive.md`. The folder map and the recipes for common changes are in `docs/technical.md`.
+
+## How we work
+
+- Build one task at a time with `/blueprint build`. Any new request or bug goes through `/brief change`, so the plan stays true.
+- A task is done when every "Done when" item has evidence, the diff was self-reviewed, the checks pass, the documents it
+  names are updated and `docs/STATE.md` is current. Report only what you verified in this session, and list what is unverified.
 
 ## Commands (confirmed in T-1)
 
@@ -34,3 +42,5 @@ tasks are in `docs/blueprint.md`, which wins over `docs/idea-brief.md`. Finished
 - Every push to `main` deploys to GitHub Pages through `.github/workflows/deploy.yml`. Any change to that file keeps D-24:
   permissions per job, every action pinned to a full commit hash with its release comment, the `pages` queue, and a
   deploy job that runs no code.
+
+@docs/STATE.md

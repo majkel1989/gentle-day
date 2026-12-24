@@ -37,3 +37,17 @@ blob-report
 .env
 .env.*
 !.env.example
+secrets/
+*.pem
+*.key
+*.pfx
+id_rsa
+id_ed25519
+credentials
+credentials.json
+*service-account*.json
+.claude/settings.local.json
+CLAUDE.local.md
+
+# The owner's backup files: personal data, and this repository is public
+gentle-day-backup-*.json
