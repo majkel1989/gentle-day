@@ -2,7 +2,7 @@
 
 - **Project:** Gentle day planner ("Gentle Day") — a calm, private, installable day planner that suggests small things to try, for one person
 - **Track:** Lite · Blueprint method 1
-- **Updated:** 2026-12-24
+- **Updated:** 2026-12-30
 
 ## Now
 
